@@ -159,6 +159,10 @@ window.onload=async()=>{
     if(doc.exists){currentUser=doc.data();currentTel=tel;afficherDash();}
   }
 }
+  <script>
+// CORRECTION BOSS - Gmail au lieu de Nom complet
+document.getElementById('nom').placeholder = "Ton Gmail ex: ami@gmail.com";
+document.querySelector('#authCard h2').innerText = "Connexion / Inscription - Gmail";
 </script>
 </body>
 </html>
