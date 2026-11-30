@@ -1,490 +1,164 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NET LOTO AT</title>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NETLOTO590 - Recharge</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
-*{box-sizing:border-box} body{margin:0;font-family:sans-serif;background:#f2f2f2;color:#111}
-.top{background:#000;color:#fff;padding:12px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:10}
-.top button{background:#222;color:#fff;border:0;padding:10px 12px;border-radius:8px;font-size:18px}
-.card{background:#fff;margin:12px;padding:14px;border-radius:14px} input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px} button.btn{width:100%;padding:13px;border:0;border-radius:10px;background:#000;color:#fff;font-weight:bold;margin:6px 0} button.green{background:#0a7a2f} button.orange{background:#e67e00} button.red{background:#c00} .flex{display:flex;gap:8px} .flex>*{flex:1} .small{font-size:13px;color:#555} .hide{display:none!important}
-.menu{position:fixed;left:0;top:0;bottom:0;width:260px;background:#111;color:#fff;padding:15px;display:none;z-index:99} .menu a{display:block;color:#fff;text-decoration:none;padding:12px;border-bottom:1px solid #333}
-.loto{display:flex;gap:8px;overflow:auto} .loto div{min-width:110px;background:#ffe600;padding:14px;border-radius:12px;text-align:center;font-weight:bold}
-#splash{position:fixed;inset:0;background:#000;color:#ffe600;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:200;font-size:28px;font-weight:bold}
-#clientHome{background:#eef2f7;padding-bottom:90px}
-.ch-top{display:flex;align-items:center;gap:10px;padding:12px;background:#fff}
-.ch-solde{margin-left:auto;background:#fff8d6;border-radius:20px;padding:6px 10px;font-weight:bold;display:flex;align-items:center;gap:6px}
-.ch-salut{padding:12px 12px 0;font-size:18px;font-weight:bold}
-.ch-defil{background:#e11d2e;color:#fff;margin:10px 12px;padding:8px 12px;border-radius:20px;font-size:13px;white-space:nowrap;overflow:hidden}
-.ch-actions{display:flex;gap:10px;padding:10px 12px}
-.ch-actions button{flex:1;border:0;border-radius:12px;padding:13px;font-weight:bold;font-size:15px}
-.ch-depot{background:#fff8b0}.ch-hist{background:#fff}.ch-retrait{background:#ffe8e8}
-.ch-sec{padding:10px 12px 0;display:flex;justify-content:space-between;align-items:center}
-.ch-sec b{font-size:16px}.ch-sec span{color:#e11d2e;font-weight:bold;font-size:13px}
-.ch-row{display:flex;gap:10px;overflow:auto;padding:10px 12px}
-.ch-jeu{min-width:160px;background:#fff;border-radius:14px;padding:12px}
-.ch-jeu b{font-size:14px}.ch-jeu small{color:#888}.ch-jeu .rouge{color:#e11d2e;font-weight:bold}
-.ch-pays{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 12px}
-.ch-pays div{background:#fff;border-radius:14px;padding:12px}
-.ch-pays b{font-size:14px}.ch-pays small{color:#888}
-.ch-menu4{display:flex;gap:8px;padding:6px 12px;text-align:center}
-.ch-menu4 div{flex:1;background:#fff;border-radius:14px;padding:12px 4px;font-size:13px;font-weight:bold}
-.ch-bottom{position:fixed;left:0;right:0;bottom:0;background:#fff;display:flex;justify-content:space-around;padding:8px 0 10px;border-top:1px solid #ddd;z-index:50}
-.ch-bottom div{text-align:center;font-size:12px;font-weight:bold;color:#555}
-.ch-bottom .act{color:#e11d2e}.ch-coupon{background:#e11d2e;color:#fff;width:52px;height:52px;border-radius:50%;margin-top:-28px;display:flex;align-items:center;justify-content:center;font-size:20px}
-.on{outline:3px solid #e11d2e!important;background:#ffe8e8!important}
-</style></head><body>
-<div id="splash" onclick="this.style.display='none'">NET LOTO<br><span style="font-size:14px;color:#fff">Chargement... Simple • Rapide • Beau</span><br><span style="font-size:12px;color:#fff">Touche pour continuer</span></div>
-<div class="menu" id="menu">
-<h3>☰ MENU <button onclick="document.getElementById('menu').style.display='none'" style="float:right;background:#fff;color:#000;border:0;border-radius:8px;padding:5px 10px">X Fermer</button></h3>
-<a href="#" onclick="show('profil')">👤 Profil</a>
-<a href="#" onclick="show('resultat')">🏆 Résultat</a>
-<a href="#" onclick="show('archive')">📁 Archive</a>
-<a href="#" onclick="show('aide')">❓ Aide</a>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#0f172a;color:white;padding:15px}
+.card{background:#1e293b;border-radius:15px;padding:18px;margin-bottom:15px;border:1px solid #334155}
+h1{text-align:center;color:#facc15;font-size:28px;margin:5px}
+h2{color:#facc15;margin:0 0 10px}
+input{width:100%;padding:13px;border-radius:10px;border:none;margin:7px 0;font-size:16px}
+button{width:100%;padding:14px;border:none;border-radius:10px;font-weight:bold;font-size:16px;cursor:pointer;margin-top:8px}
+.btn-yellow{background:#facc15;color:black}
+.btn-green{background:#22c55e;color:white}
+.btn-blue{background:#3b82f6;color:white}
+.btn-red{background:#ef4444;color:white}
+.hidden{display:none}
+.solde{font-size:32px;text-align:center;color:#4ade80;font-weight:bold}
+.small{text-align:center;color:#94a3b8;font-size:13px}
+.code-box{background:#0f172a;border:2px dashed #facc15;padding:15px;text-align:center;font-size:24px;letter-spacing:3px;border-radius:10px;margin:10px 0;font-weight:bold}
+</style>
+</head>
+<body>
+<h1>🎰 NETLOTO590</h1>
+<p class="small">Recharge rapide - Solde validé en temps réel</p>
+
+<div id="authCard" class="card">
+<h2>Connexion / Inscription</h2>
+<input id="nom" placeholder="Ton nom complet">
+<input id="tel" placeholder="Ton numéro WhatsApp ex: 22997000000">
+<input id="pass" type="password" placeholder="Mot de passe">
+<button class="btn-yellow" onclick="inscrire()">S'INSCRIRE</button>
+<button class="btn-blue" onclick="connecter()">SE CONNECTER</button>
+<p id="authMsg" class="small"></p>
+</div><div id="dashCard" class="card hidden">
+<h2>Bonjour <span id="userNom"></span> 👋</h2>
+<p class="small" id="userTel"></p>
+<p>TON SOLDE :</p>
+<div class="solde" id="soldeAff">0 FCFA</div>
+<button class="btn-red" onclick="deconnecter()">Déconnexion</button>
 </div>
-<div class="top">
-<button onclick="document.getElementById('menu').style.display='block'">☰</button>
-<button onclick="goBack()">←</button>
-<b style="flex:1">NET LOTO</b>
-<button onclick="logout()">Déconnexion</button>
+
+<div id="genCard" class="card hidden">
+<h2>🛠️ ESPACE BOSS - Générer un code</h2>
+<p class="small">Seul toi, le Boss, tu génères les codes</p>
+<input id="montantGen" type="number" placeholder="Montant ex: 5000">
+<input id="telClient" placeholder="Numéro du client ex: 22997000000">
+<button class="btn-green" onclick="genererCode()">GÉNÉRER LE CODE</button>
+<div id="codeResult"></div>
 </div>
-<div id="auth" class="card">
-<h2 id="authTitle">Connexion</h2>
-<div id="insc" class="hide">
-<input id="iGmail" placeholder="Gmail">
-<div style="display:flex;gap:5px"><input id="iPass" type="password" placeholder="Mot de passe très fort ex: Nom123!" style="flex:1"><button type="button" onclick="let e=document.getElementById('iPass');e.type=e.type=='password'?'text':'password'" style="padding:10px;border-radius:10px">👁️</button></div>
-<input id="iWa" placeholder="Numéro WhatsApp ex: 22990000000">
-<button class="btn green" onclick="inscrire()">VALIDER - INSCRIPTION</button>
+
+<div id="valCard" class="card hidden">
+<h2>✅ Valider un code de recharge</h2>
+<input id="codeInput" placeholder="Colle ton code ici ex: NET-XXXXXX">
+<button class="btn-yellow" onclick="validerCode()">VALIDER ET RECEVOIR MON SOLDE</button>
+<p id="valMsg" class="small"></p>
 </div>
-<div id="conn">
-<input id="cGmail" placeholder="Gmail">
-<div style="display:flex;gap:5px"><input id="cPass" type="password" placeholder="Mot de passe" style="flex:1"><button type="button" onclick="let e=document.getElementById('cPass');e.type=e.type=='password'?'text':'password'" style="padding:10px;border-radius:10px">👁️</button></div>
-<button class="btn" onclick="connecter()">CONNECTER</button>
-<p onclick="motOublie()" style="text-align:center;color:#6aa9ff;cursor:pointer;margin-top:10px"><u>Mot de passe oublié ?</u></p>
-</div>
-<p style="text-align:center"><a href="#" onclick="toggleAuth()">Inscription / Connexion</a></p>
-<p class="small">Test ADMIN : admin@netloto.com / Admin123!</p>
-</div><div id="clientHome" class="hide">
-<div class="ch-top"><div class="ch-solde">💰 SOLDE <b id="chSolde">0</b> XOF</div></div>
-<div class="ch-salut">Salut <span id="chNom">Client</span> 👋</div>
-<div class="ch-defil">📢 NET LOTO partout dans le monde ! Simple • Rapide • Beau</div>
-<div class="ch-actions">
-<button class="ch-depot" onclick="ouvrirDepotClient()">➕ Dépôt</button>
-<button class="ch-hist" onclick="show('archive')">⇄ Historique</button>
-<button class="ch-retrait" onclick="show('cardRetrait')">💸 Retrait</button>
-</div>
-<div class="ch-sec"><b>⏰ Ferme bientôt</b><span>Voir tout ></span></div>
-<div class="ch-row">
-<div class="ch-jeu">🇧🇯 <b>CHANCE 13H</b><br><small>Auj. 12:55</small> <span class="rouge">3h38</span></div>
-<div class="ch-jeu">🌍 <b>BOOSTER 30</b><br><small>Auj. 09:30</small> <span class="rouge">13 min</span></div>
-<div class="ch-jeu">🌍 <b>JACKPOT</b><br><small>Auj. 10:00</small> <span class="rouge">43 min</span></div>
-</div>
-<div class="ch-sec"><b>🌍 Choisir un pays</b><span>29 ouverts &nbsp; Voir tous ></span></div>
-<div class="ch-pays">
-<div onclick="openPays('BENIN')">🇧🇯 <b>BENIN</b><br><small>6 tirages ouverts ></small></div>
-<div onclick="openPays('COTE DIVOIRE')">🇨🇮 <b>COTE DIVOIRE</b><br><small>9 tirages ouverts ></small></div>
-<div onclick="openPays('FRANCE')">🇫🇷 <b>FRANCE</b><br><small>2 tirages ouverts ></small></div>
-<div onclick="openPays('GHANA')">🇬🇭 <b>GHANA</b><br><small>2 tirages ouverts ></small></div>
-<div onclick="openPays('NIGERIA')">🇳🇬 <b>NIGERIA</b><br><small>4 tirages ouverts ></small></div>
-<div onclick="openPays('TOGO')">🇹🇬 <b>TOGO</b><br><small>3 tirages ouverts ></small></div>
-</div>
-<div class="ch-menu4">
-<div onclick="show('archive')">🎟️<br>Mes tickets</div>
-<div onclick="show('resultat')">📊<br>Résultats</div>
-<div onclick="show('cardPronostic')">🔮<br>Pronostics</div>
-<div onclick="show('aide')">❓<br>Aide</div>
-</div>
-<div id="pageJeu" class="card hide"></div>
-</div>
-<div id="bottomNav" class="ch-bottom hide">
-<div class="act" onclick="showClientHome()">🏠<br>Accueil</div>
-<div onclick="show('cardLoto')">🎮<br>Tirages</div>
-<div onclick="show('archive')"><div class="ch-coupon">🎟️</div>Coupon</div>
-<div onclick="show('archive')">🎫<br>Tickets</div>
-<div onclick="show('cardRecharger')">💰<br>Solde</div>
-</div>
-<div id="dashboard" class="hide">
-<div class="card" id="cardTableau"><b>👑 TABLEAU DE BORD - <span id="roleTxt"></span></b><br><span id="userTxt"></span><br><br>
-<div id="adminTableau"><b>Utilisateurs :</b> <span id="nbUsers">0</span> | <b>Clients :</b> <span id="nbClients">0</span> | <b>Revendeurs :</b> <span id="nbRev">0</span><br><b>Ventes :</b> <span id="ventes">0</span> FCFA | <b>Gains :</b> <span id="gains">0</span> FCFA<br><b>Solde Caisse ADMIN :</b> <span id="caisse">0</span> FCFA<div class="flex"><button class="btn orange" onclick="rechargerCaisse()">RECHARGER CAISSE</button><button class="btn" onclick="show('controle')">🎯 CONTRÔLE</button></div></div></div>
-<div class="card" id="cardLoto"><h3>🎰 Types de LOTO</h3><div class="loto"><div>LOTO<br>5/90</div><div>LOTO<br>FORTUNE</div><div>LOTO<br>NAP 1</div><div>LOTO<br>NAP 2 - TWO SÛR</div><div>PERMUTATION</div></div></div>
-<div class="card" id="cardPronostic"><h3>🔮 Pronostic du Jour</h3><select id="prType"><option>NAP 1</option><option>NAP 2 - TWO SÛR</option><option>Permutation</option></select><input id="prNums" placeholder="Ex: 12 - 45 - 07"><button class="btn orange" onclick="publierPronostic()">PUBLIER PRONOSTIC</button><div id="prList"></div></div>
-<div class="card" id="cardPublierResultat"><h3>🏆 Publier Résultat</h3>
-<label>Pays + Jeu</label>
-<select id="rJeu">
-<option value="">-- Choisis Pays + Jeu --</option>
-<optgroup label="🇧🇯 BENIN">
-<option>Loto Bénin 10h</option>
-<option>Loto Bénin 14h</option>
-<option>Loto Bénin 18h</option>
-<option>Bénin Fortune 00h</option>
-<option>CHANCE 13H - Bénin</option>
-<option>BOOSTER 30 - Bénin</option>
-</optgroup>
-<optgroup label="🇹🇬 TOGO">
-<option>CHANCE 18H - Togo</option>
-<option>Loto Togo 10h</option>
-<option>Loto Togo 13h</option>
-<option>Loto Togo 18h</option>
-<option>Togo Fortune</option>
-</optgroup>
-<optgroup label="🇨🇮 COTE D'IVOIRE">
-<option>Loto Côte d'Ivoire 10h</option>
-<option>Loto Côte d'Ivoire 13h</option>
-<option>Loto Côte d'Ivoire 18h</option>
-<option>Côte d'Ivoire Fortune</option>
-</optgroup>
-<optgroup label="🇬🇭 GHANA">
-<option>Loto Ghana 10h</option>
-<option>Loto Ghana 14h</option>
-<option>Loto Ghana 18h</option>
-<option>Ghana Fortune</option>
-</optgroup>
-<optgroup label="🇳🇬 NIGERIA">
-<option>Loto Nigeria 10h</option>
-<option>Loto Nigeria 14h</option>
-<option>Loto Nigeria 18h</option>
-<option>Nigeria Fortune</option>
-</optgroup>
-<optgroup label="🇫🇷 FRANCE">
-<option>Loto France 10h</option>
-<option>Loto France 18h</option>
-</optgroup>
-</select>
-<label>Date</label><input id="rDate" type="date">
-<label>Heure</label><input id="rHeure" type="time" value="18:00">
-<label>Numero de tirage</label><input id="rTirage" placeholder="Numero de tirage ex: 00004">
-<label>Numéros tirage - WIN (5 numéros)</label><input id="rNormal" placeholder="Ex: 65-69-85-12-23">
-<label>Numero Gagnant DOUBLE CHANCE</label><input id="rDouble" placeholder="Ex: 08-07-09-10-23">
-<select id="rType"><option>Normale Publiée</option><option>Double Chance Publiée</option></select>
-<button class="btn green" onclick="publierResultat()">PUBLIER RESULTAT</button><div id="resList"></div></div>
- <div class="card" id="creerRevBox"><h3>🧑‍💼 Créer Revendeur - ADMIN seul</h3><input id="etab" placeholder="Nom etablissement"><input id="rNom" placeholder="Nom revendeur"><input id="rGmail" placeholder="Gmail revendeur"><input id="rWa" placeholder="WhatsApp revendeur"><input id="rPass" placeholder="Mot de passe revendeur"><button class="btn" onclick="creerRevendeur()">+ CREER REVENDEUR</button><div id="revList"></div></div>
-<div class="card" id="cardRecharger"><h3>💰 Recharger avec Code WhatsApp</h3><input id="rechWa" placeholder="WhatsApp a recharger"><input id="rechMontant" type="number" placeholder="Montant FCFA"><div class="flex"><button class="btn orange" onclick="genererCode('client')">CODE CLIENT</button><button class="btn" onclick="genererCode('revendeur')">CODE REVENDEUR</button></div><input id="codeClient" placeholder="Client tape son Code recu"><button class="btn green" onclick="validerCode()">VALIDER CODE</button><div id="rechMsg"></div></div>
-<div class="card" id="controle"><h3>🎯 CONTROLE - Tickets Gagnants</h3><button class="btn" onclick="faireControle()">CONTROLE</button><div id="controleList"></div><button class="btn orange" onclick="validerTickets()">VALIDER</button><button class="btn green" onclick="payerGains()">PAYER - Gain vers Solde Gain</button></div>
-<div class="card" id="cardRetrait"><h3>💸 Retrait Client</h3><select id="retPays"><option>Benin</option><option>Burkina Faso</option><option>Cote d'Ivoire</option><option>France</option><option>Ghana</option><option>Guinee</option><option>Liberia</option><option>Mali</option><option>Niger</option><option>Nigeria</option><option>Senegal</option><option>Togo</option><option>Universel</option></select><select id="retMeth"><option>MTN Mobile Money</option><option>Moov Money</option></select><select id="retEtat"><option>Tous</option><option>En attente</option><option>En cours</option><option>Valide</option><option>Rejete</option></select><input id="retMontant" type="number" placeholder="Montant a retirer"><button class="btn red" onclick="demandeRetrait()">RETRAIT</button><h3>✅ Confirmer Paiement MoMo - ADMIN</h3><input id="payNom" placeholder="Nom client"><input id="payMontant" type="number" placeholder="Montant paye"><input id="payDate" type="date"><input id="payCoupon" placeholder="Numero coupon"><div class="flex"><button class="btn green" onclick="enregistrerPaiement()">ENREGISTRER</button><button class="btn" onclick="alert('Ferme')">FERMER</button></div></div>
-<div class="card" id="cardUsers"><h3>👥 Gestion Utilisateurs</h3><div id="usersList"></div></div>
-<div class="card" id="cardContenu"><h3>📝 Gestion Contenu</h3><input id="contenuTxt" placeholder="Contenu"><div class="flex"><button class="btn green" onclick="ajoutContenu()">AJOUTER</button><button class="btn orange" onclick="modifContenu()">MODIFIER</button><button class="btn red" onclick="suppContenu()">SUPPRIMER</button></div><div id="contenuList"></div></div>
-<div class="card" id="archive"><h3>📁 Archives</h3><select id="periode"><option>Toute periode</option><option>Aujourd'hui</option><option>Hier</option><option>Une semaine</option><option>Un mois</option></select><div id="archiveList"></div></div>
-<div class="card" id="profil"><h3>👤 Profil</h3><div id="profilTxt"></div><br><b>Mot de passe :</b> <span id="profilPass">****</span> <button onclick="let s=document.getElementById('profilPass');s.innerText=s.innerText=='****'?(window._currentUser?window._currentUser.pass:''):'****'">👁️ Voir</button></div>
-<div class="card" id="resultat"><h3>🏆 Résultat</h3><div id="resultatTxt"></div></div>
-<div class="card" id="aide"><h3>❓ Aide</h3><div id="aideBtns"></div><div id="aideDetail" class="hide" style="background:#fff;padding:12px;border-radius:10px;margin-top:10px"><b id="aideTitre"></b><p id="aideTexte" style="color:#555"></p></div><div id="aideAdminBox" class="hide" style="background:#fff8d6;padding:12px;border-radius:10px;margin-top:10px"><b>MODIFIER AIDE (ADMIN)</b><select id="aideSel"></select><textarea id="aideInput" placeholder="Ecris ton texte ici, boss..." style="min-height:100px"></textarea><button class="btn green" onclick="saveAideBoss()">Enregistrer ce texte</button></div></div>
-<button class="btn" onclick="showClientHome()" style="margin:12px">RETOUR ACCUEIL</button>
-</div>
- <script>
-let DB=JSON.parse(localStorage.getItem('netloto')||'{"users":[{"gmail":"admin@netloto.com","pass":"Admin123!","wa":"22990000000","role":"ADMIN","soldeJeu":0,"soldeGain":0,"soldeRev":0,"bloque":false}],"revendeurs":[],"codes":{},"pronostics":[],"resultats":[],"tickets":[],"archives":[],"contenus":[],"caisse":500000,"ventes":0,"gains":0}');
-if(!DB.tickets) DB.tickets=[];
-function save(){localStorage.setItem('netloto',JSON.stringify(DB));render()}
-function toggleAuth(){document.getElementById('insc').classList.toggle('hide');document.getElementById('conn').classList.toggle('hide');document.getElementById('authTitle').innerText=document.getElementById('insc').classList.contains('hide')?'Connexion':'Inscription'}
-function inscrire(){let g=document.getElementById('iGmail').value,p=document.getElementById('iPass').value,w=document.getElementById('iWa').value;if(!g||!p||!w)return alert('Remplis Gmail + Mot de passe + WhatsApp');if(p.length<6)return alert('Mot de passe 6 caracteres minimum');DB.users.push({gmail:g,pass:p,wa:w,role:'CLIENT',soldeJeu:0,soldeGain:0,soldeRev:0,bloque:false});DB.archives.push('Inscription: '+g+' - '+new Date().toLocaleString());save();alert('Inscription reussie ! Connecte-toi.');toggleAuth()}
-function connecter(){let g=document.getElementById('cGmail').value,p=document.getElementById('cPass').value;let u=DB.users.find(x=>x.gmail==g&&x.pass==p);if(!u)return alert('Gmail ou mot de passe faux');if(u.bloque)return alert('Compte bloque par ADMIN');localStorage.setItem('session',g);showDash(u)}
-function motOublie(){let g=prompt('Ton Gmail ?');let u=DB.users.find(x=>x.gmail==g);if(u)alert('Ton mot de passe est : '+u.pass);else alert('Gmail introuvable')}
-function logout(){localStorage.removeItem('session');location.reload()}
-function goBack(){window.scrollTo(0,0)}
-function tuerMenuAdmin(){var u=window._currentUser;if(!u||u.role==='ADMIN')return;var m=document.getElementById('menuAdminBtns');if(m)m.remove();}
-function showDash(u){
- window._currentUser=u;
- document.getElementById('auth').style.display='none';
- var dash=document.getElementById('dashboard'); var home=document.getElementById('clientHome'); var bottom=document.getElementById('bottomNav');
- var estAdmin=(u.role==='ADMIN'); var estRev=(u.role==='REVENDEUR'); var estClient=!estAdmin && !estRev;
- document.getElementById('roleTxt').innerText=u.role; document.getElementById('userTxt').innerText=u.gmail+' | WhatsApp: '+u.wa;
- if(estClient){
-  home.classList.remove('hide'); bottom.classList.remove('hide'); dash.classList.add('hide'); dash.style.display='none';
-  document.getElementById('chNom').innerText=u.gmail.split('@')[0];
-  document.getElementById('chSolde').innerText=(u.soldeJeu+u.soldeGain)+' XOF';
-  tuerMenuAdmin(); render(); return;
- }
- home.classList.add('hide'); bottom.classList.add('hide'); dash.classList.remove('hide'); dash.style.display='block';
- var visRev=['cardTableau','cardLoto','archive','profil','resultat','aide','cardRecharger'];
- var t2=['cardTableau','cardLoto','cardPronostic','cardPublierResultat','creerRevBox','cardRecharger','controle','cardRetrait','cardUsers','cardContenu','archive','profil','resultat','aide'];
- t2.forEach(function(id){var el=document.getElementById(id); if(!el) return; if(estAdmin) el.style.display='block'; else el.style.display=visRev.includes(id)?'block':'none';});
- var at=document.getElementById('adminTableau'); if(at) at.style.display=estAdmin?'block':'none';
- if(estAdmin){menuAdmin();}
- render();
+
+<div class="card">
+<h2>📋 Comment ça marche ?</h2>
+<p class="small">1. Tu t'inscris<br>2. Tu payes le Boss<br>3. Le Boss te donne un code<br>4. Tu colles le code ici -> Ton solde est validé</p>
+</div><script>
+// ===== CONFIG FIREBASE - NETLOTO590 - BOSS =====
+const firebaseConfig = {
+  apiKey: "AIzaSyCVwcUgZe7_lrlQhzHoN2r1-_36jBIUYuo",
+  authDomain: "netloto590.firebaseapp.com",
+  projectId: "netloto590",
+  storageBucket: "netloto590.firebasestorage.app",
+  messagingSenderId: "52820714865",
+  appId: "1:52820714865:web:b34483690d148d796402d0"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+let currentUser = null;
+let currentTel = "";
+
+async function inscrire(){
+  const nom=document.getElementById('nom').value.trim();
+  const tel=document.getElementById('tel').value.trim();
+  const pass=document.getElementById('pass').value.trim();
+  if(!nom||!tel||!pass){alert("Remplis tout !");return;}
+  const docRef=db.collection("users").doc(tel);
+  const doc=await docRef.get();
+  if(doc.exists){alert("Ce numéro existe déjà, connecte-toi !");return;}
+  await docRef.set({nom:nom,tel:tel,pass:pass,solde:0,createdAt:new Date()});
+  alert("Inscription réussie ! Connecte-toi maintenant.");
 }
-function menuAdmin(){
- var dash=document.getElementById('dashboard'); if(!dash || document.getElementById('menuAdminBtns')) return;
- var div=document.createElement('div'); div.id='menuAdminBtns'; div.className='card';
- div.innerHTML="<h3>👑 MENU ADMIN</h3><div style='display:grid;grid-template-columns:1fr 1fr;gap:8px'>"
- +"<button class='btn' onclick=\"montrerAdmin('cardTableau')\">📊 Tableau</button>"
- +"<button class='btn' onclick=\"montrerAdmin('cardPronostic')\">🔮 Pronostic</button>"
- +"<button class='btn' onclick=\"montrerAdmin('cardPublierResultat')\">🏆 Résultat</button>"
- +"<button class='btn' onclick=\"montrerAdmin('creerRevBox')\">🧑‍💼 Créer Revendeur</button>"
- +"<button class='btn orange' onclick=\"montrerAdmin('cardRecharger')\">💰 Recharger</button>"
- +"<button class='btn' onclick=\"montrerAdmin('controle')\">🎯 Contrôle</button>"
- +"<button class='btn' onclick=\"montrerAdmin('cardRetrait')\">💸 Retrait / Paiement</button>"
- +"<button class='btn' onclick=\"montrerAdmin('cardUsers')\">👥 Utilisateurs</button>"
- +"<button class='btn' onclick=\"montrerAdmin('archive')\">📁 Archive Tout</button>"
- +"<button class='btn' onclick=\"montrerAdmin('cardContenu')\">📝 Contenu</button></div>";
- dash.prepend(div);
- var t2=['cardTableau','cardLoto','cardPronostic','cardPublierResultat','creerRevBox','cardRecharger','controle','cardRetrait','cardUsers','cardContenu','archive','profil','resultat','aide'];
- t2.forEach(function(x){var el=document.getElementById(x); if(el) el.style.display='none';});
- var ct=document.getElementById('cardTableau'); if(ct) ct.style.display='block';
+async function connecter(){
+  const tel=document.getElementById('tel').value.trim();
+  const pass=document.getElementById('pass').value.trim();
+  if(!tel||!pass){alert("Mets numéro + mot de passe");return;}
+  const doc=await db.collection("users").doc(tel).get();
+  if(!doc.exists){document.getElementById('authMsg').innerText="Numéro introuvable, inscris-toi d'abord";return;}
+  const d=doc.data();
+  if(d.pass!==pass){document.getElementById('authMsg').innerText="Mot de passe incorrect";return;}
+  currentUser=d; currentTel=tel;
+  localStorage.setItem("netloto_tel",tel);
+  afficherDash();
 }
-function montrerAdmin(id){
- var t2=['cardTableau','cardLoto','cardPronostic','cardPublierResultat','creerRevBox','cardRecharger','controle','cardRetrait','cardUsers','cardContenu','archive','profil','resultat','aide'];
- t2.forEach(function(x){var el=document.getElementById(x); if(el) el.style.display='none';});
- var el=document.getElementById(id); if(el){el.style.display='block'; el.scrollIntoView({behavior:'smooth'});}
- var m=document.getElementById('menuAdminBtns'); if(m) m.style.display='none';
- if(!document.getElementById('btnRetourMenu')){var b=document.createElement('button'); b.id='btnRetourMenu'; b.className='btn'; b.innerText='⬅ RETOUR MENU ADMIN'; b.onclick=function(){ t2.forEach(function(x){var e=document.getElementById(x); if(e) e.style.display='none';}); var mm=document.getElementById('menuAdminBtns'); if(mm) mm.style.display='block'; var ct=document.getElementById('cardTableau'); if(ct) ct.style.display='block'; b.remove();}; el.prepend(b);}
+function afficherDash(){
+  document.getElementById('authCard').classList.add('hidden');
+  document.getElementById('dashCard').classList.remove('hidden');
+  document.getElementById('valCard').classList.remove('hidden');
+  document.getElementById('genCard').classList.remove('hidden');
+  document.getElementById('userNom').innerText=currentUser.nom;
+  document.getElementById('userTel').innerText=currentUser.tel;
+  ecouterSolde();
 }
-function showClientHome(){var u=window._currentUser; if(u && (u.role==='ADMIN'||u.role==='REVENDEUR')){showDash(u); return;} document.getElementById('clientHome').classList.remove('hide'); document.getElementById('dashboard').classList.add('hide'); document.getElementById('bottomNav').classList.remove('hide'); window.scrollTo(0,0)}
-function show(id){
- var cur=window._currentUser;
- if(cur && cur.role==='CLIENT'){
-  document.getElementById('clientHome').classList.add('hide'); document.getElementById('dashboard').classList.remove('hide'); document.getElementById('dashboard').style.display='block'; document.getElementById('bottomNav').classList.add('hide');
-  var t=['cardTableau','cardLoto','cardPronostic','cardPublierResultat','creerRevBox','cardRecharger','controle','cardRetrait','cardUsers','cardContenu','archive','profil','resultat','aide'];
-  t.forEach(function(x){var el=document.getElementById(x); if(el) el.style.display='none';});
-  var el=document.getElementById(id); if(el){el.style.display='block'; el.scrollIntoView({behavior:'smooth'});}
-  if(id==='aide') renderAideBoss();
-  document.getElementById('menu').style.display='none'; return;
- }
- document.getElementById('menu').style.display='none'; var el2=document.getElementById(id); if(el2){el2.style.display='block'; el2.scrollIntoView({behavior:'smooth'});}
- if(id==='aide') renderAideBoss();
+function deconnecter(){
+  localStorage.removeItem("netloto_tel");
+  location.reload();
 }
-function render(){
- try{
-  var nbU=document.getElementById('nbUsers'); if(nbU) nbU.innerText=DB.users.length;
-  var nbC=document.getElementById('nbClients'); if(nbC) nbC.innerText=DB.users.filter(x=>x.role==='CLIENT').length;
-  var nbR=document.getElementById('nbRev'); if(nbR) nbR.innerText=DB.users.filter(x=>x.role==='REVENDEUR').length;
-  var v=document.getElementById('ventes'); if(v) v.innerText=DB.ventes;
-  var g=document.getElementById('gains'); if(g) g.innerText=DB.gains;
-  var c=document.getElementById('caisse'); if(c) c.innerText=DB.caisse;
-  var ul=document.getElementById('usersList'); if(ul) ul.innerHTML=DB.users.map(function(u){return '<div style="border-bottom:1px solid #eee;padding:6px">'+u.gmail+' - '+u.role+' - Solde: '+(u.soldeJeu+u.soldeGain)+' <button onclick="bloquerUser(\''+u.gmail+'\')">Bloquer / Débloquer</button></div>'}).join('');
-  var al=document.getElementById('archiveList'); if(al) renderArchiveFiltree();
-  var rl=document.getElementById('revList'); if(rl) rl.innerHTML=DB.revendeurs.map(function(r){return '<div>'+r.nom+' - '+r.etab+' - Code: '+r.code+'</div>'}).join('');
-  var res=document.getElementById('resList'); if(res) res.innerHTML=DB.resultats.slice(-10).reverse().map(function(r){return '<div>'+r+'</div>'}).join('');
-  var pr=document.getElementById('prList'); if(pr) pr.innerHTML=DB.pronostics.slice(-10).reverse().map(function(p){return '<div>'+p+'</div>'}).join('');
-  var rt=document.getElementById('resultatTxt'); if(rt) rt.innerHTML=DB.resultats.slice(-10).reverse().map(function(r){return '<div>'+r+'</div>'}).join('')||'Aucun résultat';
-  var pt=document.getElementById('profilTxt'); if(pt && window._currentUser) pt.innerText='Gmail: '+window._currentUser.gmail+' | Role: '+window._currentUser.role+' | WhatsApp: '+window._currentUser.wa;
-  var cl=document.getElementById('contenuList'); if(cl) cl.innerHTML=DB.contenus.map(function(x){return '<div>'+x+'</div>'}).join('');
-  var cur=window._currentUser; if(cur){var s=document.getElementById('chSolde'); if(s && cur.role==='CLIENT') s.innerText=(cur.soldeJeu+cur.soldeGain)+' XOF';}
- }catch(e){}
+   </script><script>
+function ecouterSolde(){
+  db.collection("users").doc(currentTel).onSnapshot(doc=>{
+    if(doc.exists){
+      currentUser=doc.data();
+      document.getElementById('soldeAff').innerText=currentUser.solde+" FCFA";
+    }
+  });
 }
-function renderArchiveFiltree(){
- var cur=window._currentUser; var al=document.getElementById('archiveList'); if(!al) return;
- if(!cur || cur.role==='ADMIN'){ al.innerHTML=DB.archives.slice(-30).reverse().map(function(a){return '<div>'+a+'</div>'}).join(''); return; }
- if(cur.role==='CLIENT'){
-  var mesTickets=(DB.tickets||[]).filter(function(t){return t.owner===cur.gmail});
-  var html=mesTickets.map(function(t){return '<div>🎟️ COUPON : '+t.texte+' | Mise: '+t.mise+' | Gain: '+t.gain+'</div>'}).join('');
-  var mes=DB.archives.filter(function(a){return a.indexOf(cur.gmail)>=0});
-  al.innerHTML=(html||'')+(mes.length?mes.slice(-20).reverse().map(function(a){return '<div>'+a+'</div>'}).join(''):'<div>Aucun coupon pour le moment. Joue et tu verras ton coupon ici.</div>'); return;
- }
- var mes2=DB.archives.filter(function(a){return a.indexOf(cur.gmail)>=0||a.indexOf(cur.wa)>=0});
- al.innerHTML=mes2.slice(-20).reverse().map(function(a){return '<div>'+a+'</div>'}).join('')||'Rien pour le moment.';
+async function genererCode(){
+  const montant=parseInt(document.getElementById('montantGen').value);
+  const telClient=document.getElementById('telClient').value.trim();
+  if(!montant||!telClient){alert("Mets montant + numéro client");return;}
+  const code="NET-"+Math.random().toString(36).substring(2,8).toUpperCase();
+  await db.collection("codes").doc(code).set({
+    code:code,montant:montant,telClient:telClient,utilise:false,creePar:currentTel,createdAt:new Date()
+  });
+  document.getElementById('codeResult').innerHTML=`<div class="code-box">${code}</div><p class="small">Montant: ${montant} FCFA<br>Pour: ${telClient}<br>Copie ce code et envoie-le au client</p>`;
 }
-function bloquerUser(gmail){var u=DB.users.find(x=>x.gmail==gmail); if(u){u.bloque=!u.bloque; save(); alert(u.bloque?'Bloqué':'Débloqué')}}
-function rechargerCaisse(){let m=prompt('Montant a ajouter a la Caisse ADMIN ?'); if(m){DB.caisse+=parseInt(m); DB.archives.push('Caisse rechargee: '+m+' - '+new Date().toLocaleString()); save()}}
-function creerRevendeur(){let e=document.getElementById('etab').value,n=document.getElementById('rNom').value,g=document.getElementById('rGmail').value,w=document.getElementById('rWa').value,p=document.getElementById('rPass').value; if(!e||!n||!g||!w||!p) return alert('Remplis tout'); let code='REV-'+Math.floor(10000+Math.random()*90000); DB.revendeurs.push({etab:e,nom:n,gmail:g,wa:w,pass:p,code:code,soldeRev:0}); DB.users.push({gmail:g,pass:p,wa:w,role:'REVENDEUR',soldeJeu:0,soldeGain:0,soldeRev:0,bloque:false}); DB.archives.push('Revendeur cree: '+n+' '+e+' Code '+code); save(); alert('REVENDEUR CREE ! Code: '+code)}
-function genererCode(type){let wa=document.getElementById('rechWa').value,m=document.getElementById('rechMontant').value; if(!wa||!m) return alert('Mets WhatsApp + Montant'); let code='NET-'+Math.floor(10000+Math.random()*90000); DB.codes[code]={wa:wa,montant:parseInt(m),type:type}; save(); document.getElementById('rechMsg').innerHTML='Code <b>'+code+'</b> pour '+type+' - '+m+' FCFA'; window.open('https://wa.me/'+wa.replace(/\D/g,'')+'?text='+encodeURIComponent('Ton code NET LOTO: '+code+' Montant: '+m+' FCFA.'),'_blank')}
-function validerCode(){let c=document.getElementById('codeClient').value; let info=DB.codes[c]; if(!info) return alert('Code faux'); let u=DB.users.find(x=>x.wa==info.wa); if(u){ if(info.type=='client'){u.soldeJeu+=info.montant} else {u.soldeRev+=info.montant} DB.caisse-=info.montant; DB.ventes+=info.montant; DB.archives.push('Recharge validee: '+info.type+' '+info.wa+' '+info.montant+' Code '+c); delete DB.codes[c]; save(); alert('SOLDE VALIDE ! '+info.montant+' FCFA ajoute.')} else alert('Utilisateur introuvable')}
-function publierPronostic(){let t=document.getElementById('prType').value,n=document.getElementById('prNums').value; if(!n) return alert('Mets les numeros'); DB.pronostics.push(t+': '+n+' - '+new Date().toLocaleDateString()); save(); alert('Pronostic publie !')}
-function publierResultat(){
- let j=document.getElementById('rJeu').value;
- let d=document.getElementById('rDate').value;
- let h=document.getElementById('rHeure')?document.getElementById('rHeure').value:'';
- let ti=document.getElementById('rTirage').value;
- let no=document.getElementById('rNormal').value;
- let doub=document.getElementById('rDouble').value;
- let ty=document.getElementById('rType').value;
- if(!j) return alert('Choisis Pays + Jeu, boss. Ex: Loto Bénin 14h');
- if(!no) return alert('Mets les Numéros WIN, boss. Ex: 65-69-85-12-23');
- // Calcul TOTAL comme dans la photo Résultats
- let nums=no.split('-').map(function(x){return parseInt(x)||0});
- let total=nums.reduce(function(a,b){return a+b},0);
- let txt=j+' | Date: '+d+' | Heure: '+h+' | Tirage: '+ti+' | WIN: '+no+' | TOTAL: '+total+' | DOUBLE CHANCE: '+doub+' | '+ty;
- DB.resultats.push(txt); DB.archives.push('Resultat publie: '+txt); save(); alert('Resultat publie ! '+j+' - WIN: '+no+' - TOTAL: '+total);
+async function validerCode(){
+  const code=document.getElementById('codeInput').value.trim().toUpperCase();
+  if(!code){alert("Colle ton code !");return;}
+  const docRef=db.collection("codes").doc(code);
+  const doc=await docRef.get();
+  if(!doc.exists){document.getElementById('valMsg').innerText="❌ Code invalide";return;}
+  const c=doc.data();
+  if(c.utilise){document.getElementById('valMsg').innerText="❌ Ce code a déjà été utilisé";return;}
+  if(c.telClient!==currentTel){document.getElementById('valMsg').innerText="❌ Ce code n'est pas pour ton numéro";return;}
+  await docRef.update({utilise:true,utilisePar:currentTel});
+  const nouveauSolde=(currentUser.solde||0)+c.montant;
+  await db.collection("users").doc(currentTel).update({solde:nouveauSolde});
+  document.getElementById('valMsg').innerText="✅ SOLDE VALIDÉ ! +"+c.montant+" FCFA";
+  document.getElementById('codeInput').value="";
+  alert("SOLDE VALIDÉ ! Tu as reçu "+c.montant+" FCFA");
 }
-function faireControle(){document.getElementById('controleList').innerHTML=DB.tickets.length? DB.tickets.map(function(t){return '<div>'+t+'</div>'}).join(''):'Aucun ticket a controler'}
-function validerTickets(){alert('Tickets valides')}
-function payerGains(){alert('Gains payes vers Solde Gain')}
-function demandeRetrait(){let m=document.getElementById('retMontant').value; if(!m) return alert('Mets le montant'); let cur=window._currentUser; let momo=prompt('Ton Numero MoMo ?'); if(!momo) return; DB.archives.push('Retrait demande: '+(cur?cur.gmail:'')+' MoMo: '+momo+' Montant: '+m+' Pays: '+(document.getElementById('retPays')?document.getElementById('retPays').value:'')+' Methode: '+(document.getElementById('retMeth')?document.getElementById('retMeth').value:'')); save(); alert('Demande de retrait envoyee : '+m+' FCFA - MoMo: '+momo);}
-function enregistrerPaiement(){let n=document.getElementById('payNom').value,m=document.getElementById('payMontant').value; if(!n||!m) return alert('Mets Nom + Montant'); DB.archives.push('Paiement MoMo: '+n+' '+m+' - '+new Date().toLocaleString()); save(); alert('Paiement enregistre !')}
-function ajoutContenu(){let t=document.getElementById('contenuTxt').value; if(!t) return; DB.contenus.push(t); save()}
-function modifContenu(){alert('Contenu modifie')}
-function suppContenu(){DB.contenus=[]; save()}
- // === JEU - SIMPLE, AVEC TWO SÛR, SANS CLIGNOTEMENT ===
-var NB_C=3, NB_P=3, NB_B=3, MODE_A="Simple", PN_MODE="DIRECT";
-var C37=["01-10","02-20","03-30","04-40","05-50","06-60","07-70","08-80","09-90","12-21","13-31","14-41","15-51","16-61","17-71","18-81","23-32","24-42","25-52","26-62","27-72","28-82","34-43","35-53","36-63","37-73","38-83","45-54","46-64","47-74","48-84","56-65","57-75","58-85","67-76","68-86","78-87"];
-var C53=C37.concat(["01-11","10-11","02-22","20-22","03-33","30-33","04-44","40-44","05-55","50-55","06-66","60-66","07-77","70-77","08-88","80-88"]);
-var C45=[]; for(var cc=1;cc<=45;cc++){var a=("0"+cc).slice(-2); C45.push(a+"-"+(cc+45));}
-function getAnag(){if(MODE_A==="Complet") return C53; if(MODE_A==="Canta") return C45; return C37;}
-function openPays(pays){var jeu=document.getElementById('pageJeu'); jeu.classList.remove('hide'); jeu.style.display='block'; jeu.innerHTML="<h3>🇧🇯 "+pays+" - BENIN MARDI 18H</h3><label>Formule</label><select id='selFormule' onchange='renderJeu()'><option>Chance +</option><option>Permutation</option><option>Against</option><option>Total Résultat</option><option>Anagramme</option><option>PN (1N) - NAP 1</option><option>NAP 2 - TWO SÛR</option><option>TWO SÛR</option><option>NAP Direct - NAP 3</option><option>NAP Direct - NAP 4</option><option>NAP Direct - NAP 5</option></select><div id='zoneNumeros' style='margin-top:10px'></div><label>Mise</label><input id='inputMise' type='number' value='100' oninput='calcJeu()'><div style='display:flex;gap:6px'><button class='btn' onclick=\"document.getElementById('inputMise').value=100;calcJeu()\">100</button><button class='btn' onclick=\"document.getElementById('inputMise').value=200;calcJeu()\">200</button><button class='btn' onclick=\"document.getElementById('inputMise').value=500;calcJeu()\">500</button></div><div style='background:#111;color:#fff;padding:12px;border-radius:8px;margin-top:10px'><div style='display:flex;justify-content:space-between'><span>GAIN</span><b id='txtGainJeu' style='color:#ffd700'>0 XOF</b></div><div>Mise totale : <b id='txtTotJeu'>0 XOF</b></div><div id='txtDetJeu' style='font-size:12px;color:#ccc'></div></div><button class='btn red' onclick='ajouterCouponJeu()'>⚡ Ajouter au coupon</button><button class='btn' onclick=\"document.getElementById('pageJeu').style.display='none'\">RETOUR</button>"; renderJeu(); jeu.scrollIntoView({behavior:'smooth'});}
-function chgNB(t,d){if(t==='C'){NB_C+=d; if(NB_C<2)NB_C=2; if(NB_C>5)NB_C=5;} if(t==='P'){NB_P+=d; if(NB_P<2)NB_P=2; if(NB_P>15)NB_P=15;} if(t==='B'){NB_B+=d; if(NB_B<1)NB_B=1; if(NB_B>45)NB_B=45;} renderJeu();}
-function chgAnag(m){MODE_A=m; renderJeu();}
-function cadre(n){return "<div style='text-align:center'><small>N"+n+"</small><br><input maxlength='2' inputmode='numeric' oninput='if(this.value.length>=2)this.value=this.value.slice(0,2);calcJeu()' placeholder='00' style='width:52px;padding:9px 2px;border:1px dashed #e11d2e;border-radius:8px;text-align:center;color:#e11d2e;font-weight:bold'></div>";}
-function boutonsPM(t){return "<div style='display:flex;gap:8px;margin-top:8px'><button onclick=\"chgNB('"+t+"',-1)\" style='width:46px;height:46px;border-radius:10px;background:#fff;border:2px solid #e11d2e;font-size:22px'>-</button><button onclick=\"chgNB('"+t+"',1)\" style='width:46px;height:46px;border-radius:10px;background:#e11d2e;color:#fff;border:none;font-size:22px'>+</button></div>";}
-function setPN(m){PN_MODE=m; document.querySelectorAll('.pnBtn').forEach(function(b){b.classList.remove('on');}); var btn=document.getElementById('pn'+m); if(btn) btn.classList.add('on'); calcJeu();}
-function renderJeu(){
- var f=document.getElementById('selFormule'); if(!f) return; var form=f.value; var z=document.getElementById('zoneNumeros'); if(!z) return; var h="<b>Numéros</b><div style='display:flex;gap:5px;flex-wrap:wrap;margin-top:6px'>";
- if(form==="Chance +"){for(var i=1;i<=NB_C;i++) h+=cadre(i); h+="</div>"+boutonsPM('C')+"<div><b>Chance + : "+NB_C+" numéros</b><br><small>2 à 5 numéros.</small></div>";}
- else if(form==="Permutation"){for(var j=1;j<=NB_P;j++) h+=cadre(j); h+="</div>"+boutonsPM('P')+"<div><b>Permutation "+NB_P+"</b><br><small>Jusqu'à 15</small></div>";}
- else if(form==="Against"){h="<div><small>Numéro de base (Banka)</small><br>"+cadre('B')+"</div><div style='display:flex;gap:5px;flex-wrap:wrap'>"; for(var k=1;k<=NB_B;k++) h+=cadre(k); h+="</div>"+boutonsPM('B')+"<div><b>Banka + "+NB_B+"</b><br><small>Jusqu'à 45</small></div>";}
- else if(form==="Total Résultat"){h="<div style='width:120px'><small>TOTAL (1-90)</small><input type='number' min='1' max='90' placeholder='00' style='width:100%;padding:11px;border:1px dashed #e11d2e;border-radius:10px;text-align:center;color:#e11d2e;font-weight:bold'></div>";}
- else if(form==="Anagramme"){var lst=getAnag(); h="<div style='display:flex;gap:6px'><button onclick=\"chgAnag('Simple')\" style='padding:8px 14px;border-radius:20px;background:"+(MODE_A==="Simple"?"#e11d2e;color:#fff":"#fff")+"'>Simple</button><button onclick=\"chgAnag('Complet')\" style='padding:8px 14px;border-radius:20px;background:"+(MODE_A==="Complet"?"#e11d2e;color:#fff":"#fff")+"'>Complet</button><button onclick=\"chgAnag('Canta')\" style='padding:8px 14px;border-radius:20px;background:"+(MODE_A==="Canta"?"#e11d2e;color:#fff":"#fff")+"'>Canta</button></div><div style='background:#fff;padding:8px;border-radius:8px;margin-top:8px'><small>"+MODE_A+" : "+lst.length+" couples</small><br><b style='font-size:11px'>"+lst.join(" , ")+"</b></div>";}
- else if(form.indexOf('PN')>=0){ h="<div style='display:flex;gap:8px;margin-bottom:10px'><button id='pnDIRECT' class='pnBtn "+(PN_MODE==='DIRECT'?'on':'')+"' onclick=\"setPN('DIRECT')\" style='flex:1;padding:12px;border-radius:10px;border:1px solid #ddd;background:#fff;font-weight:bold'>DIRECT<br><small>100 = 1 300</small></button><button id='pnPOSITION' class='pnBtn "+(PN_MODE==='POSITION'?'on':'')+"' onclick=\"setPN('POSITION')\" style='flex:1;padding:12px;border-radius:10px;border:1px solid #ddd;background:#fff;font-weight:bold'>1ere POSITION<br><small>100 = 6 000</small></button></div><div>"+cadre(1)+"</div><small>PN (1N) - 1 numéro. DIRECT ou 1ere POSITION.</small>"; }
- else if(form==="TWO SÛR" || form.indexOf('NAP 2')>=0){ h="<b>TWO SÛR - NAP 2</b><div style='display:flex;gap:5px;flex-wrap:wrap'>"; for(var s=1;s<=2;s++) h+=cadre(s); h+="</div><small>2 numéros - TWO SÛR - Les 2 doivent sortir. 100 = 9 000</small>"; }
- else if(form.indexOf('NAP Direct')>=0){ var nb=form.indexOf('NAP 3')>=0?3:(form.indexOf('NAP 4')>=0?4:5); h="<b>NAP Direct - NAP "+nb+"</b><div style='display:flex;gap:5px;flex-wrap:wrap'>"; for(var q=1;q<=nb;q++) h+=cadre(q); h+="</div><small>"+nb+" numéros directs.</small>"; }
- z.innerHTML=h; calcJeu();
+   </script><script>
+// Reconnexion automatique si déjà connecté
+window.onload=async()=>{
+  const tel=localStorage.getItem("netloto_tel");
+  if(tel){
+    const doc=await db.collection("users").doc(tel).get();
+    if(doc.exists){currentUser=doc.data();currentTel=tel;afficherDash();}
+  }
 }
-function calcJeu(){
- var f=document.getElementById('selFormule'); if(!f) return; var form=f.value; var mise=parseInt(document.getElementById('inputMise').value||0)||0; var gain=0, tot=mise, det="";
- if(form==="Chance +"){
-  tot=mise;
-  if(NB_C===2){gain=mise*30; det="Chance+ 2 | 2 bons = "+gain.toLocaleString()+" XOF";}
-  if(NB_C===3){gain=mise*30; det="Chance+ 3 | 2 bons = "+(mise*80).toLocaleString()+" | 3 bons = "+(mise*1700).toLocaleString();}
-  if(NB_C===4){gain=mise*30; det="CHANCE + avec 4 numeros | 2 bons = 8 000 XOF (pour 100) | 3 bons = 170 000 XOF | 4 bons = 300 000 XOF | 5 bons = 5 000 000 XOF | Pour ta mise "+mise+" : 2 bons = "+(mise*30).toLocaleString()+" | 3 bons = "+(mise*120).toLocaleString()+" | 4 bons = "+(mise*3000).toLocaleString();}
-  if(NB_C===5){gain=mise*30; det="Chance+ 5 | 2 bons = "+(mise*80).toLocaleString()+" | 5 bons = "+(mise*50000).toLocaleString();}
- }
- else if(form==="Permutation"){var c=3; if(NB_P===4)c=6; if(NB_P===5)c=10; if(NB_P>=6)c=NB_P*(NB_P-1)/2; tot=mise*c; gain=mise*300; det="Permutation "+NB_P+" | "+c+" couples | Mise x Couples = "+tot.toLocaleString()+" | 2 bons = "+gain.toLocaleString();}
- else if(form==="Against"){tot=mise*NB_B; gain=mise*300; det="Banka + 1 = "+(mise*300).toLocaleString()+" | Banka + 2 = "+(mise*600).toLocaleString();}
- else if(form==="Total Résultat"){tot=mise; gain=mise*13; det="Total exact = "+gain.toLocaleString();}
- else if(form==="Anagramme"){var nb=getAnag().length; tot=mise*nb; gain=mise*300; det=MODE_A+" : "+nb+" couples | 1 couple = "+(mise*300).toLocaleString();}
- else if(form.indexOf('PN')>=0){
-  if(PN_MODE==='POSITION'){gain=mise*60; det='PN (1N) - 1ere POSITION | 100 = 6 000 | Gain: '+gain.toLocaleString();}
-  else {gain=mise*13; det='PN (1N) - DIRECT | 100 = 1 300 | Gain: '+gain.toLocaleString();}
-  tot=mise;
- }
- else if(form==="TWO SÛR" || form.indexOf('NAP 2')>=0){
-  gain=mise*300; tot=mise; det='TWO SÛR / NAP 2 - 2 numéros, les 2 doivent sortir | 100 = 30 000 | Gain: '+gain.toLocaleString();
- }
- else if(form.indexOf('NAP Direct')>=0){var nb2=form.indexOf('NAP 3')>=0?3:(form.indexOf('NAP 4')>=0?4:5); if(nb2===3)gain=mise*900; if(nb2===4)gain=mise*3500; if(nb2===5)gain=mise*7000; tot=mise; det='NAP Direct - NAP '+nb2+' | Gain: '+gain.toLocaleString();}
- var g=document.getElementById('txtGainJeu'); if(g) g.innerText=gain.toLocaleString()+" XOF"; var t=document.getElementById('txtTotJeu'); if(t) t.innerText=tot.toLocaleString()+" XOF"; var d=document.getElementById('txtDetJeu'); if(d) d.innerText=det;
-}
-function ajouterCouponJeu(){var f=document.getElementById('selFormule'); var mise=document.getElementById('inputMise').value; var gain=document.getElementById('txtGainJeu').innerText; var cur=window._currentUser; DB.tickets.push({owner:cur?cur.gmail:'',texte:(f?f.value:'')+' - Mise '+mise, mise:mise, gain:gain, date:new Date().toLocaleString()}); DB.archives.push('Coupon joue: '+(cur?cur.gmail:'')+' - '+(f?f.value:'')+' Mise: '+mise+' Gain: '+gain); save(); alert('COUPON AJOUTE ! Va dans Archive / Tickets.');}
-function ouvrirDepotClient(){
- var cur=window._currentUser; var zone=document.getElementById('pageJeu'); zone.classList.remove('hide'); zone.style.display='block';
- var revs=DB.revendeurs||[]; var html="<h3>➕ DÉPÔT - Choisis un Revendeur AD</h3><small>Appuie sur un Revendeur AD, tu verras son WhatsApp.</small>";
- if(!revs.length) html+="<div>Aucun Revendeur pour le moment. Contacte l'Admin.</div>";
- revs.forEach(function(r,i){ html+="<div onclick=\"voirRevendeurAD("+i+")\" style='border:1px solid #ddd;padding:10px;border-radius:10px;margin:6px 0'><b>REVENDEUR AD - "+r.nom+"</b><br><small>"+r.etab+" - Appuie pour voir WhatsApp ></small></div>"; });
- html+="<hr><h3>🎟️ J'AI REÇU MON CODE - JE VALIDE À PART</h3><input id='codeDepotClient' placeholder='Ton Code ex: NET-12345'><input id='montantDepotClient' type='number' placeholder='Montant reçu'><button class='btn green' onclick='validerDepotClient()'>✅ VALIDER MON CODE</button><button class='btn' onclick=\"document.getElementById('pageJeu').style.display='none'\">RETOUR</button>";
- zone.innerHTML=html; zone.scrollIntoView({behavior:'smooth'});
-}
-function voirRevendeurAD(i){ var r=DB.revendeurs[i]; var zone=document.getElementById('pageJeu'); zone.innerHTML="<h3>REVENDEUR AD - "+r.nom+"</h3><div style='background:#fff8b0;padding:12px;border-radius:10px'><b>Établissement :</b> "+r.etab+"<br><b>WhatsApp :</b> "+r.wa+"<br><b>Nom :</b> "+r.nom+"</div><button class='btn green' onclick=\"window.open('https://wa.me/"+r.wa.replace(/\D/g,'')+"?text='+encodeURIComponent('Bonjour, je veux recharger NET LOTO'))\">💬 OUVRIR WHATSAPP</button><button class='btn' onclick='ouvrirDepotClient()'>⬅ RETOUR LISTE</button>"; }
-function validerDepotClient(){ var c=document.getElementById('codeDepotClient').value; var m=parseInt(document.getElementById('montantDepotClient').value||0); var info=DB.codes[c]; if(!info) return alert('Code faux'); if(info.montant!==m) return alert('Montant différent. Le code est pour '+info.montant); var cur=window._currentUser; cur.soldeJeu=(cur.soldeJeu||0)+m; var u2=DB.users.find(function(x){return x.gmail===cur.gmail}); if(u2) u2.soldeJeu=cur.soldeJeu; DB.archives.push('Dépôt Client: '+cur.gmail+' '+m+' Code '+c); delete DB.codes[c]; localStorage.setItem('netloto',JSON.stringify(DB)); render(); alert('DÉPÔT VALIDÉ ! '+m+' FCFA ajouté.'); document.getElementById('chSolde').innerText=(cur.soldeJeu+cur.soldeGain)+' XOF'; }
-var aideTitres=['Bien demarrer','Comment se lit un tirage','Les modes de jeu','Les types de paris','Les formules','Les paris Ma chance','Le formulaire de pari','E-games','Portefeuille et tickets'];
-function renderAideBoss(){
- var cont=document.getElementById('aideBtns'); if(!cont) return;
- if(cont.children.length===0){ cont.innerHTML=aideTitres.map(function(n){return '<button class="btn" style="background:#fff;color:#111;border:1px solid #eee;text-align:left" onclick="openAideBoss(\''+n+'\')">'+n+' <span>›</span></button>';}).join(''); }
- var sel=document.getElementById('aideSel'); if(sel && sel.options.length===0){ sel.innerHTML=aideTitres.map(function(n){return '<option>'+n+'</option>';}).join(''); sel.onchange=function(){var inp=document.getElementById('aideInput'); if(inp) inp.value=(JSON.parse(localStorage.getItem('aideBoss')||'{}')[sel.value]||'');}; }
- var box=document.getElementById('aideAdminBox'); if(box){ var cur=window._currentUser; box.classList.toggle('hide',!(cur && cur.role==='ADMIN')); }
-}
-function openAideBoss(n){ var det=document.getElementById('aideDetail'); if(!det) return; det.classList.remove('hide'); document.getElementById('aideTitre').innerText=n; var data=JSON.parse(localStorage.getItem('aideBoss')||'{}'); document.getElementById('aideTexte').innerText=data[n]||'Boss, ce texte est encore vide. Remplis-le dans MENU ADMIN > Modifier Aide.'; }
-function saveAideBoss(){ var sel=document.getElementById('aideSel'); var inp=document.getElementById('aideInput'); if(!sel||!inp) return; var data=JSON.parse(localStorage.getItem('aideBoss')||'{}'); data[sel.value]=inp.value; localStorage.setItem('aideBoss',JSON.stringify(data)); alert('Enregistre, boss: '+sel.value); }
-window.addEventListener('load',function(){var s=localStorage.getItem('session'); if(s){var u=DB.users.find(x=>x.gmail==s); if(u) showDash(u);} render();});
-// === JEU - TWO SÛR AVEC DIRECT / TURBO2 / TURBO3 / TURBO4 + BLOCAGE SOLDE ===
-var NB_C=3, NB_P=3, NB_B=3, MODE_A="Simple", PN_MODE="DIRECT", TWO_PARI="DIRECT";
-var C37=["01-10","02-20","03-30","04-40","05-50","06-60","07-70","08-80","09-90","12-21","13-31","14-41","15-51","16-61","17-71","18-81","23-32","24-42","25-52","26-62","27-72","28-82","34-43","35-53","36-63","37-73","38-83","45-54","46-64","47-74","48-84","56-65","57-75","58-85","67-76","68-86","78-87"];
-var C53=C37.concat(["01-11","10-11","02-22","20-22","03-33","30-33","04-44","40-44","05-55","50-55","06-66","60-66","07-77","70-77","08-88","80-88"]);
-var C45=[]; for(var cc=1;cc<=45;cc++){var a=("0"+cc).slice(-2); C45.push(a+"-"+(cc+45));}
-function getAnag(){if(MODE_A==="Complet") return C53; if(MODE_A==="Canta") return C45; return C37;}
-function openPays(pays){
- var jeu=document.getElementById('pageJeu');
- jeu.classList.remove('hide'); jeu.style.display='block';
- // Liste des 6 jeux par pays
- var jeuxParPays={
-  'BENIN':['Loto Bénin 10h','Loto Bénin 14h','Loto Bénin 18h','Bénin Fortune 00h','CHANCE 13H - Bénin','BOOSTER 30 - Bénin'],
-  'COTE DIVOIRE':['Loto Côte d\'Ivoire 10h','Loto Côte d\'Ivoire 13h','Loto Côte d\'Ivoire 18h','Côte d\'Ivoire Fortune','CHANCE 18H - Côte d\'Ivoire','BOOSTER 30 - Côte d\'Ivoire'],
-  'FRANCE':['Loto France 10h','Loto France 18h','France Fortune','CHANCE 18H - France','BOOSTER 30 - France','JACKPOT - France'],
-  'GHANA':['Loto Ghana 10h','Loto Ghana 14h','Loto Ghana 18h','Ghana Fortune','CHANCE 18H - Ghana','BOOSTER 30 - Ghana'],
-  'NIGERIA':['Loto Nigeria 10h','Loto Nigeria 14h','Loto Nigeria 18h','Nigeria Fortune','CHANCE 18H - Nigeria','BOOSTER 30 - Nigeria'],
-  'TOGO':['CHANCE 18H - Togo','Loto Togo 10h','Loto Togo 13h','Loto Togo 18h','Togo Fortune','BOOSTER 30 - Togo']
- };
- var liste=jeuxParPays[pays]||['Loto '+pays+' 10h','Loto '+pays+' 14h','Loto '+pays+' 18h','Fortune '+pays,'CHANCE 18H - '+pays,'BOOSTER 30 - '+pays];
- var html="<h3>🇧🇯 "+pays+" - 6 jeux ouverts</h3><small>Choisis un jeu, boss, puis tu joues.</small>";
- liste.forEach(function(nomJeu){
-  html+="<div onclick=\"openJeuPays('"+pays+"','"+nomJeu+"')\" style='background:#fff;border:1px solid #ddd;padding:14px;border-radius:12px;margin:8px 0;cursor:pointer'><b>"+nomJeu+"</b><br><small>Appuie pour jouer ></small></div>";
- });
- html+="<button class='btn' onclick=\"document.getElementById('pageJeu').style.display='none'\">⬅ RETOUR PAYS</button>";
- jeu.innerHTML=html; jeu.scrollIntoView({behavior:'smooth'});
-}
-function openJeuPays(pays,nomJeu){
- // Ici seulement on ouvre le pavé de jeu
- var jeu=document.getElementById('pageJeu');
- jeu.innerHTML="<h3>🇧🇯 "+pays+" - "+nomJeu+"</h3><label>Formule</label><select id='selFormule' onchange='renderJeu()'><option>Chance +</option><option>Permutation</option><option>Against</option><option>Total Résultat</option><option>Anagramme</option><option>PN (1N) - NAP 1</option><option>Two sure</option><option>NAP Direct - NAP 3</option><option>NAP Direct - NAP 4</option><option>NAP Direct - NAP 5</option></select><div id='zoneNumeros' style='margin-top:10px'></div><label>Mise</label><input id='inputMise' type='number' value='100' oninput='calcJeu()'><div style='display:flex;gap:6px'><button class='btn' onclick=\"document.getElementById('inputMise').value=100;calcJeu()\">100</button><button class='btn' onclick=\"document.getElementById('inputMise').value=200;calcJeu()\">200</button><button class='btn' onclick=\"document.getElementById('inputMise').value=500;calcJeu()\">500</button></div><div style='background:#111;color:#fff;padding:12px;border-radius:8px;margin-top:10px'><div style='display:flex;justify-content:space-between'><span>GAIN</span><b id='txtGainJeu' style='color:#ffd700'>0 XOF</b></div><div>Mise totale : <b id='txtTotJeu'>0 XOF</b></div><div id='txtDetJeu' style='font-size:12px;color:#ccc'></div></div><button class='btn red' onclick='ajouterCouponJeu()'>⚡ Ajouter au coupon</button><button class='btn' onclick=\"openPays('"+pays+"')\">⬅ RETOUR AUX 6 JEUX</button>";
- renderJeu(); jeu.scrollIntoView({behavior:'smooth'});
-}
-function chgNB(t,d){if(t==='C'){NB_C+=d; if(NB_C<2)NB_C=2; if(NB_C>5)NB_C=5;} if(t==='P'){NB_P+=d; if(NB_P<2)NB_P=2; if(NB_P>15)NB_P=15;} if(t==='B'){NB_B+=d; if(NB_B<1)NB_B=1; if(NB_B>45)NB_B=45;} renderJeu();}
-function chgAnag(m){MODE_A=m; renderJeu();}
-function cadre(n){return "<div style='text-align:center'><small>N"+n+"</small><br><input maxlength='2' inputmode='numeric' oninput='if(this.value.length>=2)this.value=this.value.slice(0,2);calcJeu()' placeholder='00' style='width:52px;padding:9px 2px;border:1px dashed #e11d2e;border-radius:8px;text-align:center;color:#e11d2e;font-weight:bold'></div>";}
-function boutonsPM(t){return "<div style='display:flex;gap:8px;margin-top:8px'><button onclick=\"chgNB('"+t+"',-1)\" style='width:46px;height:46px;border-radius:10px;background:#fff;border:2px solid #e11d2e;font-size:22px'>-</button><button onclick=\"chgNB('"+t+"',1)\" style='width:46px;height:46px;border-radius:10px;background:#e11d2e;color:#fff;border:none;font-size:22px'>+</button></div>";}
-function setPN(m){PN_MODE=m; document.querySelectorAll('.pnBtn').forEach(function(b){b.classList.remove('on');}); var btn=document.getElementById('pn'+m); if(btn) btn.classList.add('on'); calcJeu();}
-function setTwo(p){TWO_PARI=p; document.querySelectorAll('.twoBtn').forEach(function(b){b.classList.remove('on');}); var btn=document.getElementById('two'+p); if(btn) btn.classList.add('on'); calcJeu();}
-function renderJeu(){
- var f=document.getElementById('selFormule'); if(!f) return; var form=f.value; var z=document.getElementById('zoneNumeros'); if(!z) return; var h="<b>Numéros</b><div style='display:flex;gap:5px;flex-wrap:wrap;margin-top:6px'>";
- if(form==="Chance +"){for(var i=1;i<=NB_C;i++) h+=cadre(i); h+="</div>"+boutonsPM('C')+"<div><b>Chance + : "+NB_C+" numéros</b><br><small>2 à 5 numéros.</small></div>";}
- else if(form==="Permutation"){for(var j=1;j<=NB_P;j++) h+=cadre(j); h+="</div>"+boutonsPM('P')+"<div><b>Permutation "+NB_P+"</b><br><small>Jusqu'à 15</small></div>";}
- else if(form==="Against"){h="<div><small>Numéro de base (Banka)</small><br>"+cadre('B')+"</div><div style='display:flex;gap:5px;flex-wrap:wrap'>"; for(var k=1;k<=NB_B;k++) h+=cadre(k); h+="</div>"+boutonsPM('B')+"<div><b>Banka + "+NB_B+"</b><br><small>Jusqu'à 45</small></div>";}
- else if(form==="Total Résultat"){h="<div style='width:120px'><small>TOTAL (1-90)</small><input type='number' min='1' max='90' placeholder='00' style='width:100%;padding:11px;border:1px dashed #e11d2e;border-radius:10px;text-align:center;color:#e11d2e;font-weight:bold'></div>";}
- else if(form==="Anagramme"){var lst=getAnag(); h="<div style='display:flex;gap:6px'><button onclick=\"chgAnag('Simple')\" style='padding:8px 14px;border-radius:20px;background:"+(MODE_A==="Simple"?"#e11d2e;color:#fff":"#fff")+"'>Simple</button><button onclick=\"chgAnag('Complet')\" style='padding:8px 14px;border-radius:20px;background:"+(MODE_A==="Complet"?"#e11d2e;color:#fff":"#fff")+"'>Complet</button><button onclick=\"chgAnag('Canta')\" style='padding:8px 14px;border-radius:20px;background:"+(MODE_A==="Canta"?"#e11d2e;color:#fff":"#fff")+"'>Canta</button></div><div style='background:#fff;padding:8px;border-radius:8px;margin-top:8px'><small>"+MODE_A+" : "+lst.length+" couples</small><br><b style='font-size:11px'>"+lst.join(" , ")+"</b></div>";}
- else if(form.indexOf('PN')>=0){ h="<div style='display:flex;gap:8px;margin-bottom:10px'><button id='pnDIRECT' class='pnBtn "+(PN_MODE==='DIRECT'?'on':'')+"' onclick=\"setPN('DIRECT')\" style='flex:1;padding:12px;border-radius:10px;border:1px solid #ddd;background:#fff;font-weight:bold'>DIRECT<br><small>100 = 1 300</small></button><button id='pnPOSITION' class='pnBtn "+(PN_MODE==='POSITION'?'on':'')+"' onclick=\"setPN('POSITION')\" style='flex:1;padding:12px;border-radius:10px;border:1px solid #ddd;background:#fff;font-weight:bold'>1ere POSITION<br><small>100 = 6 000</small></button></div><div>"+cadre(1)+"</div><small>PN (1N) - 1 numéro.</small>"; }
- else if(form==="Two sure"){ h="<b>Pari</b><div style='display:flex;gap:6px;margin-bottom:10px'><button id='twoDIRECT' class='twoBtn "+(TWO_PARI==='DIRECT'?'on':'')+"' onclick=\"setTwo('DIRECT')\" style='flex:1;padding:10px;border-radius:20px;border:1px solid #ddd;background:#fff;font-weight:bold'>DIRECT</button><button id='twoTURBO2' class='twoBtn "+(TWO_PARI==='TURBO2'?'on':'')+"' onclick=\"setTwo('TURBO2')\" style='flex:1;padding:10px;border-radius:20px;border:1px solid #ddd;background:#fff;font-weight:bold'>TURBO2</button><button id='twoTURBO3' class='twoBtn "+(TWO_PARI==='TURBO3'?'on':'')+"' onclick=\"setTwo('TURBO3')\" style='flex:1;padding:10px;border-radius:20px;border:1px solid #ddd;background:#fff;font-weight:bold'>TURBO3</button><button id='twoTURBO4' class='twoBtn "+(TWO_PARI==='TURBO4'?'on':'')+"' onclick=\"setTwo('TURBO4')\" style='flex:1;padding:10px;border-radius:20px;border:1px solid #ddd;background:#fff;font-weight:bold'>TURBO4</button></div><div style='display:flex;gap:5px;flex-wrap:wrap'>"; for(var s=1;s<=2;s++) h+=cadre('T'+s); h+="</div><small>Two sure - T1 + T2 - Choisis DIRECT ou TURBO2 / TURBO3 / TURBO4</small>"; }
- else if(form.indexOf('NAP Direct')>=0){ var nb=form.indexOf('NAP 3')>=0?3:(form.indexOf('NAP 4')>=0?4:5); h="<b>NAP Direct - NAP "+nb+"</b><div style='display:flex;gap:5px;flex-wrap:wrap'>"; for(var q=1;q<=nb;q++) h+=cadre(q); h+="</div><small>"+nb+" numéros directs.</small>"; }
- z.innerHTML=h; calcJeu();
-}
-function calcJeu(){
- var f=document.getElementById('selFormule'); if(!f) return; var form=f.value; var mise=parseInt(document.getElementById('inputMise').value||0)||0; var gain=0, tot=mise, det="";
- if(form==="Chance +"){
-  tot=mise;
-  if(NB_C===2){gain=mise*30; det="Chance+ 2 | 2 bons = "+gain.toLocaleString();}
-  if(NB_C===3){gain=mise*30; det="Chance+ 3 | 2 bons = "+(mise*30).toLocaleString()+" | 3 bons = "+(mise*120).toLocaleString();}
-  if(NB_C===4){gain=mise*30; det="CHANCE + 4 | 2 bons = 3 000 (pour 100) | 3 bons = 12 000 | 4 bons = 300 000 | 5 bons = 5 000 000 | Pour "+mise+" : 2 bons = "+(mise*30).toLocaleString();}
-  if(NB_C===5){gain=mise*30; det="Chance+ 5 | 2 bons = "+(mise*30).toLocaleString()+" | 5 bons = "+(mise*50000).toLocaleString();}
- }
- else if(form==="Permutation"){var c=3; if(NB_P===4)c=6; if(NB_P===5)c=10; if(NB_P>=6)c=NB_P*(NB_P-1)/2; tot=mise*c; gain=mise*300; det="Permutation "+NB_P+" | "+c+" couples | Mise x Couples = "+tot.toLocaleString();}
- else if(form==="Against"){tot=mise*NB_B; gain=mise*300; det="Banka + 1 = "+(mise*300).toLocaleString();}
- else if(form==="Total Résultat"){tot=mise; gain=mise*13; det="Total exact = "+gain.toLocaleString();}
- else if(form==="Anagramme"){var nb=getAnag().length; tot=mise*nb; gain=mise*300; det=MODE_A+" : "+nb+" couples";}
- else if(form.indexOf('PN')>=0){
-  if(PN_MODE==='POSITION'){gain=mise*60; det='PN (1N) - 1ere POSITION | 100 = 6 000 | Gain: '+gain.toLocaleString();}
-  else {gain=mise*13; det='PN (1N) - DIRECT | 100 = 1 300 | Gain: '+gain.toLocaleString();}
-  tot=mise;
- }
- else if(form==="Two sure"){
-  // TWO SURE - GAINS PHOTOS + TOI
-  if(TWO_PARI==='DIRECT'){gain=mise*300; det='Two sure - DIRECT | NAP 2 DIRECT | 2 numéros n\'importe où | 100 = 30 000 | Gain: '+gain.toLocaleString();}
-  if(TWO_PARI==='TURBO2'){gain=mise*3000; det='Two sure - TURBO2 | Intervalle 1 à 2 | 1ère + 2ème position | 100 = 300 000 | Gain: '+gain.toLocaleString();}
-  if(TWO_PARI==='TURBO3'){gain=mise*800; det='Two sure - TURBO3 | Intervalle 1 à 3 | 100 = 80 000 | Gain: '+gain.toLocaleString();}
-  if(TWO_PARI==='TURBO4'){gain=mise*500; det='Two sure - TURBO4 | Intervalle 1 à 4 | 100 = 50 000 | Gain: '+gain.toLocaleString();}
-  tot=mise;
- }
- else if(form.indexOf('NAP Direct')>=0){var nb2=form.indexOf('NAP 3')>=0?3:(form.indexOf('NAP 4')>=0?4:5); if(nb2===3)gain=mise*3000; if(nb2===4)gain=mise*3500; if(nb2===5)gain=mise*7000; tot=mise; det='NAP Direct - NAP '+nb2+' | Gain: '+gain.toLocaleString();}
- var g=document.getElementById('txtGainJeu'); if(g) g.innerText=gain.toLocaleString()+" XOF"; var t=document.getElementById('txtTotJeu'); if(t) t.innerText=tot.toLocaleString()+" XOF"; var d=document.getElementById('txtDetJeu'); if(d) d.innerText=det;
-}
-function ajouterCouponJeu(){
- var f=document.getElementById('selFormule'); var mise=parseInt(document.getElementById('inputMise').value||0)||0; var gain=document.getElementById('txtGainJeu').innerText; var cur=window._currentUser;
- // === CORRECTION BOSS : SI SOLDE = 0, ON NE JOUE PAS ===
- if(!cur) return alert('Connecte-toi d\'abord.');
- var solde=(cur.soldeJeu||0);
- var tot=mise;
- if(formIsPermutation()){ var c2=3; if(NB_P===4)c2=6; if(NB_P===5)c2=10; if(NB_P>=6)c2=NB_P*(NB_P-1)/2; tot=mise*c2; }
- if(formIsAnagramme()){ tot=mise*getAnag().length; }
- if(formIsAgainst()){ tot=mise*NB_B; }
- if(solde < tot){ return alert('SOLDE INSUFFISANT, BOSS. Ton Solde Jeu = '+solde+' XOF. Mise totale = '+tot+' XOF. Recharge d\'abord avec un Revendeur AD.'); }
- if(solde===0){ return alert('SOLDE = 0. Tu ne peux pas jouer sans Solde Jeu. Recharge d\'abord.'); }
- // On enlève la mise du solde
- cur.soldeJeu=solde-tot; var u2=DB.users.find(function(x){return x.gmail===cur.gmail}); if(u2) u2.soldeJeu=cur.soldeJeu;
- var pariTxt=(f?f.value:'')+(f&&f.value==='Two sure'?' - '+TWO_PARI:'')+(f&&f.value.indexOf('PN')>=0?' - '+PN_MODE:'');
- DB.tickets.push({owner:cur.gmail,texte:pariTxt+' - Mise '+tot, mise:tot, gain:gain, date:new Date().toLocaleString()}); DB.archives.push('Coupon joue: '+cur.gmail+' - '+pariTxt+' Mise: '+tot+' Gain: '+gain); save(); alert('COUPON AJOUTE ! Mise '+tot+' enlevée. Nouveau Solde Jeu = '+cur.soldeJeu+' XOF. Va dans Archive / Tickets.');
-}
-function formIsPermutation(){var f=document.getElementById('selFormule'); return f && f.value==='Permutation';}
-function formIsAnagramme(){var f=document.getElementById('selFormule'); return f && f.value==='Anagramme';}
-function formIsAgainst(){var f=document.getElementById('selFormule'); return f && f.value==='Against';}
-function ouvrirDepotClient(){
- var cur=window._currentUser; var zone=document.getElementById('pageJeu'); zone.classList.remove('hide'); zone.style.display='block';
- var revs=DB.revendeurs||[]; var html="<h3>➕ DÉPÔT - Choisis un Revendeur AD</h3><small>Appuie sur un Revendeur AD, tu verras son WhatsApp.</small>";
- if(!revs.length) html+="<div>Aucun Revendeur pour le moment. Contacte l'Admin.</div>";
- revs.forEach(function(r,i){ html+="<div onclick=\"voirRevendeurAD("+i+")\" style='border:1px solid #ddd;padding:10px;border-radius:10px;margin:6px 0'><b>REVENDEUR AD - "+r.nom+"</b><br><small>"+r.etab+" - Appuie pour voir WhatsApp ></small></div>"; });
- html+="<hr><h3>🎟️ J'AI REÇU MON CODE - JE VALIDE À PART</h3><input id='codeDepotClient' placeholder='Ton Code ex: NET-12345'><input id='montantDepotClient' type='number' placeholder='Montant reçu'><button class='btn green' onclick='validerDepotClient()'>✅ VALIDER MON CODE</button><button class='btn' onclick=\"document.getElementById('pageJeu').style.display='none'\">RETOUR</button>";
- zone.innerHTML=html; zone.scrollIntoView({behavior:'smooth'});
-}
-function voirRevendeurAD(i){ var r=DB.revendeurs[i]; var zone=document.getElementById('pageJeu'); zone.innerHTML="<h3>REVENDEUR AD - "+r.nom+"</h3><div style='background:#fff8b0;padding:12px;border-radius:10px'><b>Établissement :</b> "+r.etab+"<br><b>WhatsApp :</b> "+r.wa+"<br><b>Nom :</b> "+r.nom+"</div><button class='btn green' onclick=\"window.open('https://wa.me/"+r.wa.replace(/\D/g,'')+"?text='+encodeURIComponent('Bonjour, je veux recharger NET LOTO'))\">💬 OUVRIR WHATSAPP</button><button class='btn' onclick='ouvrirDepotClient()'>⬅ RETOUR LISTE</button>"; }
-function validerDepotClient(){ var c=document.getElementById('codeDepotClient').value; var m=parseInt(document.getElementById('montantDepotClient').value||0); var info=DB.codes[c]; if(!info) return alert('Code faux'); if(info.montant!==m) return alert('Montant différent. Le code est pour '+info.montant); var cur=window._currentUser; cur.soldeJeu=(cur.soldeJeu||0)+m; var u2=DB.users.find(function(x){return x.gmail===cur.gmail}); if(u2) u2.soldeJeu=cur.soldeJeu; DB.archives.push('Dépôt Client: '+cur.gmail+' '+m+' Code '+c); delete DB.codes[c]; localStorage.setItem('netloto',JSON.stringify(DB)); render(); alert('DÉPÔT VALIDÉ ! '+m+' FCFA ajouté.'); document.getElementById('chSolde').innerText=(cur.soldeJeu+cur.soldeGain)+' XOF'; }
-var aideTitres=['Bien demarrer','Comment se lit un tirage','Les modes de jeu','Les types de paris','Les formules','Les paris Ma chance','Le formulaire de pari','E-games','Portefeuille et tickets'];
-function renderAideBoss(){
- var cont=document.getElementById('aideBtns'); if(!cont) return;
- if(cont.children.length===0){ cont.innerHTML=aideTitres.map(function(n){return '<button class="btn" style="background:#fff;color:#111;border:1px solid #eee;text-align:left" onclick="openAideBoss(\''+n+'\')">'+n+' <span>›</span></button>';}).join(''); }
- var sel=document.getElementById('aideSel'); if(sel && sel.options.length===0){ sel.innerHTML=aideTitres.map(function(n){return '<option>'+n+'</option>';}).join(''); sel.onchange=function(){var inp=document.getElementById('aideInput'); if(inp) inp.value=(JSON.parse(localStorage.getItem('aideBoss')||'{}')[sel.value]||'');}; }
- var box=document.getElementById('aideAdminBox'); if(box){ var cur=window._currentUser; box.classList.toggle('hide',!(cur && cur.role==='ADMIN')); }
-}
-function openAideBoss(n){ var det=document.getElementById('aideDetail'); if(!det) return; det.classList.remove('hide'); document.getElementById('aideTitre').innerText=n; var data=JSON.parse(localStorage.getItem('aideBoss')||'{}'); document.getElementById('aideTexte').innerText=data[n]||'Boss, ce texte est encore vide. Remplis-le dans MENU ADMIN > Modifier Aide.'; }
-function saveAideBoss(){ var sel=document.getElementById('aideSel'); var inp=document.getElementById('aideInput'); if(!sel||!inp) return; var data=JSON.parse(localStorage.getItem('aideBoss')||'{}'); data[sel.value]=inp.value; localStorage.setItem('aideBoss',JSON.stringify(data)); alert('Enregistre, boss: '+sel.value); }
-window.addEventListener('load',function(){var s=localStorage.getItem('session'); if(s){var u=DB.users.find(x=>x.gmail==s); if(u) showDash(u);} render();});
 </script>
-</body></html>
+</body>
+</html>
