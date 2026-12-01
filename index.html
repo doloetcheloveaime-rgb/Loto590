@@ -112,42 +112,61 @@
 <label>Pays + Jeu</label>
 <select id="rJeu">
 <option value="">-- Choisis Pays + Jeu --</option>
-<optgroup label="🇧🇯 BENIN">
-<option>Loto Bénin 10h</option>
-<option>Loto Bénin 14h</option>
-<option>Loto Bénin 18h</option>
-<option>Bénin Fortune 00h</option>
-<option>CHANCE 13H - Bénin</option>
-<option>BOOSTER 30 - Bénin</option>
-</optgroup>
-<optgroup label="🇹🇬 TOGO">
-<option>CHANCE 18H - Togo</option>
-<option>Loto Togo 10h</option>
-<option>Loto Togo 13h</option>
-<option>Loto Togo 18h</option>
-<option>Togo Fortune</option>
-</optgroup>
-<optgroup label="🇨🇮 COTE D'IVOIRE">
-<option>Loto Côte d'Ivoire 10h</option>
-<option>Loto Côte d'Ivoire 13h</option>
-<option>Loto Côte d'Ivoire 18h</option>
-<option>Côte d'Ivoire Fortune</option>
-</optgroup>
-<optgroup label="🇬🇭 GHANA">
-<option>Loto Ghana 10h</option>
-<option>Loto Ghana 14h</option>
-<option>Loto Ghana 18h</option>
-<option>Ghana Fortune</option>
-</optgroup>
-<optgroup label="🇳🇬 NIGERIA">
-<option>Loto Nigeria 10h</option>
-<option>Loto Nigeria 14h</option>
-<option>Loto Nigeria 18h</option>
-<option>Nigeria Fortune</option>
-</optgroup>
-<optgroup label="🇫🇷 FRANCE">
-<option>Loto France 10h</option>
-<option>Loto France 18h</option>
+<script>
+const GAMES_BY_COUNTRY = {
+  "Bénin": [
+    { name: "MARDI 08H", time: "08:00", country: "Bénin" },
+    { name: "MARDI 11H", time: "11:00", country: "Bénin" },
+    { name: "MARDI 14H", time: "14:00", country: "Bénin" },
+    { name: "MARDI 18H", time: "18:00", country: "Bénin" },
+    { name: "MARDI 21H", time: "21:00", country: "Bénin" },
+    { name: "MARDI 00H", time: "00:00", country: "Bénin" },
+  ],
+  "Côte d'Ivoire": [
+    { name: "DIGITAL 7H", time: "07:00", country: "Côte d'Ivoire" },
+    { name: "DIGITAL 8H", time: "08:00", country: "Côte d'Ivoire" },
+    { name: "PREMIERE HEURE 10H", time: "10:00", country: "Côte d'Ivoire" },
+    { name: "EMMERGENCE 13H", time: "13:00", country: "Côte d'Ivoire" },
+    { name: "SIKA 16H", time: "16:00", country: "Côte d'Ivoire" },
+    { name: "AFTERWORK 17H", time: "17:00", country: "Côte d'Ivoire" },
+    { name: "DIGITAL 21H", time: "21:00", country: "Côte d'Ivoire" },
+    { name: "DIGITAL 22H", time: "22:00", country: "Côte d'Ivoire" },
+    { name: "DIGITAL 23H", time: "23:00", country: "Côte d'Ivoire" },
+  ],
+  "Togo": [
+    { name: "ESPOIR 9H", time: "09:00", country: "Togo" },
+    { name: "AGA 13H", time: "13:00", country: "Togo" },
+    { name: "AGA 18H", time: "18:00", country: "Togo" },
+  ],
+  "Nigéria": [
+    { name: "REDEMPTION 15H", time: "15:00", country: "Nigéria" },
+    { name: "NEWDAWN 17H", time: "17:00", country: "Nigéria" },
+    { name: "DESTINY 21H", time: "21:00", country: "Nigéria" },
+    // 4ème jeu Nigéria qui ne joue pas aujourd'hui
+    // Tu me donneras son nom + heure + jour, je te dirai quoi changer ici
+    { name: "NIGERIA SPECIAL - NE JOUE PAS AUJOURD'HUI", time: "00:00", country: "Nigéria", activeToday: false },
+  ],
+  "France": [
+    { name: "NICE 12H", time: "12:00", country: "France" },
+    { name: "TOULOUSE 22H", time: "22:00", country: "France" },
+  ],
+  "Ghana": [
+    { name: "NOOM RUSH 13H", time: "13:00", country: "Ghana" },
+    { name: "LUCKY TUESDAY", time: "19:55", country: "Ghana" },
+  ],
+};
+
+// Cette fonction remplace l'ancien affichage
+// Elle ne montre QUE les jeux du pays cliqué
+function getGamesForCountry(pays) {
+  if (!GAMES_BY_COUNTRY[pays]) return [];
+  // On enlève le jeu Nigéria qui ne joue pas aujourd'hui
+  return GAMES_BY_COUNTRY[pays].filter(g => g.activeToday !== false);
+}
+// Exemple d'utilisation :
+// Quand on clique sur un pays, on appelle :
+// const jeux = getGamesForCountry("Togo");
+// console.log(jeux); // -> 3 jeux seulement, pas les 6 du Bénin
 </optgroup>
 </select>
 <label>Date</label><input id="rDate" type="date">
@@ -448,65 +467,5 @@ var _oldGenerer = genererCode;
 genererCode = function(type){ _oldGenerer(type); var msg=document.getElementById('rechMsg').innerText; var m=msg.match(/NET-\d+/); if(m){ var code=m[0]; if(DB.codes[code]) syncCodeToCloud(code, DB.codes[code]); syncAllToCloud(); } };
 var _oldValiderDepot = validerDepotClient;
 validerDepotClient = function(){ var c=document.getElementById('codeDepotClient').value; _oldValiderDepot(); var cur=window._currentUser; if(cur) syncUserToCloud(cur); if(DB.codes[c]){} else { try{ db.collection("codes").doc(c).delete(); }catch(e){} } };
-    // ============================================
-// CORRECTION JEUX PAR PAYS - 26 JEUX TOTAL
-// À COLLER EN BAS DE TON CODE
-// ============================================
-
-const GAMES_BY_COUNTRY = {
-  "Bénin": [
-    { name: "MARDI 08H", time: "08:00", country: "Bénin" },
-    { name: "MARDI 11H", time: "11:00", country: "Bénin" },
-    { name: "MARDI 14H", time: "14:00", country: "Bénin" },
-    { name: "MARDI 18H", time: "18:00", country: "Bénin" },
-    { name: "MARDI 21H", time: "21:00", country: "Bénin" },
-    { name: "MARDI 00H", time: "00:00", country: "Bénin" },
-  ],
-  "Côte d'Ivoire": [
-    { name: "DIGITAL 7H", time: "07:00", country: "Côte d'Ivoire" },
-    { name: "DIGITAL 8H", time: "08:00", country: "Côte d'Ivoire" },
-    { name: "PREMIERE HEURE 10H", time: "10:00", country: "Côte d'Ivoire" },
-    { name: "EMMERGENCE 13H", time: "13:00", country: "Côte d'Ivoire" },
-    { name: "SIKA 16H", time: "16:00", country: "Côte d'Ivoire" },
-    { name: "AFTERWORK 17H", time: "17:00", country: "Côte d'Ivoire" },
-    { name: "DIGITAL 21H", time: "21:00", country: "Côte d'Ivoire" },
-    { name: "DIGITAL 22H", time: "22:00", country: "Côte d'Ivoire" },
-    { name: "DIGITAL 23H", time: "23:00", country: "Côte d'Ivoire" },
-  ],
-  "Togo": [
-    { name: "ESPOIR 9H", time: "09:00", country: "Togo" },
-    { name: "AGA 13H", time: "13:00", country: "Togo" },
-    { name: "AGA 18H", time: "18:00", country: "Togo" },
-  ],
-  "Nigéria": [
-    { name: "REDEMPTION 15H", time: "15:00", country: "Nigéria" },
-    { name: "NEWDAWN 17H", time: "17:00", country: "Nigéria" },
-    { name: "DESTINY 21H", time: "21:00", country: "Nigéria" },
-    // 4ème jeu Nigéria qui ne joue pas aujourd'hui
-    // Tu me donneras son nom + heure + jour, je te dirai quoi changer ici
-    { name: "NIGERIA SPECIAL - NE JOUE PAS AUJOURD'HUI", time: "00:00", country: "Nigéria", activeToday: false },
-  ],
-  "France": [
-    { name: "NICE 12H", time: "12:00", country: "France" },
-    { name: "TOULOUSE 22H", time: "22:00", country: "France" },
-  ],
-  "Ghana": [
-    { name: "NOOM RUSH 13H", time: "13:00", country: "Ghana" },
-    { name: "LUCKY TUESDAY", time: "19:55", country: "Ghana" },
-  ],
-};
-
-// Cette fonction remplace l'ancien affichage
-// Elle ne montre QUE les jeux du pays cliqué
-function getGamesForCountry(pays) {
-  if (!GAMES_BY_COUNTRY[pays]) return [];
-  // On enlève le jeu Nigéria qui ne joue pas aujourd'hui
-  return GAMES_BY_COUNTRY[pays].filter(g => g.activeToday !== false);
-}
-
-// Exemple d'utilisation :
-// Quand on clique sur un pays, on appelle :
-// const jeux = getGamesForCountry("Togo");
-// console.log(jeux); // -> 3 jeux seulement, pas les 6 du Bénin
 </script>
 </body></html>
