@@ -103,7 +103,8 @@
 <div onclick="show('archive')"><div class="ch-coupon">🎟️</div>Coupon</div>
 <div onclick="show('archive')">🎫<br>Tickets</div>
 <div onclick="show('cardRecharger')">💰<br>Solde</div>
-</div><div id="dashboard" class="hide">
+</div>
+<div id="dashboard" class="hide">
 <div class="card" id="cardTableau"><b>👑 TABLEAU DE BORD - <span id="roleTxt"></span></b><br><span id="userTxt"></span><br><br>
 <div id="adminTableau"><b>Utilisateurs :</b> <span id="nbUsers">0</span> | <b>Clients :</b> <span id="nbClients">0</span> | <b>Revendeurs :</b> <span id="nbRev">0</span><br><b>Ventes :</b> <span id="ventes">0</span> FCFA | <b>Gains :</b> <span id="gains">0</span> FCFA<br><b>Solde Caisse ADMIN :</b> <span id="caisse">0</span> FCFA<div class="flex"><button class="btn orange" onclick="rechargerCaisse()">RECHARGER CAISSE</button><button class="btn" onclick="show('controle')">🎯 CONTRÔLE</button></div></div></div>
 <div class="card" id="cardLoto"><h3>🎰 Types de LOTO</h3><div class="loto"><div>LOTO<br>5/90</div><div>LOTO<br>FORTUNE</div><div>LOTO<br>NAP 1</div><div>LOTO<br>NAP 2 - TWO SÛR</div><div>PERMUTATION</div></div></div>
@@ -168,7 +169,8 @@
 <div class="card" id="resultat"><h3>🏆 Résultat</h3><div id="resultatTxt"></div></div>
 <div class="card" id="aide"><h3>❓ Aide</h3><div id="aideBtns"></div><div id="aideDetail" class="hide" style="background:#fff;padding:12px;border-radius:10px;margin-top:10px"><b id="aideTitre"></b><p id="aideTexte" style="color:#555"></p></div><div id="aideAdminBox" class="hide" style="background:#fff8d6;padding:12px;border-radius:10px;margin-top:10px"><b>MODIFIER AIDE (ADMIN)</b><select id="aideSel"></select><textarea id="aideInput" placeholder="Ecris ton texte ici, boss..." style="min-height:100px"></textarea><button class="btn green" onclick="saveAideBoss()">Enregistrer ce texte</button></div></div>
 <button class="btn" onclick="showClientHome()" style="margin:12px">RETOUR ACCUEIL</button>
-</div><script>
+</div>
+<script>
 // ===== CONFIG FIREBASE - NETLOTO590 - BOSS - NE PAS TOUCHER =====
 const firebaseConfig = {
   apiKey: "AIzaSyCVwcUgZe7_lrlQhzHoN2r1-_36jBIUYuo",
@@ -284,7 +286,7 @@ function renderArchiveFiltree(){
 function bloquerUser(gmail){var u=DB.users.find(x=>x.gmail==gmail); if(u){u.bloque=!u.bloque; save(); alert(u.bloque?'Bloqué':'Débloqué')}}
 function rechargerCaisse(){let m=prompt('Montant a ajouter a la Caisse ADMIN ?'); if(m){DB.caisse+=parseInt(m); DB.archives.push('Caisse rechargee: '+m+' - '+new Date().toLocaleString()); save()}}
 function creerRevendeur(){let e=document.getElementById('etab').value,n=document.getElementById('rNom').value,g=document.getElementById('rGmail').value,w=document.getElementById('rWa').value,p=document.getElementById('rPass').value; if(!e||!n||!g||!w||!p) return alert('Remplis tout'); let code='REV-'+Math.floor(10000+Math.random()*90000); DB.revendeurs.push({etab:e,nom:n,gmail:g,wa:w,pass:p,code:code,soldeRev:0}); DB.users.push({gmail:g,pass:p,wa:w,role:'REVENDEUR',soldeJeu:0,soldeGain:0,soldeRev:0,bloque:false}); DB.archives.push('Revendeur cree: '+n+' '+e+' Code '+code); save(); alert('REVENDEUR CREE ! Code: '+code)}
-  function genererCode(type){let wa=document.getElementById('rechWa').value,m=document.getElementById('rechMontant').value; if(!wa||!m) return alert('Mets WhatsApp + Montant'); let code='NET-'+Math.floor(10000+Math.random()*90000); DB.codes[code]={wa:wa,montant:parseInt(m),type:type}; save(); document.getElementById('rechMsg').innerHTML='Code <b>'+code+'</b> pour '+type+' - '+m+' FCFA'; window.open('https://wa.me/'+wa.replace(/\D/g,'')+'?text='+encodeURIComponent('Ton code NET LOTO: '+code+' Montant: '+m+' FCFA.'),'_blank')}
+function genererCode(type){let wa=document.getElementById('rechWa').value,m=document.getElementById('rechMontant').value; if(!wa||!m) return alert('Mets WhatsApp + Montant'); let code='NET-'+Math.floor(10000+Math.random()*90000); DB.codes[code]={wa:wa,montant:parseInt(m),type:type}; save(); document.getElementById('rechMsg').innerHTML='Code <b>'+code+'</b> pour '+type+' - '+m+' FCFA'; window.open('https://wa.me/'+wa.replace(/\D/g,'')+'?text='+encodeURIComponent('Ton code NET LOTO: '+code+' Montant: '+m+' FCFA.'),'_blank')}
 function validerCode(){let c=document.getElementById('codeClient').value; let info=DB.codes[c]; if(!info) return alert('Code faux'); let u=DB.users.find(x=>x.wa==info.wa); if(u){ if(info.type=='client'){u.soldeJeu+=info.montant} else {u.soldeRev+=info.montant} DB.caisse-=info.montant; DB.ventes+=info.montant; DB.archives.push('Recharge validee: '+info.type+' '+info.wa+' '+info.montant+' Code '+c); delete DB.codes[c]; save(); alert('SOLDE VALIDE ! '+info.montant+' FCFA ajoute.')} else alert('Utilisateur introuvable')}
 function publierPronostic(){let t=document.getElementById('prType').value,n=document.getElementById('prNums').value; if(!n) return alert('Mets les numeros'); DB.pronostics.push(t+': '+n+' - '+new Date().toLocaleDateString()); save(); alert('Pronostic publie !')}
 function publierResultat(){
@@ -384,7 +386,8 @@ function calcJeu(){
  }
  else if(form.indexOf('NAP Direct')>=0){var nb2=form.indexOf('NAP 3')>=0?3:(form.indexOf('NAP 4')>=0?4:5); if(nb2===3)gain=mise*3000; if(nb2===4)gain=mise*3500; if(nb2===5)gain=mise*7000; tot=mise; det='NAP Direct - NAP '+nb2+' | Gain: '+gain.toLocaleString();}
  var g=document.getElementById('txtGainJeu'); if(g) g.innerText=gain.toLocaleString()+" XOF"; var t=document.getElementById('txtTotJeu'); if(t) t.innerText=tot.toLocaleString()+" XOF"; var d=document.getElementById('txtDetJeu'); if(d) d.innerText=det;
-   function ajouterCouponJeu(){
+  }
+  function ajouterCouponJeu(){
  var f=document.getElementById('selFormule'); var mise=parseInt(document.getElementById('inputMise').value||0)||0; var gain=document.getElementById('txtGainJeu').innerText; var cur=window._currentUser;
  if(!cur) return alert('Connecte-toi d\'abord.');
  var solde=(cur.soldeJeu||0);
