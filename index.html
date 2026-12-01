@@ -103,7 +103,8 @@
 <div onclick="show('archive')"><div class="ch-coupon">🎟️</div>Coupon</div>
 <div onclick="show('archive')">🎫<br>Tickets</div>
 <div onclick="show('cardRecharger')">💰<br>Solde</div>
-   <div id="dashboard" class="hide">
+</div>
+<div id="dashboard" class="hide">
 <div class="card" id="cardTableau"><b>👑 TABLEAU DE BORD - <span id="roleTxt"></span></b><br><span id="userTxt"></span><br><br>
 <div id="adminTableau"><b>Utilisateurs :</b> <span id="nbUsers">0</span> | <b>Clients :</b> <span id="nbClients">0</span> | <b>Revendeurs :</b> <span id="nbRev">0</span><br><b>Ventes :</b> <span id="ventes">0</span> FCFA | <b>Gains :</b> <span id="gains">0</span> FCFA<br><b>Solde Caisse ADMIN :</b> <span id="caisse">0</span> FCFA<div class="flex"><button class="btn orange" onclick="rechargerCaisse()">RECHARGER CAISSE</button><button class="btn" onclick="show('controle')">🎯 CONTRÔLE</button></div></div></div>
 <div class="card" id="cardLoto"><h3>🎰 Types de LOTO</h3><div class="loto"><div>LOTO<br>5/90</div><div>LOTO<br>FORTUNE</div><div>LOTO<br>NAP 1</div><div>LOTO<br>NAP 2 - TWO SÛR</div><div>PERMUTATION</div></div></div>
@@ -112,42 +113,42 @@
 <label>Pays + Jeu</label>
 <select id="rJeu">
 <option value="">-- Choisis Pays + Jeu --</option>
-<optgroup label="🇧🇯 BENIN - 6 JEUX">
-<option value="Bénin | MARDI 08H">Bénin - MARDI 08H</option>
-<option value="Bénin | MARDI 11H">Bénin - MARDI 11H</option>
-<option value="Bénin | MARDI 14H">Bénin - MARDI 14H</option>
-<option value="Bénin | MARDI 18H">Bénin - MARDI 18H</option>
-<option value="Bénin | MARDI 21H">Bénin - MARDI 21H</option>
-<option value="Bénin | MARDI 00H">Bénin - MARDI 00H</option>
+<optgroup label="🇧🇯 BENIN">
+<option>Loto Bénin 10h</option>
+<option>Loto Bénin 14h</option>
+<option>Loto Bénin 18h</option>
+<option>Bénin Fortune 00h</option>
+<option>CHANCE 13H - Bénin</option>
+<option>BOOSTER 30 - Bénin</option>
 </optgroup>
-<optgroup label="🇨🇮 COTE D'IVOIRE - 9 JEUX">
-<option value="Côte d'Ivoire | DIGITAL 7H">Côte d'Ivoire - DIGITAL 7H</option>
-<option value="Côte d'Ivoire | DIGITAL 8H">Côte d'Ivoire - DIGITAL 8H</option>
-<option value="Côte d'Ivoire | PREMIERE HEURE 10H">Côte d'Ivoire - PREMIERE HEURE 10H</option>
-<option value="Côte d'Ivoire | EMMERGENCE 13H">Côte d'Ivoire - EMMERGENCE 13H</option>
-<option value="Côte d'Ivoire | SIKA 16H">Côte d'Ivoire - SIKA 16H</option>
-<option value="Côte d'Ivoire | AFTERWORK 17H">Côte d'Ivoire - AFTERWORK 17H</option>
-<option value="Côte d'Ivoire | DIGITAL 21H">Côte d'Ivoire - DIGITAL 21H</option>
-<option value="Côte d'Ivoire | DIGITAL 22H">Côte d'Ivoire - DIGITAL 22H</option>
-<option value="Côte d'Ivoire | DIGITAL 23H">Côte d'Ivoire - DIGITAL 23H</option>
+<optgroup label="🇹🇬 TOGO">
+<option>CHANCE 18H - Togo</option>
+<option>Loto Togo 10h</option>
+<option>Loto Togo 13h</option>
+<option>Loto Togo 18h</option>
+<option>Togo Fortune</option>
 </optgroup>
-<optgroup label="🇹🇬 TOGO - 3 JEUX">
-<option value="Togo | ESPOIR 9H">Togo - ESPOIR 9H</option>
-<option value="Togo | AGA 13H">Togo - AGA 13H</option>
-<option value="Togo | AGA 18H">Togo - AGA 18H</option>
+<optgroup label="🇨🇮 COTE D'IVOIRE">
+<option>Loto Côte d'Ivoire 10h</option>
+<option>Loto Côte d'Ivoire 13h</option>
+<option>Loto Côte d'Ivoire 18h</option>
+<option>Côte d'Ivoire Fortune</option>
 </optgroup>
-<optgroup label="🇳🇬 NIGERIA - 3 JEUX AUJOURD'HUI">
-<option value="Nigéria | REDEMPTION 15H">Nigéria - REDEMPTION 15H</option>
-<option value="Nigéria | NEWDAWN 17H">Nigéria - NEWDAWN 17H</option>
-<option value="Nigéria | DESTINY 21H">Nigéria - DESTINY 21H</option>
+<optgroup label="🇬🇭 GHANA">
+<option>Loto Ghana 10h</option>
+<option>Loto Ghana 14h</option>
+<option>Loto Ghana 18h</option>
+<option>Ghana Fortune</option>
 </optgroup>
-<optgroup label="🇫🇷 FRANCE - 2 JEUX">
-<option value="France | NICE 12H">France - NICE 12H</option>
-<option value="France | TOULOUSE 22H">France - TOULOUSE 22H</option>
+<optgroup label="🇳🇬 NIGERIA">
+<option>Loto Nigeria 10h</option>
+<option>Loto Nigeria 14h</option>
+<option>Loto Nigeria 18h</option>
+<option>Nigeria Fortune</option>
 </optgroup>
-<optgroup label="🇬🇭 GHANA - 2 JEUX">
-<option value="Ghana | NOOM RUSH 13H">Ghana - NOOM RUSH 13H</option>
-<option value="Ghana | LUCKY TUESDAY">Ghana - LUCKY TUESDAY</option>
+<optgroup label="🇫🇷 FRANCE">
+<option>Loto France 10h</option>
+<option>Loto France 18h</option>
 </optgroup>
 </select>
 <label>Date</label><input id="rDate" type="date">
@@ -168,7 +169,8 @@
 <div class="card" id="resultat"><h3>🏆 Résultat</h3><div id="resultatTxt"></div></div>
 <div class="card" id="aide"><h3>❓ Aide</h3><div id="aideBtns"></div><div id="aideDetail" class="hide" style="background:#fff;padding:12px;border-radius:10px;margin-top:10px"><b id="aideTitre"></b><p id="aideTexte" style="color:#555"></p></div><div id="aideAdminBox" class="hide" style="background:#fff8d6;padding:12px;border-radius:10px;margin-top:10px"><b>MODIFIER AIDE (ADMIN)</b><select id="aideSel"></select><textarea id="aideInput" placeholder="Ecris ton texte ici, boss..." style="min-height:100px"></textarea><button class="btn green" onclick="saveAideBoss()">Enregistrer ce texte</button></div></div>
 <button class="btn" onclick="showClientHome()" style="margin:12px">RETOUR ACCUEIL</button>
-  </div><script>
+   </div>
+   <script>
 // ===== CONFIG FIREBASE - NETLOTO590 - BOSS - NE PAS TOUCHER =====
 const firebaseConfig = {
   apiKey: "AIzaSyCVwcUgZe7_lrlQhzHoN2r1-_36jBIUYuo",
@@ -284,7 +286,7 @@ function renderArchiveFiltree(){
 function bloquerUser(gmail){var u=DB.users.find(x=>x.gmail==gmail); if(u){u.bloque=!u.bloque; save(); alert(u.bloque?'Bloqué':'Débloqué')}}
 function rechargerCaisse(){let m=prompt('Montant a ajouter a la Caisse ADMIN ?'); if(m){DB.caisse+=parseInt(m); DB.archives.push('Caisse rechargee: '+m+' - '+new Date().toLocaleString()); save()}}
 function creerRevendeur(){let e=document.getElementById('etab').value,n=document.getElementById('rNom').value,g=document.getElementById('rGmail').value,w=document.getElementById('rWa').value,p=document.getElementById('rPass').value; if(!e||!n||!g||!w||!p) return alert('Remplis tout'); let code='REV-'+Math.floor(10000+Math.random()*90000); DB.revendeurs.push({etab:e,nom:n,gmail:g,wa:w,pass:p,code:code,soldeRev:0}); DB.users.push({gmail:g,pass:p,wa:w,role:'REVENDEUR',soldeJeu:0,soldeGain:0,soldeRev:0,bloque:false}); DB.archives.push('Revendeur cree: '+n+' '+e+' Code '+code); save(); alert('REVENDEUR CREE ! Code: '+code)}
-</div>function genererCode(type){let wa=document.getElementById('rechWa').value,m=document.getElementById('rechMontant').value; if(!wa||!m) return alert('Mets WhatsApp + Montant'); let code='NET-'+Math.floor(10000+Math.random()*90000); DB.codes[code]={wa:wa,montant:parseInt(m),type:type}; save(); document.getElementById('rechMsg').innerHTML='Code <b>'+code+'</b> pour '+type+' - '+m+' FCFA'; window.open('https://wa.me/'+wa.replace(/\D/g,'')+'?text='+encodeURIComponent('Ton code NET LOTO: '+code+' Montant: '+m+' FCFA.'),'_blank')}
+      function genererCode(type){let wa=document.getElementById('rechWa').value,m=document.getElementById('rechMontant').value; if(!wa||!m) return alert('Mets WhatsApp + Montant'); let code='NET-'+Math.floor(10000+Math.random()*90000); DB.codes[code]={wa:wa,montant:parseInt(m),type:type}; save(); document.getElementById('rechMsg').innerHTML='Code <b>'+code+'</b> pour '+type+' - '+m+' FCFA'; window.open('https://wa.me/'+wa.replace(/\D/g,'')+'?text='+encodeURIComponent('Ton code NET LOTO: '+code+' Montant: '+m+' FCFA.'),'_blank')}
 function validerCode(){let c=document.getElementById('codeClient').value; let info=DB.codes[c]; if(!info) return alert('Code faux'); let u=DB.users.find(x=>x.wa==info.wa); if(u){ if(info.type=='client'){u.soldeJeu+=info.montant} else {u.soldeRev+=info.montant} DB.caisse-=info.montant; DB.ventes+=info.montant; DB.archives.push('Recharge validee: '+info.type+' '+info.wa+' '+info.montant+' Code '+c); delete DB.codes[c]; save(); alert('SOLDE VALIDE ! '+info.montant+' FCFA ajoute.')} else alert('Utilisateur introuvable')}
 function publierPronostic(){let t=document.getElementById('prType').value,n=document.getElementById('prNums').value; if(!n) return alert('Mets les numeros'); DB.pronostics.push(t+': '+n+' - '+new Date().toLocaleDateString()); save(); alert('Pronostic publie !')}
 function publierResultat(){
@@ -384,7 +386,7 @@ function calcJeu(){
  }
  else if(form.indexOf('NAP Direct')>=0){var nb2=form.indexOf('NAP 3')>=0?3:(form.indexOf('NAP 4')>=0?4:5); if(nb2===3)gain=mise*3000; if(nb2===4)gain=mise*3500; if(nb2===5)gain=mise*7000; tot=mise; det='NAP Direct - NAP '+nb2+' | Gain: '+gain.toLocaleString();}
  var g=document.getElementById('txtGainJeu'); if(g) g.innerText=gain.toLocaleString()+" XOF"; var t=document.getElementById('txtTotJeu'); if(t) t.innerText=tot.toLocaleString()+" XOF"; var d=document.getElementById('txtDetJeu'); if(d) d.innerText=det;
-  }function ajouterCouponJeu(){
+      function ajouterCouponJeu(){
  var f=document.getElementById('selFormule'); var mise=parseInt(document.getElementById('inputMise').value||0)||0; var gain=document.getElementById('txtGainJeu').innerText; var cur=window._currentUser;
  if(!cur) return alert('Connecte-toi d\'abord.');
  var solde=(cur.soldeJeu||0);
@@ -449,4 +451,5 @@ genererCode = function(type){ _oldGenerer(type); var msg=document.getElementById
 var _oldValiderDepot = validerDepotClient;
 validerDepotClient = function(){ var c=document.getElementById('codeDepotClient').value; _oldValiderDepot(); var cur=window._currentUser; if(cur) syncUserToCloud(cur); if(DB.codes[c]){} else { try{ db.collection("codes").doc(c).delete(); }catch(e){} } };
 </script>
-</body></html>
+</body></html>                                                                                                                                                                                                                     }
+      
