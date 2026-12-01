@@ -280,13 +280,39 @@ window.addEventListener('load',function(){var s=localStorage.getItem('session');
 async function syncUserToCloud(u){try{await db.collection("users").doc(u.gmail).set(u);}catch(e){}}
 async function pullFromCloud(){try{var snap=await db.collection("users").get();var cloudUsers=[];snap.forEach(function(d){cloudUsers.push(d.data());});if(cloudUsers.length>0){cloudUsers.forEach(function(cu){if(!DB.users.find(function(x){return x.gmail===cu.gmail})){DB.users.push(cu);}else{var local=DB.users.find(function(x){return x.gmail===cu.gmail});if(cu.soldeJeu!==local.soldeJeu)local.soldeJeu=cu.soldeJeu;if(cu.soldeGain!==local.soldeGain)local.soldeGain=cu.soldeGain;}});var snap2=await db.collection("codes").get();snap2.forEach(function(d){DB.codes[d.id]=d.data();});localStorage.setItem('netloto',JSON.stringify(DB));render();}}catch(e){}}
 setInterval(pullFromCloud,5000);pullFromCloud();
-// ===== CLOTURE OPTION A -5 MIN - BOSS =====
+// ===== CLOTURE OPTION A -1h 5 MIN - BOSS =====
 var JEUX_HORAIRE=[{pays:'BENIN',drapeau:'🇧🇯',nom:'Bénin 08H',heure:8,minute:0},{pays:'BENIN',drapeau:'🇧🇯',nom:'Bénin 11H',heure:11,minute:0},{pays:'BENIN',drapeau:'🇧🇯',nom:'Bénin 14H',heure:14,minute:0},{pays:'BENIN',drapeau:'🇧🇯',nom:'Bénin 18H',heure:18,minute:0},{pays:'BENIN',drapeau:'🇧🇯',nom:'Bénin 21H',heure:21,minute:0},{pays:'BENIN',drapeau:'🇧🇯',nom:'Bénin 00H',heure:23,minute:59},{pays:'COTE DIVOIRE',drapeau:'🇨🇮',nom:'DIGITAL 7H',heure:7,minute:0},{pays:'COTE DIVOIRE',drapeau:'🇨🇮',nom:'DIGITAL 8H',heure:8,minute:0},{pays:'COTE DIVOIRE',drapeau:'🇨🇮',nom:'PREMIERE HEURE 10H',heure:10,minute:0},{pays:'COTE DIVOIRE',drapeau:'🇨🇮',nom:'EMMERGENCE 13H',heure:13,minute:0},{pays:'COTE DIVOIRE',drapeau:'🇨🇮',nom:'SIKA 16H',heure:16,minute:0},{pays:'COTE DIVOIRE',drapeau:'🇨🇮',nom:'AFTERWORK 17H',heure:17,minute:0},{pays:'COTE DIVOIRE',drapeau:'🇨🇮',nom:'DIGITAL 21H',heure:21,minute:0},{pays:'COTE DIVOIRE',drapeau:'🇨🇮',nom:'DIGITAL 22H',heure:22,minute:0},{pays:'COTE DIVOIRE',drapeau:'🇨🇮',nom:'DIGITAL 23H',heure:23,minute:0},{pays:'TOGO',drapeau:'🇹🇬',nom:'ESPOIR 9H',heure:9,minute:0},{pays:'TOGO',drapeau:'🇹🇬',nom:'AGA 13H',heure:13,minute:0},{pays:'TOGO',drapeau:'🇹🇬',nom:'AGA 18H',heure:18,minute:0},{pays:'NIGERIA',drapeau:'🇳🇬',nom:'REDEMPTION 15H',heure:15,minute:0},{pays:'NIGERIA',drapeau:'🇳🇬',nom:'NEWDAWN 17H',heure:17,minute:0},{pays:'NIGERIA',drapeau:'🇳🇬',nom:'DESTINY 21H',heure:21,minute:0},{pays:'FRANCE',drapeau:'🇫🇷',nom:'NICE 12H',heure:12,minute:0},{pays:'FRANCE',drapeau:'🇫🇷',nom:'TOULOUSE 22H',heure:22,minute:0},{pays:'GHANA',drapeau:'🇬🇭',nom:'NOOM RUSH 13H',heure:13,minute:0},{pays:'GHANA',drapeau:'🇬🇭',nom:'LUCKY TUESDAY',heure:18,minute:0}];
 function heureCloture(j){var d=new Date();d.setHours(j.heure,j.minute,0,0);d.setMinutes(d.getMinutes()-5);return d;}
 function renderFermeBientot(){var box=document.getElementById('fermeBientot');if(!box)return;var boxC=document.getElementById('jeuxClotures');var now=new Date();var ouverts=[],clotures=[];JEUX_HORAIRE.forEach(function(j){var ferme=heureCloture(j);var diff=Math.floor((ferme-now)/60000);var tirage=new Date();tirage.setHours(j.heure,j.minute,0,0);if(diff>0){ouverts.push({jeu:j,diff:diff,ferme:ferme});}else if(now<tirage){clotures.push({jeu:j,tirage:tirage});}});ouverts.sort(function(a,b){return a.diff-b.diff});var cnt=document.getElementById('fermeCount');if(cnt)cnt.innerText=ouverts.length+' ouverts';if(ouverts.length===0){box.innerHTML="<div class='ch-jeu'>✅ Tous les jeux d'aujourd'hui sont clôturés.</div>";}else{box.innerHTML=ouverts.map(function(x){var h=Math.floor(x.diff/60);var m=x.diff%60;var txt=h>0?h+'h'+(m<10?'0':'')+m:m+' min';return "<div class='ch-jeu' onclick=\"openPays('"+x.jeu.pays+"')\">"+x.jeu.drapeau+" <b>"+x.jeu.nom+"</b><br><small>Clôture à "+x.ferme.getHours()+"H"+(x.ferme.getMinutes()<10?'0':'')+x.ferme.getMinutes()+"</small> <span class='rouge'>"+txt+"</span></div>";}).join('');}if(boxC){if(clotures.length===0){boxC.innerHTML="<div class='ch-jeu' style='background:#f2f2f2'>Aucun jeu clôturé.</div>";}else{boxC.innerHTML=clotures.map(function(x){return "<div class='ch-jeu' style='background:#eee;opacity:0.7'>"+x.jeu.drapeau+" <b>"+x.jeu.nom+"</b><br><small>🔒 CLÔTURÉ à "+heureCloture(x.jeu).getHours()+"H"+(heureCloture(x.jeu).getMinutes()<10?'0':'')+heureCloture(x.jeu).getMinutes()+"</small><br><small>⏳ Résultat à "+x.jeu.heure+"H00</small></div>";}).join('');}}}
 var _oldOpenJeu=openJeuPays;openJeuPays=function(pays,nomJeu){var j=JEUX_HORAIRE.find(function(x){return x.pays===pays&&x.nom===nomJeu});if(j){var ferme=heureCloture(j);var now=new Date();if(now>=ferme){alert('🔒 CLÔTURÉ, BOSS.\n\n'+nomJeu+' a clôturé à '+ferme.getHours()+'H'+(ferme.getMinutes()<10?'0':'')+ferme.getMinutes()+'.\nOn attend le résultat à '+j.heure+'H00.');return;}}_oldOpenJeu(pays,nomJeu);};
 setInterval(function(){renderFermeBientot();},30000);setTimeout(renderFermeBientot,500);
-function supprimerUtilisateur(wa){var u=DB.users.find(function(x){return x.wa==wa});var nom=u?(u.gmail||u.wa):wa;if(!confirm('⚠️ BOSS, TU ES SÛR ?\n\nTu vas SUPPRIMER définitivement :\n'+nom+'\nWhatsApp: '+wa))return;DB.users=DB.users.filter(function(x){return x.wa!=wa});DB.tickets=DB.tickets.filter(function(t){return t.owner!==u?.gmail});save();alert('✅ Utilisateur supprimé : '+nom);location.reload();}
-function bloquerUtilisateur(wa){var u=DB.users.find(function(x){return x.wa==wa});if(!u)return;u.bloque=!u.bloque;save();alert(u.bloque?'🔒 Bloqué':'✅ Débloqué');location.reload();}
+  function supprimerUtilisateur(wa){
+  var u=DB.users.find(function(x){return x.wa==wa});
+  var nom=u?(u.gmail||u.wa):wa;
+  if(!confirm('⚠️ BOSS, TU ES SÛR ?\n\nTu vas SUPPRIMER définitivement :\n'+nom+'\nWhatsApp: '+wa)) return;
+  DB.users=DB.users.filter(function(x){return x.wa!=wa});
+  DB.tickets=DB.tickets.filter(function(t){return t.owner!==u?.gmail});
+  save();
+  alert('✅ Utilisateur supprimé : '+nom);
+  // PAS DE location.reload() - ON RESTE DANS L'ADMIN
+}
+
+function bloquerUtilisateur(wa){
+  var u=DB.users.find(function(x){return x.wa==wa});
+  if(!u) return;
+  u.bloque=!u.bloque;
+  save();
+  alert(u.bloque?'🔒 Bloqué':'✅ Débloqué');
+  // PAS DE location.reload() - ON RESTE DANS L'ADMIN
+}
+  function bloquerUser(gmail){
+  var u=DB.users.find(x=>x.gmail==gmail);
+  if(u){
+    u.bloque=!u.bloque;
+    save();
+    alert(u.bloque?'Bloqué':'Débloqué')
+  }
+  // PAS DE reload
+  }
 </script>
 </body></html>
