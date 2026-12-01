@@ -314,5 +314,122 @@ function supprimerUtilisateur(wa){
   // PAS DE reload - ON RESTE DANS L'ADMIN
 }
 function bloquerUtilisateur(wa){var u=DB.users.find(function(x){return x.wa==wa});if(!u)return;u.bloque=!u.bloque;save();alert(u.bloque?'🔒 Bloqué':'✅ Débloqué');}
+  // ===== CORRECTION BOSS - CLOTURE -10 MIN + HEURE DE CHAQUE PAYS =====
+// Bénin 20H -> 19H50, Bénin 00H -> 23H50 veille
+// Togo 9H -> 08H50 heure Togo, Côte d'Ivoire 10H -> 09H50 heure Abidjan
+// Togo -1H par rapport à Bénin, Côte d'Ivoire -1H, Ghana -1H, Nigeria même heure, France +1H
+
+var TZ_PAYS = {
+  'BENIN': 'Africa/Porto-Novo',
+  'COTE DIVOIRE': 'Africa/Abidjan',
+  'TOGO': 'Africa/Lome',
+  'NIGERIA': 'Africa/Lagos',
+  'GHANA': 'Africa/Accra',
+  'FRANCE': 'Europe/Paris'
+};
+
+// Heure actuelle dans le pays du jeu
+function heureLocalePays(pays){
+  var tz = TZ_PAYS[pays] || 'Africa/Porto-Novo';
+  var fmt = new Intl.DateTimeFormat('fr-FR',{timeZone:tz, hour:'2-digit', minute:'2-digit', hour12:false});
+  var parts = fmt.formatToParts(new Date());
+  var h = 0, m = 0;
+  parts.forEach(function(p){ if(p.type==='hour') h=parseInt(p.value); if(p.type==='minute') m=parseInt(p.value); });
+  return {heure:h, minute:m, total:h*60+m};
+}
+
+// Clôture = heure du jeu - 10 min, en heure locale du pays
+function heureClotureV2(j){
+  var jeuMin = j.heure*60 + j.minute;
+  var clotureMin = jeuMin - 10; // -10 MIN POUR TOUT LE MONDE
+  // Si jeu 00H -> clôture 23H50 la veille
+  if(clotureMin < 0) clotureMin += 1440;
+  var h = Math.floor(clotureMin/60);
+  var m = clotureMin % 60;
+  return {heure:h, minute:m, total:clotureMin};
+}
+
+// Est-ce que le jeu est déjà clôturé ? On compare avec l'heure du pays
+function estClotureV2(j){
+  var loc = heureLocalePays(j.pays);
+  var clo = heureClotureV2(j);
+  // Cas spécial 00H : si il est après 23H50, c'est clôturé. Si il est entre 00H00 et 23H49, c'est encore ouvert pour demain ?
+  if(j.heure===0 && j.minute===0){
+    return loc.total >= 1430; // 23H50 = 1430 min
+  }
+  return loc.total >= clo.total;
+}
+
+// Temps restant avant clôture, en heure du pays
+function tempsRestantV2(j){
+  var loc = heureLocalePays(j.pays);
+  var clo = heureClotureV2(j);
+  if(j.heure===0 && j.minute===0){
+    if(loc.total >= 1430) return 0;
+    return 1430 - loc.total; // jusqu'à 23H50
+  }
+  return clo.total - loc.total;
+}
+
+// REMPLACE l'ancienne fonction heureCloture
+heureCloture = function(j){
+  var clo = heureClotureV2(j);
+  var d = new Date();
+  d.setHours(clo.heure, clo.minute, 0, 0);
+  return d;
+};
+
+// REMPLACE le blocage quand on ouvre un jeu
+var _oldOpenJeu2 = openJeuPays;
+openJeuPays = function(pays, nomJeu){
+  var j = JEUX_HORAIRE.find(function(x){ return x.pays===pays && x.nom===nomJeu; });
+  if(j){
+    if(estClotureV2(j)){
+      var clo = heureClotureV2(j);
+      var hh = clo.heure < 10 ? '0'+clo.heure : clo.heure;
+      var mm = clo.minute < 10 ? '0'+clo.minute : clo.minute;
+      alert('🔒 CLÔTURÉ BOSS.\n\n'+nomJeu+' a clôturé à '+hh+'H'+mm+' heure '+pays+'.\n-10 min avant le jeu.\nOn attend le résultat à '+(j.heure===0?'00':j.heure)+'H00.');
+      return;
+    }
+  }
+  _oldOpenJeu2(pays, nomJeu);
+};
+
+// REMPLACE l'affichage Ferme bientôt + Jeux clôturés avec heure de chaque pays
+renderFermeBientot = function(){
+  var box = document.getElementById('fermeBientot'); if(!box) return;
+  var boxC = document.getElementById('jeuxClotures');
+  var ouverts = [], clotures = [];
+  JEUX_HORAIRE.forEach(function(j){
+    var rest = tempsRestantV2(j);
+    var clo = heureClotureV2(j);
+    if(rest > 0){ ouverts.push({jeu:j, diff:rest, ferme:clo}); }
+    else { clotures.push({jeu:j, ferme:clo}); }
+  });
+  ouverts.sort(function(a,b){ return a.diff-b.diff; });
+  var cnt = document.getElementById('fermeCount'); if(cnt) cnt.innerText = ouverts.length+' ouverts';
+  if(ouverts.length===0){ box.innerHTML = "<div class='ch-jeu'>✅ Tous les jeux sont clôturés.</div>"; }
+  else{
+    box.innerHTML = ouverts.map(function(x){
+      var h = Math.floor(x.diff/60); var m = x.diff%60;
+      var txt = h>0 ? h+'h'+(m<10?'0':'')+m : m+' min';
+      var hh = x.ferme.heure<10?'0'+x.ferme.heure:x.ferme.heure;
+      var mm = x.ferme.minute<10?'0'+x.ferme.minute:x.ferme.minute;
+      return "<div class='ch-jeu' onclick=\"openPays('"+x.jeu.pays+"')\">"+x.jeu.drapeau+" <b>"+x.jeu.nom+"</b><br><small>Clôture à "+hh+"H"+mm+" heure "+x.jeu.pays+"</small> <span class='rouge'>"+txt+"</span></div>";
+    }).join('');
+  }
+  if(boxC){
+    if(clotures.length===0){ boxC.innerHTML = "<div class='ch-jeu' style='background:#f2f2f2'>Aucun jeu clôturé.</div>"; }
+    else{
+      boxC.innerHTML = clotures.map(function(x){
+        var hh = x.ferme.heure<10?'0'+x.ferme.heure:x.ferme.heure;
+        var mm = x.ferme.minute<10?'0'+x.ferme.minute:x.ferme.minute;
+        return "<div class='ch-jeu' style='background:#eee;opacity:0.7'>"+x.jeu.drapeau+" <b>"+x.jeu.nom+"</b><br><small>🔒 CLÔTURÉ à "+hh+"H"+mm+" heure "+x.jeu.pays+"</small><br><small>⏳ Résultat à "+(x.jeu.heure===0?'00':x.jeu.heure)+"H00</small></div>";
+      }).join('');
+    }
+  }
+};
+setTimeout(renderFermeBientot, 500);
+// ===== FIN CORRECTION BOSS =====
 </script>
 </body></html>
