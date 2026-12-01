@@ -423,7 +423,6 @@ function renderAideBoss(){
 function openAideBoss(n){ var det=document.getElementById('aideDetail'); if(!det) return; det.classList.remove('hide'); document.getElementById('aideTitre').innerText=n; var data=JSON.parse(localStorage.getItem('aideBoss')||'{}'); document.getElementById('aideTexte').innerText=data[n]||'Boss, ce texte est encore vide. Remplis-le dans MENU ADMIN > Modifier Aide.'; }
 function saveAideBoss(){ var sel=document.getElementById('aideSel'); var inp=document.getElementById('aideInput'); if(!sel||!inp) return; var data=JSON.parse(localStorage.getItem('aideBoss')||'{}'); data[sel.value]=inp.value; localStorage.setItem('aideBoss',JSON.stringify(data)); alert('Enregistre, boss: '+sel.value); }
 window.addEventListener('load',function(){var s=localStorage.getItem('session'); if(s){var u=DB.users.find(x=>x.gmail==s); if(u) showDash(u);} render();});
-
 // ===== CORRECTION BOSS - RECHARGEMENT : ADMIN VOIT LE CLIENT - FIREBASE SYNC =====
 // Avant : chaque téléphone avait son propre localStorage, donc l'admin ne voyait pas le client.
 // Maintenant : inscription + code + solde sont aussi sauvés dans Firebase, donc les 2 téléphones se voient.
