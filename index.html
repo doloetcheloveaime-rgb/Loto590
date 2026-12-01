@@ -79,7 +79,7 @@
 <div style="text-align:center;font-size:12px;color:#888;margin-top:-4px" id="fermeInfo">Chargement...</div>
 <div class="ch-sec" style="margin-top:8px"><b>🔒 Jeux clôturés - Attente résultat</b></div>
 <div class="ch-row" id="jeuxClotures"></div>
-<div class="ch-sec"><b>🌍 Choisir un pays</b><span>29 ouverts &nbsp; Voir tous ></span></div>
+<div class="ch-sec"><b>🌍 Choisir un pays</b><span> ouverts &nbsp; Voir tous ></span></div>
 <div class="ch-pays">
 <div onclick="openPays('BENIN')">🇧🇯 <b>BENIN</b><br><small>6 tirages ouverts ></small></div>
 <div onclick="openPays('COTE DIVOIRE')">🇨🇮 <b>COTE DIVOIRE</b><br><small>9 tirages ouverts ></small></div>
@@ -530,5 +530,26 @@ openJeuPays = function(pays,nomJeu){
 setInterval(function(){ renderFermeBientot(); }, 30000);
 setInterval(defileFerme, 3000);
 setTimeout(renderFermeBientot, 500);
+  // ===== SUPPRIMER UTILISATEUR - BOSS =====
+function supprimerUtilisateur(wa){
+ var u=DB.users.find(function(x){return x.wa==wa});
+ var nom=u? (u.gmail||u.wa) : wa;
+ if(!confirm('⚠️ BOSS, TU ES SÛR ?\n\nTu vas SUPPRIMER définitivement :\n'+nom+'\nWhatsApp: '+wa+'\n\nSon solde, ses tickets, tout sera effacé.\nTu ne peux pas revenir en arrière.')) return;
+ DB.users=DB.users.filter(function(x){return x.wa!=wa});
+ // On efface aussi ses tickets pour ne pas laisser de traces
+ DB.tickets=DB.tickets.filter(function(t){return t.indexOf(wa)===-1});
+ save();
+ alert('✅ Utilisateur supprimé : '+nom);
+ if(typeof afficherUtilisateurs==='function') afficherUtilisateurs();
+ if(typeof renderAdmin==='function') renderAdmin();
+ location.reload();
+}
+function bloquerUtilisateur(wa){
+ var u=DB.users.find(function(x){return x.wa==wa}); if(!u) return;
+ u.bloque=!u.bloque; save();
+ alert(u.bloque?'🔒 Utilisateur bloqué':'✅ Utilisateur débloqué');
+ if(typeof afficherUtilisateurs==='function') afficherUtilisateurs();
+ location.reload();
+}
 </script>
 </body></html>
