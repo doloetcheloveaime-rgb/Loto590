@@ -30,7 +30,7 @@ button{width:100%;padding:14px;border:none;border-radius:10px;font-weight:bold;f
 
 <div id="authCard" class="card">
 <h2>Connexion / Inscription</h2>
-<input id="nom" placeholder="Ton nom complet">
+<input id="nom" placeholder="Ton Gmail ex: ami@gmail.com">
 <input id="tel" placeholder="Ton numéro WhatsApp ex: 22997000000">
 <input id="pass" type="password" placeholder="Mot de passe">
 <button class="btn-yellow" onclick="inscrire()">S'INSCRIRE</button>
@@ -159,10 +159,6 @@ window.onload=async()=>{
     if(doc.exists){currentUser=doc.data();currentTel=tel;afficherDash();}
   }
 }
-  <script>
-// CORRECTION BOSS - Gmail au lieu de Nom complet
-document.getElementById('nom').placeholder = "Ton Gmail ex: ami@gmail.com";
-document.querySelector('#authCard h2').innerText = "Connexion / Inscription - Gmail";
 </script>
 </body>
 </html>
