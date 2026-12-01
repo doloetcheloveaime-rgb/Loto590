@@ -451,5 +451,4 @@ genererCode = function(type){ _oldGenerer(type); var msg=document.getElementById
 var _oldValiderDepot = validerDepotClient;
 validerDepotClient = function(){ var c=document.getElementById('codeDepotClient').value; _oldValiderDepot(); var cur=window._currentUser; if(cur) syncUserToCloud(cur); if(DB.codes[c]){} else { try{ db.collection("codes").doc(c).delete(); }catch(e){} } };
 </script>
-</body></html>                                                                                                                                                                                                                     }
-      
+</body></html>                                                                                                                                                                                                         
