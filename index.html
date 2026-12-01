@@ -431,5 +431,116 @@ renderFermeBientot = function(){
 };
 setTimeout(renderFermeBientot, 500);
 // ===== FIN CORRECTION BOSS =====
+  // ===== CORRECTION BOSS - SOLDE 4900 -> 4800 + TICKET VISIBLE + ARCHIVE =====
+// Problème : Tu joues 100F, solde reste 4900, ticket validé mais invisible
+
+// 1. FORCER LA MISE À JOUR DU SOLDE PARTOUT
+function majSoldeBoss(){
+  var cur = window._currentUser; if(!cur) return;
+  var total = (cur.soldeJeu||0) + (cur.soldeGain||0);
+  var e1 = document.getElementById('chSolde'); if(e1) e1.innerText = total + ' XOF';
+  var e2 = document.getElementById('soldeJeuTxt'); if(e2) e2.innerText = (cur.soldeJeu||0).toLocaleString();
+  var e3 = document.getElementById('soldeGainTxt'); if(e3) e3.innerText = (cur.soldeGain||0).toLocaleString();
+  var e4 = document.getElementById('soldeTotalTxt'); if(e4) e4.innerText = total.toLocaleString();
+}
+
+// 2. REMPLACE validerCouponComplet - PRÉLÈVEMENT FORCÉ 100F
+validerCouponComplet = function(){
+  var cur = window._currentUser;
+  if(!cur) return alert('Connecte-toi');
+  if(!DB.coupon || !DB.coupon.length) return alert('Coupon vide. Ajoute d\'abord un jeu.');
+  var tot = DB.coupon.reduce(function(a,c){ return a + (c.mise||0); }, 0);
+  var gainTxt = DB.coupon.map(function(c){ return c.gain; }).join(' + ');
+  var texteCoupon = DB.coupon.map(function(c){ return c.texte; }).join(' | ');
+  var avant = cur.soldeJeu || 0;
+  if(avant < tot) return alert('SOLDE INSUFFISANT. Solde Jeu = '+avant+' - Coupon = '+tot+' - Recharge d\'abord.');
+
+  // --- PRÉLÈVEMENT RÉEL : 4900 - 100 = 4800 ---
+  cur.soldeJeu = avant - tot;
+  // On met à jour dans DB.users aussi, sinon au reload ça revient à 4900
+  var u2 = DB.users.find(function(x){ return x.gmail===cur.gmail; });
+  if(u2){ u2.soldeJeu = cur.soldeJeu; u2.soldeGain = cur.soldeGain; }
+  // Caisse Jeu Admin
+  DB.caisseJeuAuj = (DB.caisseJeuAuj||0) + tot;
+  DB.ventes = (DB.ventes||0) + tot;
+
+  // --- TICKET CRÉÉ - AVEC BON OWNER POUR QUE LE CLIENT LE VOIT ---
+  var newTicket = {
+    owner: cur.gmail,
+    wa: cur.wa,
+    texte: 'TICKET COMPLET : ' + texteCoupon,
+    mise: tot,
+    gain: gainTxt,
+    date: new Date().toLocaleString(),
+    ts: Date.now()
+  };
+  if(!DB.tickets) DB.tickets = [];
+  DB.tickets.push(newTicket);
+
+  // --- ARCHIVE CLIENT + ADMIN - POUR QUE TU LE VOIS DANS ARCHIVE ---
+  arch('Ticket validé: ' + cur.gmail + ' Mise ' + tot + ' - ' + texteCoupon + ' | Solde avant ' + avant + ' -> après ' + cur.soldeJeu);
+
+  DB.coupon = [];
+  // SAUVEGARDE FORCÉE
+  localStorage.setItem('netloto', JSON.stringify(DB));
+
+  // MISE À JOUR ÉCRAN IMMÉDIATE
+  majSoldeBoss();
+  renderCoupon();
+  renderTickets('auj');
+  renderArchiveFiltree();
+  if(typeof syncUserToCloud==='function') syncUserToCloud(cur);
+
+  alert('🎟️ TICKET VALIDÉ !\n\nMise : '+tot+' FCFA prélevée.\nSolde avant : '+avant+' FCFA\nSolde maintenant : '+cur.soldeJeu+' FCFA\n\nVa dans TICKETS, tu vas voir ton ticket à '+tot+'F.\nVa dans ARCHIVE, tu vas le voir aussi.\nAdmin voit aussi ton ticket.');
+  show('ticketsCard');
+};
+
+// 3. REMPLACE renderTickets - POUR QUE LE CLIENT VOIT TOUJOURS SON TICKET
+renderTickets = function(mode){
+  var box = document.getElementById('ticketsList'); if(!box) return;
+  var list = (DB.tickets||[]).slice().reverse();
+  var cur = window._currentUser;
+  // CLIENT : on montre ses tickets même si owner est gmail OU wa
+  if(cur && cur.role==='CLIENT'){
+    list = list.filter(function(t){ return t.owner===cur.gmail || t.wa===cur.wa || t.owner===cur.wa; });
+  }
+  var today = new Date().toDateString();
+  var y = new Date(Date.now()-86400000).toDateString();
+  if(mode==='auj') list = list.filter(function(t){ return new Date(t.ts||Date.now()).toDateString()===today; });
+  if(mode==='hier') list = list.filter(function(t){ return new Date(t.ts||Date.now()).toDateString()===y; });
+  if(!list.length){
+    box.innerHTML = 'Aucun ticket. <br><small>Si tu viens de valider, attends 1 seconde et rappuie sur Tickets Aujourd\'hui.</small>';
+  } else {
+    box.innerHTML = list.map(function(t){
+      return '<div class="ticketBox">🎟️ <b>'+t.texte+'</b><br><small>'+(t.date||'')+' | '+t.owner+'</small><br>Mise: '+t.mise+' FCFA | Gain: '+t.gain+'</div>';
+    }).join('');
+  }
+  ['btnTickAuj','btnTickHier','btnTickTous'].forEach(function(id){ var e=document.getElementById(id); if(e) e.classList.remove('on2'); });
+  var on = mode==='auj' ? 'btnTickAuj' : mode==='hier' ? 'btnTickHier' : 'btnTickTous';
+  var oe = document.getElementById(on); if(oe) oe.classList.add('on2');
+};
+
+// 4. Quand tu ajoutes au coupon, on te montre bien le total
+ajouterCouponJeu = function(){
+  var f = document.getElementById('selFormule');
+  var mise = parseInt(document.getElementById('inputMise').value||0)||0;
+  var gain = document.getElementById('txtGainJeu').innerText;
+  var cur = window._currentUser; if(!cur) return alert('Connecte-toi');
+  var tot = mise;
+  if(f && f.value==='Permutation'){ var c2=3; if(NB_P===4)c2=6; if(NB_P===5)c2=10; if(NB_P>=6)c2=NB_P*(NB_P-1)/2; tot=mise*c2; }
+  if(f && f.value==='Anagramme'){ tot=mise*getAnag().length; }
+  if(f && f.value==='Against'){ tot=mise*NB_B; }
+  var pariTxt = (f?f.value:'')+(f&&f.value==='Two sure'?' - '+TWO_PARI:'')+(f&&f.value.indexOf('PN')>=0?' - '+PN_MODE:'');
+  if(!DB.coupon) DB.coupon=[];
+  DB.coupon.push({texte:pariTxt+' - Mise '+tot, mise:tot, gain:gain});
+  localStorage.setItem('netloto', JSON.stringify(DB));
+  renderCoupon();
+  alert('AJOUTÉ AU COUPON ! '+pariTxt+' - Mise '+tot+' FCFA.\n\nSolde actuel : '+(cur.soldeJeu||0)+' FCFA\nAprès validation, il restera : '+((cur.soldeJeu||0)-tot)+' FCFA\n\nVa dans COUPON en bas, appuie sur VALIDER LE TICKET COMPLET.');
+  show('couponCard');
+};
+
+// 5. Mettre à jour le solde dès qu'on ouvre la page
+setTimeout(majSoldeBoss, 800);
+// ===== FIN CORRECTION SOLDE + TICKET BOSS =====
 </script>
 </body></html>
