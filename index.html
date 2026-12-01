@@ -103,7 +103,7 @@
 <div onclick="show('archive')"><div class="ch-coupon">🎟️</div>Coupon</div>
 <div onclick="show('archive')">🎫<br>Tickets</div>
 <div onclick="show('cardRecharger')">💰<br>Solde</div>
-</div><div id="dashboard" class="hide">
+   <div id="dashboard" class="hide">
 <div class="card" id="cardTableau"><b>👑 TABLEAU DE BORD - <span id="roleTxt"></span></b><br><span id="userTxt"></span><br><br>
 <div id="adminTableau"><b>Utilisateurs :</b> <span id="nbUsers">0</span> | <b>Clients :</b> <span id="nbClients">0</span> | <b>Revendeurs :</b> <span id="nbRev">0</span><br><b>Ventes :</b> <span id="ventes">0</span> FCFA | <b>Gains :</b> <span id="gains">0</span> FCFA<br><b>Solde Caisse ADMIN :</b> <span id="caisse">0</span> FCFA<div class="flex"><button class="btn orange" onclick="rechargerCaisse()">RECHARGER CAISSE</button><button class="btn" onclick="show('controle')">🎯 CONTRÔLE</button></div></div></div>
 <div class="card" id="cardLoto"><h3>🎰 Types de LOTO</h3><div class="loto"><div>LOTO<br>5/90</div><div>LOTO<br>FORTUNE</div><div>LOTO<br>NAP 1</div><div>LOTO<br>NAP 2 - TWO SÛR</div><div>PERMUTATION</div></div></div>
@@ -112,6 +112,44 @@
 <label>Pays + Jeu</label>
 <select id="rJeu">
 <option value="">-- Choisis Pays + Jeu --</option>
+<optgroup label="🇧🇯 BENIN - 6 JEUX">
+<option value="Bénin | MARDI 08H">Bénin - MARDI 08H</option>
+<option value="Bénin | MARDI 11H">Bénin - MARDI 11H</option>
+<option value="Bénin | MARDI 14H">Bénin - MARDI 14H</option>
+<option value="Bénin | MARDI 18H">Bénin - MARDI 18H</option>
+<option value="Bénin | MARDI 21H">Bénin - MARDI 21H</option>
+<option value="Bénin | MARDI 00H">Bénin - MARDI 00H</option>
+</optgroup>
+<optgroup label="🇨🇮 COTE D'IVOIRE - 9 JEUX">
+<option value="Côte d'Ivoire | DIGITAL 7H">Côte d'Ivoire - DIGITAL 7H</option>
+<option value="Côte d'Ivoire | DIGITAL 8H">Côte d'Ivoire - DIGITAL 8H</option>
+<option value="Côte d'Ivoire | PREMIERE HEURE 10H">Côte d'Ivoire - PREMIERE HEURE 10H</option>
+<option value="Côte d'Ivoire | EMMERGENCE 13H">Côte d'Ivoire - EMMERGENCE 13H</option>
+<option value="Côte d'Ivoire | SIKA 16H">Côte d'Ivoire - SIKA 16H</option>
+<option value="Côte d'Ivoire | AFTERWORK 17H">Côte d'Ivoire - AFTERWORK 17H</option>
+<option value="Côte d'Ivoire | DIGITAL 21H">Côte d'Ivoire - DIGITAL 21H</option>
+<option value="Côte d'Ivoire | DIGITAL 22H">Côte d'Ivoire - DIGITAL 22H</option>
+<option value="Côte d'Ivoire | DIGITAL 23H">Côte d'Ivoire - DIGITAL 23H</option>
+</optgroup>
+<optgroup label="🇹🇬 TOGO - 3 JEUX">
+<option value="Togo | ESPOIR 9H">Togo - ESPOIR 9H</option>
+<option value="Togo | AGA 13H">Togo - AGA 13H</option>
+<option value="Togo | AGA 18H">Togo - AGA 18H</option>
+</optgroup>
+<optgroup label="🇳🇬 NIGERIA - 3 JEUX AUJOURD'HUI">
+<option value="Nigéria | REDEMPTION 15H">Nigéria - REDEMPTION 15H</option>
+<option value="Nigéria | NEWDAWN 17H">Nigéria - NEWDAWN 17H</option>
+<option value="Nigéria | DESTINY 21H">Nigéria - DESTINY 21H</option>
+</optgroup>
+<optgroup label="🇫🇷 FRANCE - 2 JEUX">
+<option value="France | NICE 12H">France - NICE 12H</option>
+<option value="France | TOULOUSE 22H">France - TOULOUSE 22H</option>
+</optgroup>
+<optgroup label="🇬🇭 GHANA - 2 JEUX">
+<option value="Ghana | NOOM RUSH 13H">Ghana - NOOM RUSH 13H</option>
+<option value="Ghana | LUCKY TUESDAY">Ghana - LUCKY TUESDAY</option>
+</optgroup>
+</select>
 <label>Date</label><input id="rDate" type="date">
 <label>Heure</label><input id="rHeure" type="time" value="18:00">
 <label>Numero de tirage</label><input id="rTirage" placeholder="Numero de tirage ex: 00004">
@@ -246,7 +284,7 @@ function renderArchiveFiltree(){
 function bloquerUser(gmail){var u=DB.users.find(x=>x.gmail==gmail); if(u){u.bloque=!u.bloque; save(); alert(u.bloque?'Bloqué':'Débloqué')}}
 function rechargerCaisse(){let m=prompt('Montant a ajouter a la Caisse ADMIN ?'); if(m){DB.caisse+=parseInt(m); DB.archives.push('Caisse rechargee: '+m+' - '+new Date().toLocaleString()); save()}}
 function creerRevendeur(){let e=document.getElementById('etab').value,n=document.getElementById('rNom').value,g=document.getElementById('rGmail').value,w=document.getElementById('rWa').value,p=document.getElementById('rPass').value; if(!e||!n||!g||!w||!p) return alert('Remplis tout'); let code='REV-'+Math.floor(10000+Math.random()*90000); DB.revendeurs.push({etab:e,nom:n,gmail:g,wa:w,pass:p,code:code,soldeRev:0}); DB.users.push({gmail:g,pass:p,wa:w,role:'REVENDEUR',soldeJeu:0,soldeGain:0,soldeRev:0,bloque:false}); DB.archives.push('Revendeur cree: '+n+' '+e+' Code '+code); save(); alert('REVENDEUR CREE ! Code: '+code)}
-    function genererCode(type){let wa=document.getElementById('rechWa').value,m=document.getElementById('rechMontant').value; if(!wa||!m) return alert('Mets WhatsApp + Montant'); let code='NET-'+Math.floor(10000+Math.random()*90000); DB.codes[code]={wa:wa,montant:parseInt(m),type:type}; save(); document.getElementById('rechMsg').innerHTML='Code <b>'+code+'</b> pour '+type+' - '+m+' FCFA'; window.open('https://wa.me/'+wa.replace(/\D/g,'')+'?text='+encodeURIComponent('Ton code NET LOTO: '+code+' Montant: '+m+' FCFA.'),'_blank')}
+</div>function genererCode(type){let wa=document.getElementById('rechWa').value,m=document.getElementById('rechMontant').value; if(!wa||!m) return alert('Mets WhatsApp + Montant'); let code='NET-'+Math.floor(10000+Math.random()*90000); DB.codes[code]={wa:wa,montant:parseInt(m),type:type}; save(); document.getElementById('rechMsg').innerHTML='Code <b>'+code+'</b> pour '+type+' - '+m+' FCFA'; window.open('https://wa.me/'+wa.replace(/\D/g,'')+'?text='+encodeURIComponent('Ton code NET LOTO: '+code+' Montant: '+m+' FCFA.'),'_blank')}
 function validerCode(){let c=document.getElementById('codeClient').value; let info=DB.codes[c]; if(!info) return alert('Code faux'); let u=DB.users.find(x=>x.wa==info.wa); if(u){ if(info.type=='client'){u.soldeJeu+=info.montant} else {u.soldeRev+=info.montant} DB.caisse-=info.montant; DB.ventes+=info.montant; DB.archives.push('Recharge validee: '+info.type+' '+info.wa+' '+info.montant+' Code '+c); delete DB.codes[c]; save(); alert('SOLDE VALIDE ! '+info.montant+' FCFA ajoute.')} else alert('Utilisateur introuvable')}
 function publierPronostic(){let t=document.getElementById('prType').value,n=document.getElementById('prNums').value; if(!n) return alert('Mets les numeros'); DB.pronostics.push(t+': '+n+' - '+new Date().toLocaleDateString()); save(); alert('Pronostic publie !')}
 function publierResultat(){
@@ -346,7 +384,7 @@ function calcJeu(){
  }
  else if(form.indexOf('NAP Direct')>=0){var nb2=form.indexOf('NAP 3')>=0?3:(form.indexOf('NAP 4')>=0?4:5); if(nb2===3)gain=mise*3000; if(nb2===4)gain=mise*3500; if(nb2===5)gain=mise*7000; tot=mise; det='NAP Direct - NAP '+nb2+' | Gain: '+gain.toLocaleString();}
  var g=document.getElementById('txtGainJeu'); if(g) g.innerText=gain.toLocaleString()+" XOF"; var t=document.getElementById('txtTotJeu'); if(t) t.innerText=tot.toLocaleString()+" XOF"; var d=document.getElementById('txtDetJeu'); if(d) d.innerText=det;
-    }function ajouterCouponJeu(){
+  }function ajouterCouponJeu(){
  var f=document.getElementById('selFormule'); var mise=parseInt(document.getElementById('inputMise').value||0)||0; var gain=document.getElementById('txtGainJeu').innerText; var cur=window._currentUser;
  if(!cur) return alert('Connecte-toi d\'abord.');
  var solde=(cur.soldeJeu||0);
@@ -410,69 +448,5 @@ var _oldGenerer = genererCode;
 genererCode = function(type){ _oldGenerer(type); var msg=document.getElementById('rechMsg').innerText; var m=msg.match(/NET-\d+/); if(m){ var code=m[0]; if(DB.codes[code]) syncCodeToCloud(code, DB.codes[code]); syncAllToCloud(); } };
 var _oldValiderDepot = validerDepotClient;
 validerDepotClient = function(){ var c=document.getElementById('codeDepotClient').value; _oldValiderDepot(); var cur=window._currentUser; if(cur) syncUserToCloud(cur); if(DB.codes[c]){} else { try{ db.collection("codes").doc(c).delete(); }catch(e){} } };
-  <script>
-const GAMES_BY_COUNTRY = {
-  "Bénin": [
-    { name: "MARDI 08H", time: "08:00" },
-    { name: "MARDI 11H", time: "11:00" },
-    { name: "MARDI 14H", time: "14:00" },
-    { name: "MARDI 18H", time: "18:00" },
-    { name: "MARDI 21H", time: "21:00" },
-    { name: "MARDI 00H", time: "00:00" },
-  ],
-  "Côte d'Ivoire": [
-    { name: "DIGITAL 7H", time: "07:00" },
-    { name: "DIGITAL 8H", time: "08:00" },
-    { name: "PREMIERE HEURE 10H", time: "10:00" },
-    { name: "EMMERGENCE 13H", time: "13:00" },
-    { name: "SIKA 16H", time: "16:00" },
-    { name: "AFTERWORK 17H", time: "17:00" },
-    { name: "DIGITAL 21H", time: "21:00" },
-    { name: "DIGITAL 22H", time: "22:00" },
-    { name: "DIGITAL 23H", time: "23:00" },
-  ],
-  "Togo": [
-    { name: "ESPOIR 9H", time: "09:00" },
-    { name: "AGA 13H", time: "13:00" },
-    { name: "AGA 18H", time: "18:00" },
-  ],
-  "Nigéria": [
-    { name: "REDEMPTION 15H", time: "15:00" },
-    { name: "NEWDAWN 17H", time: "17:00" },
-    { name: "DESTINY 21H", time: "21:00" },
-  ],
-  "France": [
-    { name: "NICE 12H", time: "12:00" },
-    { name: "TOULOUSE 22H", time: "22:00" },
-  ],
-  "Ghana": [
-    { name: "NOOM RUSH 13H", time: "13:00" },
-    { name: "LUCKY TUESDAY", time: "19:55" },
-  ],
-};
-
-// Remplir le select automatiquement
-const sel = document.getElementById("rJeu");
-if (sel) {
-  sel.innerHTML = '<option value="">-- Choisir Pays + Jeu --</option>';
-  for (const pays in GAMES_BY_COUNTRY) {
-    const grp = document.createElement("optgroup");
-    grp.label = pays;
-    GAMES_BY_COUNTRY[pays].forEach(j => {
-      const o = document.createElement("option");
-      o.value = pays + " | " + j.name;
-      o.textContent = pays + " - " + j.name;
-      o.dataset.heure = j.time;
-      grp.appendChild(o);
-    });
-    sel.appendChild(grp);
-  }
-  sel.addEventListener("change", () => {
-    const opt = sel.selectedOptions[0];
-    if (opt && opt.dataset.heure) {
-      document.getElementById("rHeure").value = opt.dataset.heure;
-    }
-  });
-}
 </script>
 </body></html>
