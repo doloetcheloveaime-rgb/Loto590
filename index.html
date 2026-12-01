@@ -159,6 +159,36 @@ window.onload=async()=>{
     if(doc.exists){currentUser=doc.data();currentTel=tel;afficherDash();}
   }
 }
+     <script>
+// CORRECTIF BOSS - Reconnaissance Client / Admin - Ne rien effacer, juste coller en bas
+async function inscrire(){
+  try{
+    const nom=document.getElementById('nom').value.trim();
+    const tel=document.getElementById('tel').value.trim();
+    const pass=document.getElementById('pass').value.trim();
+    if(!nom||!tel||!pass){alert("Remplis Gmail + WhatsApp + Mot de passe");return;}
+    const ref=db.collection("users").doc(tel);
+    const snap=await ref.get();
+    if(snap.exists){alert("Ce numéro existe déjà, clique sur SE CONNECTER");return;}
+    await ref.set({nom:nom, gmail:nom, tel:tel, pass:pass, solde:0, role:"client", createdAt:new Date()});
+    alert("✅ INSCRIPTION RÉUSSIE ! Maintenant clique sur SE CONNECTER");
+  }catch(e){ alert("ERREUR FIREBASE: "+e.message); }
+}
+async function connecter(){
+  try{
+    const tel=document.getElementById('tel').value.trim();
+    const pass=document.getElementById('pass').value.trim();
+    if(!tel||!pass){alert("Mets WhatsApp + Mot de passe");return;}
+    const snap=await db.collection("users").doc(tel).get();
+    if(!snap.exists){alert("❌ Numéro introuvable. Inscris-toi d'abord.");return;}
+    const d=snap.data();
+    if(d.pass!==pass){alert("❌ Mot de passe incorrect");return;}
+    currentUser=d; currentTel=tel;
+    localStorage.setItem("netloto_tel",tel);
+    alert("✅ CONNECTÉ ! Bienvenue "+d.nom);
+    afficherDash();
+  }catch(e){ alert("ERREUR FIREBASE: "+e.message); }
+}
 </script>
 </body>
 </html>
