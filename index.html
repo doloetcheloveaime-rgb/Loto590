@@ -74,12 +74,11 @@
 <button class="ch-hist" onclick="show('archive')">⇄ Historique</button>
 <button class="ch-retrait" onclick="show('cardRetrait')">💸 Retrait</button>
 </div>
-<div class="ch-sec"><b>⏰ Ferme bientôt</b><span>Voir tout ></span></div>
-<div class="ch-row">
-<div class="ch-jeu">🇧🇯 <b>CHANCE 13H</b><br><small>Auj. 12:55</small> <span class="rouge">3h38</span></div>
-<div class="ch-jeu">🌍 <b>BOOSTER 30</b><br><small>Auj. 09:30</small> <span class="rouge">13 min</span></div>
-<div class="ch-jeu">🌍 <b>JACKPOT</b><br><small>Auj. 10:00</small> <span class="rouge">43 min</span></div>
-</div>
+<div class="ch-sec"><b>⏰ Ferme bientôt</b><span id="fermeCount">--</span></div>
+<div class="ch-row" id="fermeBientot" style="scroll-behavior:smooth"></div>
+<div style="text-align:center;font-size:12px;color:#888;margin-top:-4px" id="fermeInfo">Chargement...</div>
+<div class="ch-sec" style="margin-top:8px"><b>🔒 Jeux clôturés - Attente résultat</b></div>
+<div class="ch-row" id="jeuxClotures"></div>
 <div class="ch-sec"><b>🌍 Choisir un pays</b><span>29 ouverts &nbsp; Voir tous ></span></div>
 <div class="ch-pays">
 <div onclick="openPays('BENIN')">🇧🇯 <b>BENIN</b><br><small>6 tirages ouverts ></small></div>
@@ -446,5 +445,90 @@ var _oldGenerer = genererCode;
 genererCode = function(type){ _oldGenerer(type); var msg=document.getElementById('rechMsg').innerText; var m=msg.match(/NET-\d+/); if(m){ var code=m[0]; if(DB.codes[code]) syncCodeToCloud(code, DB.codes[code]); syncAllToCloud(); } };
 var _oldValiderDepot = validerDepotClient;
 validerDepotClient = function(){ var c=document.getElementById('codeDepotClient').value; _oldValiderDepot(); var cur=window._currentUser; if(cur) syncUserToCloud(cur); if(DB.codes[c]){} else { try{ db.collection("codes").doc(c).delete(); }catch(e){} } };
+// ===== FERME BIENTOT + CLOTURE AUTO -5 MIN PAR JEU - BOSS =====
+var JEUX_HORAIRE=[
+ {pays:'BENIN',drapeau:'🇧🇯',nom:'Bénin 08H',heure:8,minute:0},
+ {pays:'BENIN',drapeau:'🇧🇯',nom:'Bénin 11H',heure:11,minute:0},
+ {pays:'BENIN',drapeau:'🇧🇯',nom:'Bénin 14H',heure:14,minute:0},
+ {pays:'BENIN',drapeau:'🇧🇯',nom:'Bénin 18H',heure:18,minute:0},
+ {pays:'BENIN',drapeau:'🇧🇯',nom:'Bénin 21H',heure:21,minute:0},
+ {pays:'BENIN',drapeau:'🇧🇯',nom:'Bénin 00H',heure:23,minute:59},
+ {pays:'COTE DIVOIRE',drapeau:'🇨🇮',nom:'DIGITAL 7H',heure:7,minute:0},
+ {pays:'COTE DIVOIRE',drapeau:'🇨🇮',nom:'DIGITAL 8H',heure:8,minute:0},
+ {pays:'COTE DIVOIRE',drapeau:'🇨🇮',nom:'PREMIERE HEURE 10H',heure:10,minute:0},
+ {pays:'COTE DIVOIRE',drapeau:'🇨🇮',nom:'EMMERGENCE 13H',heure:13,minute:0},
+ {pays:'COTE DIVOIRE',drapeau:'🇨🇮',nom:'SIKA 16H',heure:16,minute:0},
+ {pays:'COTE DIVOIRE',drapeau:'🇨🇮',nom:'AFTERWORK 17H',heure:17,minute:0},
+ {pays:'COTE DIVOIRE',drapeau:'🇨🇮',nom:'DIGITAL 21H',heure:21,minute:0},
+ {pays:'COTE DIVOIRE',drapeau:'🇨🇮',nom:'DIGITAL 22H',heure:22,minute:0},
+ {pays:'COTE DIVOIRE',drapeau:'🇨🇮',nom:'DIGITAL 23H',heure:23,minute:0},
+ {pays:'TOGO',drapeau:'🇹🇬',nom:'ESPOIR 9H',heure:9,minute:0},
+ {pays:'TOGO',drapeau:'🇹🇬',nom:'AGA 13H',heure:13,minute:0},
+ {pays:'TOGO',drapeau:'🇹🇬',nom:'AGA 18H',heure:18,minute:0},
+ {pays:'NIGERIA',drapeau:'🇳🇬',nom:'REDEMPTION 15H',heure:15,minute:0},
+ {pays:'NIGERIA',drapeau:'🇳🇬',nom:'NEWDAWN 17H',heure:17,minute:0},
+ {pays:'NIGERIA',drapeau:'🇳🇬',nom:'DESTINY 21H',heure:21,minute:0},
+ {pays:'FRANCE',drapeau:'🇫🇷',nom:'NICE 12H',heure:12,minute:0},
+ {pays:'FRANCE',drapeau:'🇫🇷',nom:'TOULOUSE 22H',heure:22,minute:0},
+ {pays:'GHANA',drapeau:'🇬🇭',nom:'NOOM RUSH 13H',heure:13,minute:0},
+ {pays:'GHANA',drapeau:'🇬🇭',nom:'LUCKY TUESDAY',heure:18,minute:0}
+];
+var fermeIndex=0;
+function heureCloture(j){
+ var d=new Date(); d.setHours(j.heure,j.minute,0,0);
+ d.setMinutes(d.getMinutes()-5);
+ return d;
+}
+function renderFermeBientot(){
+ var box=document.getElementById('fermeBientot'); if(!box) return;
+ var boxC=document.getElementById('jeuxClotures');
+ var now=new Date();
+ var ouverts=[], clotures=[];
+ JEUX_HORAIRE.forEach(function(j){
+  var ferme=heureCloture(j);
+  var diff=Math.floor((ferme-now)/60000);
+  var tirage=new Date(); tirage.setHours(j.heure,j.minute,0,0);
+  if(diff>0){ ouverts.push({jeu:j,diff:diff,ferme:ferme}); }
+  else if(now<tirage){ clotures.push({jeu:j,tirage:tirage}); }
+ });
+ ouverts.sort(function(a,b){return a.diff-b.diff});
+ var cnt=document.getElementById('fermeCount'); if(cnt) cnt.innerText=ouverts.length+' ouverts';
+ if(ouverts.length===0){
+  box.innerHTML="<div class='ch-jeu'>✅ Tous les jeux d'aujourd'hui sont clôturés.<br><small>Rendez-vous demain.</small></div>";
+ } else {
+  box.innerHTML=ouverts.map(function(x){
+   var h=Math.floor(x.diff/60); var m=x.diff%60;
+   var txt = h>0 ? h+'h'+(m<10?'0':'')+m : m+' min';
+   var urgent = x.diff<=15 ? 'background:#ffe8e8;border:2px solid #e11d2e' : '';
+   return "<div class='ch-jeu' onclick=\"openPays('"+x.jeu.pays+"')\" style='"+urgent+"'>"+x.jeu.drapeau+" <b>"+x.jeu.nom+"</b><br><small>Clôture à "+x.ferme.getHours()+"H"+(x.ferme.getMinutes()<10?'0':'')+x.ferme.getMinutes()+"</small> <span class='rouge'>"+txt+"</span><br><small style='color:#e11d2e;font-weight:bold'>"+(x.diff<=15?'⚡ JOUE VITE - Ferme bientôt !':'Ferme dans '+txt)+"</small></div>";
+  }).join('');
+ }
+ if(boxC){
+  if(clotures.length===0){ boxC.innerHTML="<div class='ch-jeu' style='background:#f2f2f2'>Aucun jeu clôturé pour le moment.</div>"; }
+  else {
+   boxC.innerHTML=clotures.map(function(x){
+    return "<div class='ch-jeu' style='background:#eee;opacity:0.7'>"+x.jeu.drapeau+" <b>"+x.jeu.nom+"</b><br><small>🔒 CLÔTURÉ à "+heureCloture(x.jeu).getHours()+"H"+(heureCloture(x.jeu).getMinutes()<10?'0':'')+heureCloture(x.jeu).getMinutes()+"</small><br><small>⏳ Résultat à "+x.jeu.heure+"H00</small></div>";
+   }).join('');
+  }
+ }
+ var inf=document.getElementById('fermeInfo'); if(inf) inf.innerText='Clôture auto à -5 min par jeu - Défile toutes les 3 secondes';
+}
+function defileFerme(){
+ var box=document.getElementById('fermeBientot'); if(!box || !box.children.length) return;
+ fermeIndex++; if(fermeIndex>=box.children.length) fermeIndex=0;
+ var el=box.children[fermeIndex]; if(el) box.scrollTo({left:el.offsetLeft-12,behavior:'smooth'});
+}
+var _oldOpenJeu = openJeuPays;
+openJeuPays = function(pays,nomJeu){
+ var j=JEUX_HORAIRE.find(function(x){return x.pays===pays && x.nom===nomJeu});
+ if(j){
+  var ferme=heureCloture(j); var now=new Date();
+  if(now>=ferme){ alert('🔒 CLÔTURÉ, BOSS.\n\n'+nomJeu+' a clôturé à '+ferme.getHours()+'H'+(ferme.getMinutes()<10?'0':'')+ferme.getMinutes()+'.\nOn attend le résultat à '+j.heure+'H00.\nTu ne peux plus jouer à ce jeu.'); return; }
+ }
+ _oldOpenJeu(pays,nomJeu);
+};
+setInterval(function(){ renderFermeBientot(); }, 30000);
+setInterval(defileFerme, 3000);
+setTimeout(renderFermeBientot, 500);
 </script>
 </body></html>
