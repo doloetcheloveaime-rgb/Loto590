@@ -637,28 +637,35 @@ setTimeout(function(){
   }
 },1000);
 // ===== FIN CORRECTION BOSS - COPIER JUSQU'ICI =====
-  // ===== DEBUT FIX CURSEUR AUTO - COPIER TOUT =====
-function brancherCurseurAutoBoss(){
-  var inputs=document.querySelectorAll('#zoneNumeros input');
-  inputs.forEach(function(inp){
-    if(inp.dataset.autoBoss) return;
-    inp.dataset.autoBoss='1';
-    inp.setAttribute('maxlength','2');
-    inp.addEventListener('input', function(){
-      if(this.value.length>=2){
-        this.value=this.value.slice(0,2);
-        var all=Array.from(document.querySelectorAll('#zoneNumeros input'));
-        var idx=all.indexOf(this);
-        if(idx>=0 && idx+1<all.length){
-          all[idx+1].focus();
-          all[idx+1].select();
+  // ===== DEBUT FIX CURSEUR AUTO V2 - COPIER TOUT =====
+document.addEventListener('input', function(e){
+  var inp=e.target;
+  if(!inp || inp.tagName!=='INPUT') return;
+  if(inp.type==='password' || inp.type==='checkbox') return;
+  if(inp.id==='inputMise' || inp.id==='codeClient') return;
+  if(inp.value.length>=2 && inp.value.length<=3){
+    if(inp.placeholder==='00' || inp.maxLength==2 || inp.style.width==='52px' || inp.parentElement.innerHTML.indexOf('N')>=0){
+      inp.value=inp.value.slice(0,2);
+      var all=Array.from(document.querySelectorAll('input'));
+      var candidates=all.filter(function(x){
+        return x.offsetParent!==null && x!==inp && (x.placeholder==='00' || x.maxLength==2);
+      });
+      var idx=candidates.indexOf(inp);
+      var next=null;
+      if(idx>=0 && idx+1<candidates.length) next=candidates[idx+1];
+      if(!next){
+        var page=document.getElementById('pageJeu');
+        if(page){
+          var inPage=Array.from(page.querySelectorAll('input')).filter(function(x){ return x!==inp && x.offsetParent!==null; });
+          var idx2=inPage.indexOf(inp);
+          if(idx2>=0 && idx2+1<inPage.length) next=inPage[idx2+1];
         }
       }
+      if(next){ next.focus(); next.select(); }
       if(typeof calcJeu==='function'){ calcJeu(); }
-    });
-  });
-}
-setInterval(brancherCurseurAutoBoss, 500);
-// ===== FIN FIX CURSEUR AUTO - COPIER JUSQU'ICI =====
+    }
+  }
+});
+// ===== FIN FIX CURSEUR AUTO V2 - COPIER JUSQU'ICI =====
 </script>
 </body></html>
