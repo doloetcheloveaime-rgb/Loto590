@@ -543,5 +543,99 @@ ajouterCouponJeu = function(){
 setTimeout(majSoldeBoss, 800);
 // ===== FIN CORRECTION SOLDE + TICKET BOSS =====
   getElementById('txtGainJeu').innerText;
+  // ===== DEBUT CORRECTION BOSS - COPIER TOUT =====
+function autoNext(el){
+  if(el.value.length>=2){
+    el.value=el.value.slice(0,2);
+    var inputs=Array.from(document.querySelectorAll('#zoneNumeros input'));
+    var idx=inputs.indexOf(el);
+    if(idx>=0 && idx+1<inputs.length){ inputs[idx+1].focus(); }
+  }
+  if(typeof calcJeu==='function'){ calcJeu(); }
+}
+function getNumerosChoisis(){
+  var inputs=Array.from(document.querySelectorAll('#zoneNumeros input'));
+  return inputs.map(function(i){ return i.value.trim(); }).filter(function(v){ return v!==''; });
+}
+function validerNumerosBoss(){
+  var f=document.getElementById('selFormule'); var form=f?f.value:'';
+  if(form==='Anagramme') return true;
+  var nums=getNumerosChoisis();
+  if(nums.length===0){
+    alert('METS DABORD TES NUMEROS ! Tu nas mis aucun numero. Appuie dans le cadre et mets ton numero, apres tu valides.');
+    var first=document.querySelector('#zoneNumeros input'); if(first) first.focus();
+    return false;
+  }
+  return true;
+}
+if(!DB.ticketCounter) DB.ticketCounter=0;
+function genererNumeroTicket(){
+  DB.ticketCounter=(DB.ticketCounter||0)+1;
+  var n=String(DB.ticketCounter); while(n.length<4) n='0'+n;
+  return 'NET-LOTO-'+n;
+}
+function deplacerCaisseJeuVersGrande(){
+  var montant=DB.caisseJeuAuj||0;
+  if(montant<=0) return alert('Caisse Jeu est vide. Rien a deplacer.');
+  if(!confirm('Deplacer '+montant.toLocaleString()+'F de Caisse Jeu vers Grande Caisse ?')) return;
+  DB.caisse=(DB.caisse||0)+montant;
+  DB.caisseJeuAuj=0;
+  if(typeof arch==='function') arch('Deplacement Caisse Jeu -> Grande Caisse : '+montant);
+  localStorage.setItem('netloto', JSON.stringify(DB));
+  if(typeof render==='function') render();
+  alert('OK '+montant.toLocaleString()+'F deplace vers Grande Caisse. Grande Caisse : '+DB.caisse.toLocaleString()+'F');
+}
+function renvoyerGainTricheVersCaisse(numeroTicket, montantGain){
+  if(!montantGain) montantGain=parseInt(prompt('Montant du gain triche a renvoyer ?')||0)||0;
+  if(!montantGain) return;
+  if(!confirm('Renvoyer gain triche '+montantGain+'F vers Grande Caisse ? Le client ne sera pas paye.')) return;
+  DB.caisse=(DB.caisse||0)+montantGain;
+  if(typeof arch==='function') arch('Gain triche renvoye: Ticket '+numeroTicket+' Montant '+montantGain+' vers Grande Caisse');
+  localStorage.setItem('netloto', JSON.stringify(DB));
+  if(typeof render==='function') render();
+  alert('OK Gain triche '+montantGain+'F renvoye vers Grande Caisse.');
+}
+function payerGainsBoss(){
+  var gagnants=(DB.tickets||[]).filter(function(t){ return t.statut==='GAGNANT'; });
+  if(!gagnants.length) return alert('Aucun ticket gagnant a payer.');
+  var totalGain=0;
+  gagnants.forEach(function(t){ totalGain+= (parseInt(String(t.gain).replace(/\D/g,''))||0); });
+  if((DB.caisse||0)<totalGain) return alert('Grande Caisse insuffisante. Caisse = '+(DB.caisse||0)+' - Gains a payer = '+totalGain);
+  if(!confirm('Payer '+gagnants.length+' gagnants ? Total = '+totalGain.toLocaleString()+'F - Deduit de Grande Caisse ?')) return;
+  gagnants.forEach(function(t){
+    var gain=parseInt(String(t.gain).replace(/\D/g,''))||0;
+    var u=(DB.users||[]).find(function(x){ return x.gmail===t.owner; });
+    if(u){ u.soldeGain=(u.soldeGain||0)+gain; if(window._currentUser && window._currentUser.gmail===u.gmail) window._currentUser.soldeGain=u.soldeGain; }
+    t.statut='PAYE';
+    if(typeof arch==='function') arch('Gain paye: '+t.numero+' Client '+t.owner+' Gain '+gain);
+  });
+  DB.caisse-=totalGain;
+  DB.gains=(DB.gains||0)+totalGain;
+  localStorage.setItem('netloto', JSON.stringify(DB));
+  if(typeof render==='function') render();
+  alert('GAINS PAYES ! '+gagnants.length+' clients payes. Total : '+totalGain.toLocaleString()+'F deduit de Grande Caisse. Grande Caisse : '+DB.caisse.toLocaleString()+'F');
+}
+var BONUS_FIN=new Date('2027-01-02').getTime();
+function donnerBonusBoss(user){
+  if(Date.now()>BONUS_FIN) return 0;
+  if(user.bonusRecu) return 0;
+  if((DB.caisse||0)<1000) return 0;
+  DB.caisse-=1000;
+  user.soldeJeu=(user.soldeJeu||0)+1000;
+  user.bonusRecu=true;
+  if(typeof arch==='function') arch('Bonus 1000F premier rechargement: '+user.gmail);
+  return 1000;
+}
+setTimeout(function(){
+  var caisseBox=document.querySelector('.caisseBox');
+  if(caisseBox && !document.getElementById('btnDeplacerCaisse')){
+    var b=document.createElement('button'); b.id='btnDeplacerCaisse'; b.className='btn orange'; b.innerText='DEPLACER VERS GRANDE CAISSE'; b.onclick=deplacerCaisseJeuVersGrande; caisseBox.appendChild(b);
+  }
+  var ctrl=document.getElementById('controle');
+  if(ctrl && !document.getElementById('btnPayerGainsBoss')){
+    var b2=document.createElement('button'); b2.id='btnPayerGainsBoss'; b2.className='btn green'; b2.innerText='PAYER LES GAINS - Auto pour chaque client'; b2.onclick=payerGainsBoss; ctrl.appendChild(b2);
+  }
+},1000);
+// ===== FIN CORRECTION BOSS - COPIER JUSQU'ICI =====
 </script>
 </body></html>
