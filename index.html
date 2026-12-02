@@ -542,5 +542,159 @@ ajouterCouponJeu = function(){
 // 5. Mettre à jour le solde dès qu'on ouvre la page
 setTimeout(majSoldeBoss, 800);
 // ===== FIN CORRECTION SOLDE + TICKET BOSS =====
+  // ===== CORRECTION BOSS - TOUT EN UN - COLLER AVANT =====
+
+// --- 1. CURSEUR AUTO : 22 dans cadre 1 -> saute au cadre 2 ---
+function autoNext(el){
+  if(el.value.length >= 2){
+    el.value = el.value.slice(0,2);
+    var inputs = Array.from(document.querySelectorAll('#zoneNumeros input'));
+    var idx = inputs.indexOf(el);
+    if(idx >= 0 && idx+1 < inputs.length){ inputs[idx+1].focus(); }
+  }
+  if(typeof calcJeu==='function') calcJeu();
+}
+// On remplace cadre() pour ajouter autoNext
+cadre = function(n){
+  return "<div style='text-align:center'><small>N"+n+"</small><br><input maxlength='2' inputmode='numeric' oninput='autoNext(this)' placeholder='00' style='width:52px;padding:9px 2px;border:1px dashed #e11d2e;border-radius:8px;text-align:center;color:#e11d2e;font-weight:bold'></div>";
+};
+
+// --- 2. VALIDATION : PAS DE NUMÉRO = PAS DE JEU ---
+function getNumerosChoisis(){
+  var inputs = Array.from(document.querySelectorAll('#zoneNumeros input'));
+  return inputs.map(function(i){ return i.value.trim(); }).filter(function(v){ return v!==''; });
+}
+function validerNumerosBoss(){
+  var f = document.getElementById('selFormule'); var form = f ? f.value : '';
+  if(form==='Anagramme') return true; // Anagramme n'a pas de cadre
+  var nums = getNumerosChoisis();
+  if(nums.length===0){
+    alert('⚠️ BOSS, METS D\'ABORD TES NUMÉROS !\n\nTu n\'as mis aucun numéro.\nAppuie dans le cadre et mets ton numéro à jouer, après tu valides.');
+    var first = document.querySelector('#zoneNumeros input'); if(first) first.focus();
+    return false;
+  }
+  // Pour PN, Two Sure, NAP, il faut au moins 1 ou 2 numéros
+  return true;
+}
+
+// --- 3. NUMÉRO TICKET AUTO : NET-LOTO-0052 ---
+if(!DB.ticketCounter) DB.ticketCounter = 0;
+function genererNumeroTicket(){
+  DB.ticketCounter = (DB.ticketCounter||0) + 1;
+  var n = String(DB.ticketCounter); while(n.length<4) n='0'+n;
+  return 'NET-LOTO-'+n;
+}
+
+// --- 4. AJOUTER AU COUPON AVEC VALIDATION + NUMÉROS + DATE + HEURE + JEU ---
+var _oldAjouter = ajouterCouponJeu;
+ajouterCouponJeu = function(){
+  if(!validerNumerosBoss()) return;
+  var f = document.getElementById('selFormule');
+  var mise = parseInt(document.getElementById('inputMise').value||0)||0;
+  if(!mise || mise<=0) return alert('Mets ta mise d\'abord !');
+  var gain = document.getElementById('txtGainJeu').innerText;
+  var cur = window._currentUser; if(!cur) return alert('Connecte-toi');
+  var tot = mise;
+  if(f && f.value==='Permutation'){ var c2=3; if(NB_P===4)c2=6; if(NB_P===5)c2=10; if(NB_P>=6)c2=NB_P*(NB_P-1)/2; tot=mise*c2; }
+  if(f && f.value==='Anagramme'){ tot=mise*getAnag().length; }
+  if(f && f.value==='Against'){ tot=mise*NB_B; }
+  var pariTxt = (f?f.value:'')+(f&&f.value==='Two sure'?' - '+TWO_PARI:'')+(f&&f.value.indexOf('PN')>=0?' - '+PN_MODE:'');
+  var nums = getNumerosChoisis().join('-');
+  var jeuTitre = document.querySelector('#pageJeu h3') ? document.querySelector('#pageJeu h3').innerText : 'Jeu';
+  if(!DB.coupon) DB.coupon=[];
+  DB.coupon.push({texte: pariTxt+' | '+jeuTitre+' | N° '+nums+' - Mise '+tot, mise:tot, gain:gain, numeros:nums, jeu:jeuTitre, date:new Date().toLocaleDateString(), heure:new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})});
+  localStorage.setItem('netloto', JSON.stringify(DB));
+  renderCoupon();
+  alert('AJOUTÉ AU COUPON ! '+pariTxt+' | N° '+nums+' - Mise '+tot+' FCFA.\n\nVa dans COUPON, appuie sur VALIDER LE TICKET COMPLET.');
+  show('couponCard');
+};
+
+// --- 5. VALIDER TICKET COMPLET AVEC NUMÉRO AUTO + TICKET COMPLET ---
+validerCouponComplet = function(){
+  var cur = window._currentUser; if(!cur) return alert('Connecte-toi');
+  if(!DB.coupon || !DB.coupon.length) return alert('Coupon vide.');
+  var tot = DB.coupon.reduce(function(a,c){ return a+(c.mise||0); },0);
+  var gainTxt = DB.coupon.map(function(c){ return c.gain; }).join(' + ');
+  var texteCoupon = DB.coupon.map(function(c){ return c.texte; }).join(' | ');
+  var avant = cur.soldeJeu||0;
+  if(avant < tot) return alert('SOLDE INSUFFISANT. Solde Jeu = '+avant+' - Coupon = '+tot);
+  cur.soldeJeu = avant - tot;
+  var u2 = DB.users.find(function(x){ return x.gmail===cur.gmail; }); if(u2) u2.soldeJeu = cur.soldeJeu;
+  DB.caisseJeuAuj = (DB.caisseJeuAuj||0) + tot; DB.ventes = (DB.ventes||0) + tot;
+  var numTicket = genererNumeroTicket();
+  var jeuTitre = DB.coupon[0] ? (DB.coupon[0].jeu||'') : '';
+  var numsTous = DB.coupon.map(function(c){ return c.numeros||''; }).join(' | ');
+  DB.tickets.push({owner:cur.gmail, wa:cur.wa, numero:numTicket, texte:'['+numTicket+'] TICKET COMPLET : '+texteCoupon, mise:tot, gain:gainTxt, numeros:numsTous, jeu:jeuTitre, date:new Date().toLocaleDateString(), heure:new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}), ts:Date.now(), statut:'En attente résultat'});
+  arch('Ticket '+numTicket+' validé: '+cur.gmail+' Mise '+tot+' - '+texteCoupon+' | Solde '+avant+' -> '+cur.soldeJeu);
+  DB.coupon=[];
+  localStorage.setItem('netloto', JSON.stringify(DB));
+  if(typeof majSoldeBoss==='function') majSoldeBoss(); else { var e=document.getElementById('chSolde'); if(e) e.innerText=((cur.soldeJeu||0)+(cur.soldeGain||0))+' XOF'; }
+  renderCoupon(); renderTickets('auj');
+  alert('🎟️ TICKET VALIDÉ !\nNuméro : '+numTicket+'\nMise : '+tot+' prélevée.\nNouveau Solde Jeu : '+cur.soldeJeu+' FCFA');
+  show('ticketsCard');
+};
+
+// --- 6. BOUTON 1 : CAISSE JEU -> GRANDE CAISSE ---
+function deplacerCaisseJeuVersGrande(){
+  var montant = DB.caisseJeuAuj||0;
+  if(montant<=0) return alert('Caisse Jeu est vide. Rien à déplacer.');
+  if(!confirm('Déplacer '+montant.toLocaleString()+'F de Caisse Jeu vers Grande Caisse ?')) return;
+  DB.caisse = (DB.caisse||0) + montant;
+  DB.caisseJeuAuj = 0;
+  arch('Déplacement Caisse Jeu -> Grande Caisse : '+montant+' - '+new Date().toLocaleString());
+  localStorage.setItem('netloto', JSON.stringify(DB)); render();
+  alert('✅ '+montant.toLocaleString()+'F déplacé vers Grande Caisse.\nGrande Caisse maintenant : '+DB.caisse.toLocaleString()+'F');
+}
+
+// --- 7. BOUTON 2 : GAIN TRICHÉ -> CAISSE ADMIN ---
+function renvoyerGainTricheVersCaisse(numeroTicket, montantGain){
+  if(!montantGain) montantGain = parseInt(prompt('Montant du gain triché à renvoyer ?')||0)||0;
+  if(!montantGain) return;
+  if(!confirm('Renvoyer gain triché '+montantGain+'F vers Grande Caisse ? Le client ne sera pas payé.')) return;
+  DB.caisse = (DB.caisse||0) + montantGain;
+  arch('Gain triché renvoyé: Ticket '+numeroTicket+' Montant '+montantGain+' vers Grande Caisse - '+new Date().toLocaleString());
+  localStorage.setItem('netloto', JSON.stringify(DB)); render();
+  alert('✅ Gain triché '+montantGain+'F renvoyé vers Grande Caisse.');
+}
+
+// --- 8. GAGNANTS À PART / PERDANTS À PART AUTO QUAND ADMIN MET RÉSULTAT ---
+function trierTicketsAuto(jeuNom, winNums){
+  var gagnants=[], perdants=[];
+  (DB.tickets||[]).forEach(function(t){
+    if(t.jeu && t.jeu.indexOf(jeuNom)<0 && jeuNom.indexOf(t.jeu)<0){
+      // On ne trie que les tickets de ce jeu, les autres restent En attente
+      if(t.statut==='En attente résultat') perdants.push(t);
+      return;
+    }
+    var nums = (t.numeros||'').split(/[-| ]+/).filter(function(x){ return x!==''; });
+    var gagne = nums.some(function(n){ return winNums.indexOf(parseInt(n))>=0 || winNums.indexOf(n)>=0; });
+    if(gagne){ t.statut='GAGNANT'; gagnants.push(t); } else { t.statut='PERDANT'; perdants.push(t); }
+  });
+  return {gagnants:gagnants, perdants:perdants};
+}
+// On branche sur publierResultat
+var _oldPublier = publierResultat;
+publierResultat = function(){
+  var jeuSel = document.getElementById('rJeu') ? document.getElementById('rJeu').value : '';
+  var no = document.getElementById('rNormal') ? document.getElementById('rNormal').value : '';
+  _oldPublier();
+  var win = (no||'').split(/[-, ]+/).filter(function(x){ return x!==''; }).map(function(x){ return parseInt(x)||0; });
+  if(win.length){
+    var res = trierTicketsAuto(jeuSel, win);
+    localStorage.setItem('netloto', JSON.stringify(DB));
+    alert('Résultat publié !\n\n✅ GAGNANTS : '+res.gagnants.length+' tickets\n❌ PERDANTS : '+res.perdants.length+' tickets\n\nVa dans CONTRÔLE pour voir Gagnants à part / Perdants à part.');
+    renderControleBoss();
+  }
+};
+function renderControleBoss(){
+  var box = document.getElementById('controleList'); if(!box) return;
+  var g = (DB.tickets||[]).filter(function(t){ return t.statut==='GAGNANT'; });
+  var p = (DB.tickets||[]).filter(function(t){ return t.statut==='PERDANT'; });
+  box.innerHTML = '<h4>✅ GAGNANTS ('+g.length+')</h4>' + (g.map(function(t){ return '<div class="ticketBox">🎟️ '+t.numero+' | '+t.owner+' | '+t.texte+'<br>Mise '+t.mise+' | Gain '+t.gain+' <button onclick="renvoyerGainTricheVersCaisse(\''+t.numero+'\', '+ (parseInt(String(t.gain).replace(/\D/g,''))||0) +')">↩️ Gain triché -> Caisse</button></div>'; }).join('')||'Aucun gagnant') + '<h4>❌ PERDANTS ('+p.length+')</h4>' + (p.map(function(t){ return '<div class="ticketBox">🎟️ '+t.numero+' | '+t.owner+' | '+t.texte+'<br>Mise '+t.mise+'</div>'; }).join('')||'Aucun perdant');
+}
+
+// --- 9. PAYER LES GAINS : CHAQUE CLIENT REÇOIT, DÉDUIT DE GRANDE CAISSE ---
+payerGains = function(){
+  var gagnants = (DB.tickets||[]
 </script>
 </body></html>
