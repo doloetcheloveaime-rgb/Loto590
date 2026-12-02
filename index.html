@@ -637,5 +637,28 @@ setTimeout(function(){
   }
 },1000);
 // ===== FIN CORRECTION BOSS - COPIER JUSQU'ICI =====
+  // ===== DEBUT FIX CURSEUR AUTO - COPIER TOUT =====
+function brancherCurseurAutoBoss(){
+  var inputs=document.querySelectorAll('#zoneNumeros input');
+  inputs.forEach(function(inp){
+    if(inp.dataset.autoBoss) return;
+    inp.dataset.autoBoss='1';
+    inp.setAttribute('maxlength','2');
+    inp.addEventListener('input', function(){
+      if(this.value.length>=2){
+        this.value=this.value.slice(0,2);
+        var all=Array.from(document.querySelectorAll('#zoneNumeros input'));
+        var idx=all.indexOf(this);
+        if(idx>=0 && idx+1<all.length){
+          all[idx+1].focus();
+          all[idx+1].select();
+        }
+      }
+      if(typeof calcJeu==='function'){ calcJeu(); }
+    });
+  });
+}
+setInterval(brancherCurseurAutoBoss, 500);
+// ===== FIN FIX CURSEUR AUTO - COPIER JUSQU'ICI =====
 </script>
 </body></html>
