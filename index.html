@@ -169,7 +169,7 @@ function menuAdmin(){var dash=document.getElementById('dashboard');if(!dash||doc
 function montrerAdmin(id){var t2=['cardTableau','cardLoto','couponCard','ticketsCard','cardSoldeClient','cardPronostic','cardPublierResultat','creerRevBox','cardRecharger','controle','cardRetrait','cardUsers','cardContenu','archive','profil','resultat','aide'];t2.forEach(function(x){var el=document.getElementById(x);if(el)el.style.display='none';});var el=document.getElementById(id);if(el){el.style.display='block';el.scrollIntoView({behavior:'smooth'});}var m=document.getElementById('menuAdminBtns');if(m)m.style.display='none';if(!document.getElementById('btnRetourMenu')){var b=document.createElement('button');b.id='btnRetourMenu';b.className='btn';b.innerText='⬅ RETOUR MENU ADMIN';b.onclick=function(){t2.forEach(function(x){var e=document.getElementById(x);if(e)e.style.display='none';});var mm=document.getElementById('menuAdminBtns');if(mm)mm.style.display='block';var ct=document.getElementById('cardTableau');if(ct)ct.style.display='block';b.remove();};el.prepend(b);}}
 function showClientHome(){var u=window._currentUser;if(u&&(u.role==='ADMIN'||u.role==='REVENDEUR')){showDash(u);return;}document.getElementById('clientHome').classList.remove('hide');document.getElementById('dashboard').classList.add('hide');document.getElementById('bottomNav').classList.remove('hide');window.scrollTo(0,0)}
 function show(id){var cur=window._currentUser;if(cur&&cur.role==='CLIENT'){document.getElementById('clientHome').classList.add('hide');document.getElementById('dashboard').classList.remove('hide');document.getElementById('dashboard').style.display='block';document.getElementById('bottomNav').classList.add('hide');var t=['cardTableau','cardLoto','couponCard','ticketsCard','cardSoldeClient','cardPronostic','cardPublierResultat','creerRevBox','cardRecharger','controle','cardRetrait','cardUsers','cardContenu','archive','profil','resultat','aide'];t.forEach(function(x){var el=document.getElementById(x);if(el)el.style.display='none';});var el=document.getElementById(id);if(el){el.style.display='block';el.scrollIntoView({behavior:'smooth'});}if(id==='aide')renderAideBoss();if(id==='resultat')renderResultats();if(id==='ticketsCard')renderTickets('auj');document.getElementById('menu').style.display='none';return;}document.getElementById('menu').style.display='none';var el2=document.getElementById(id);if(el2){el2.style.display='block';el2.scrollIntoView({behavior:'smooth'});}if(id==='aide')renderAideBoss();if(id==='resultat')renderResultats();}
-  function somme5(arr){return arr.reduce(function(a,b){return a+(parseInt(b)||0)},0);}
+function somme5(arr){return arr.reduce(function(a,b){return a+(parseInt(b)||0)},0);}
 function render(){
  try{
   var nbU=document.getElementById('nbUsers');if(nbU)nbU.innerText=DB.users.length;
@@ -748,5 +748,10 @@ document.addEventListener('input', function(e){
   }
 });
 // ===== FIN FORCE NUMEROS BOSS - COPIER JUSQU'ICI =====
+  // PARTIE 1/6 - FIX CURSEUR AUTO
+function cadre(n){
+  return "<div style='text-align:center'><small>N"+n+"</small><br><input maxlength='2' inputmode='numeric' oninput='this.value=this.value.slice(0,2);if(this.value.length>=2){var all=Array.from(document.querySelectorAll(\"#zoneNumeros input\"));var idx=all.indexOf(this);if(idx>=0&&idx+1<all.length){all[idx+1].focus();}else{var m=document.getElementById(\"inputMise\");if(m)m.focus();}}calcJeu()' placeholder='00' style='width:52px;padding:9px 2px;border:1px dashed #e11d2e;border-radius:8px;text-align:center;color:#e11d2e;font-weight:bold'></div>";
+}
+// FIN PARTIE 1/6
 </script>
 </body></html>
