@@ -791,5 +791,50 @@ document.addEventListener('click', function(e){
   },300);
 }, true);
 // FIN PARTIE 2 V2
+ // PARTIE 3 - SYNC INSCRIPTION + CODE CLOUD
+var _oldInscrire = inscrire;
+inscrire = function(){
+  var g=document.getElementById('iGmail').value;
+  var p=document.getElementById('iPass').value;
+  var w=document.getElementById('iWa').value;
+  if(!g||!p||!w){ alert('Remplis Gmail + Mot de passe + WhatsApp'); return; }
+  if(p.length<6){ alert('Mot de passe 6 caracteres minimum'); return; }
+  if(DB.users.find(function(x){return x.gmail==g;})){ alert('Ce Gmail existe deja'); return; }
+  var nouveau={gmail:g,pass:p,wa:w,role:'CLIENT',soldeJeu:0,soldeGain:0,soldeRev:0,bloque:false};
+  DB.users.push(nouveau);
+  arch('Inscription: '+g+' - '+new Date().toLocaleString());
+  save();
+  // Envoie au cloud pour que ADMIN voit
+  try{ db.collection("users").doc(g).set(nouveau); }catch(e){}
+  alert('Inscription reussie ! Connecte-toi.');
+  toggleAuth();
+};
+// Quand ADMIN genere un code, on l envoie aussi au cloud
+var _oldGenerer = genererCode;
+genererCode = function(type){
+  _oldGenerer(type);
+  // Renvoie tous les codes au cloud
+  try{
+    Object.keys(DB.codes).forEach(function(k){
+      db.collection("codes").doc(k).set(DB.codes[k]);
+    });
+  }catch(e){}
+};
+// Quand CLIENT valide un code, on verifie aussi le cloud si pas trouve en local
+var _oldValiderDepot = validerDepotClient;
+validerDepotClient = async function(){
+  var c=document.getElementById('codeDepotClient').value;
+  var m=parseInt(document.getElementById('montantDepotClient').value||0);
+  if(!DB.codes[c]){
+    try{
+      var doc=await db.collection("codes").doc(c).get();
+      if(doc.exists){ DB.codes[c]=doc.data(); }
+    }catch(e){}
+  }
+  if(!DB.codes[c]){ alert('Code faux'); return; }
+  _oldValiderDepot();
+  try{ await db.collection("codes").doc(c).delete(); }catch(e){}
+};
+// FIN PARTIE 3
 </script>
 </body></html>
