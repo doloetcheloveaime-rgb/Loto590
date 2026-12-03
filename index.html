@@ -861,5 +861,24 @@ pullFromCloud = async function(){
   }catch(e){ console.log('pull erreur',e); }
 };
 // FIN PARTIE 4 V2
+ // TEST CLOUD - 1 SEUL BOUTON
+setTimeout(function(){
+  var b=document.createElement('button');
+  b.innerText='🔍 TEST CLOUD - Appuie ici';
+  b.className='btn';
+  b.style.background='red';
+  b.onclick=async function(){
+    try{
+      await db.collection("users").doc("TEST-BOSS").set({gmail:"TEST-BOSS",pass:"123",wa:"000",role:"CLIENT",soldeJeu:0,soldeGain:0,soldeRev:0,bloque:false});
+      alert('CLOUD OK ! Ecriture reussie. Firebase marche.');
+      var doc=await db.collection("users").doc("TEST-BOSS").get();
+      if(doc.exists) alert('LECTURE OK ! On a relu TEST-BOSS.');
+      else alert('LECTURE ECHOUEE.');
+    }catch(e){ alert('CLOUD BLOQUE ! Erreur : '+e.message); }
+  };
+  var dash=document.getElementById('dashboard');
+  if(dash) dash.prepend(b);
+},1000);
+// FIN TEST
 </script>
 </body></html>
