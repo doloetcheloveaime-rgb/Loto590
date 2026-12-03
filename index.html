@@ -667,5 +667,86 @@ document.addEventListener('input', function(e){
   }
 });
 // ===== FIN FIX CURSEUR AUTO V2 - COPIER JUSQU'ICI =====
+  // ===== DEBUT FORCE NUMEROS BOSS - COPIER TOUT =====
+function trouverInputsJeuBoss(){
+  var page=document.getElementById('pageJeu') || document;
+  var all=Array.from(page.querySelectorAll('input'));
+  return all.filter(function(x){
+    if(x.type==='hidden' || x.type==='checkbox' || x.type==='password') return false;
+    if(x.id==='inputMise' || x.id==='codeClient' || x.id==='searchInput') return false;
+    if(x.offsetParent===null && page!==document) return false;
+    if(x.placeholder && x.placeholder.indexOf('00')>=0) return true;
+    if(x.style && x.style.width==='52px') return true;
+    if(x.maxLength==2) return true;
+    return false;
+  });
+}
+function nombreRequisBoss(){
+  try{
+    var f=document.getElementById('selFormule'); var v=f?f.value:'';
+    if(v==='Anagramme') return 0;
+    if(v==='Tri NAP' || v.indexOf('Tri')>=0) return 3;
+    if(v==='Two sure' || v==='Two Sure') return 2;
+    if(v==='Permutation' || v==='PN' || v.indexOf('PN')>=0){
+      if(typeof NB_P!=='undefined' && NB_P) return NB_P;
+      return 2;
+    }
+    if(v==='NAP 1' || v==='NAP1' || v==='NAP') return 1;
+    if(typeof NB_P!=='undefined' && NB_P) return NB_P;
+    if(typeof NB_B!=='undefined' && NB_B && v==='Against') return NB_B;
+    var inputs=trouverInputsJeuBoss();
+    return inputs.length;
+  }catch(e){ return 2; }
+}
+function verifierNumerosBoss(){
+  var requis=nombreRequisBoss();
+  if(requis===0) return true;
+  var inputs=trouverInputsJeuBoss();
+  var remplis=inputs.filter(function(x){ return x.value.trim()!==''; });
+  if(remplis.length < requis){
+    var reste=requis - remplis.length;
+    alert('ATTENTION ! Il reste '+reste+' numero(s) a mettre.\n\nTu as mis '+remplis.length+' sur '+requis+'.\nMets les '+reste+' numero(s) qui restent, apres tu appuies sur AJOUTER AU COUPON.');
+    var vide=inputs.find(function(x){ return x.value.trim()===''; });
+    if(vide) vide.focus();
+    return false;
+  }
+  if(remplis.length > requis){
+    alert('Cest deja suffisant ! Tu as deja mis '+requis+' numeros. Pas besoin dajouter encore.');
+    return false;
+  }
+  return true;
+}
+document.addEventListener('click', function(e){
+  var btn=e.target.closest ? e.target.closest('button') : null;
+  if(!btn) return;
+  var txt=(btn.innerText||'').toUpperCase();
+  if(txt.indexOf('AJOUTER')>=0 || txt.indexOf('COUPON')>=0){
+    if(!verifierNumerosBoss()){
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      return false;
+    }
+  }
+}, true);
+document.addEventListener('input', function(e){
+  var inp=e.target;
+  if(!inp || inp.tagName!=='INPUT') return;
+  if(inp.id==='inputMise' || inp.id==='codeClient') return;
+  if(inp.value.length>=2){
+    inp.value=inp.value.slice(0,2);
+    var inputs=trouverInputsJeuBoss();
+    var idx=inputs.indexOf(inp);
+    if(idx>=0 && idx+1<inputs.length){
+      var requis=nombreRequisBoss();
+      if(idx+1 < requis){
+        inputs[idx+1].focus();
+      } else {
+        alert('Cest deja suffisant ! Tu as deja mis '+requis+' numeros. Mets ta mise maintenant.');
+        var mise=document.getElementById('inputMise'); if(mise) mise.focus();
+      }
+    }
+    if(typeof calcJeu==='function'){ try{ calcJeu(); }catch(err){} }
+  }
+});
+// ===== FIN FORCE NUMEROS BOSS - COPIER JUSQU'ICI =====
 </script>
 </body></html>
