@@ -836,5 +836,30 @@ validerDepotClient = async function(){
   try{ await db.collection("codes").doc(c).delete(); }catch(e){}
 };
 // FIN PARTIE 3
+ // PARTIE 4 V2 - VRAI REMPLACEMENT DU PULL
+if(!DB.supprimes) DB.supprimes=[];
+pullFromCloud = async function(){
+  try{
+    var snap=await db.collection("users").get();
+    var vus={};
+    snap.forEach(function(d){
+      var cu=d.data(); vus[cu.gmail]=true;
+      if(DB.supprimes.indexOf(cu.gmail)>=0) return;
+      var local=DB.users.find(function(x){return x.gmail===cu.gmail;});
+      if(!local){ DB.users.push(cu); }
+      else { if(cu.soldeJeu!==local.soldeJeu) local.soldeJeu=cu.soldeJeu; if(cu.soldeGain!==local.soldeGain) local.soldeGain=cu.soldeGain; }
+    });
+    // Pousse au cloud les locaux qui ne sont pas encore dans le cloud (sauf supprimes)
+    DB.users.forEach(function(u){
+      if(!vus[u.gmail] && DB.supprimes.indexOf(u.gmail)<0){
+        try{ db.collection("users").doc(u.gmail).set(u); }catch(e){}
+      }
+    });
+    var snap2=await db.collection("codes").get();
+    snap2.forEach(function(d){ if(!DB.codes[d.id]) DB.codes[d.id]=d.data(); });
+    localStorage.setItem('netloto',JSON.stringify(DB)); render();
+  }catch(e){ console.log('pull erreur',e); }
+};
+// FIN PARTIE 4 V2
 </script>
 </body></html>
