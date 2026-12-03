@@ -753,5 +753,51 @@ function cadre(n){
   return "<div style='text-align:center'><small>N"+n+"</small><br><input maxlength='2' inputmode='numeric' oninput='this.value=this.value.slice(0,2);if(this.value.length>=2){var all=Array.from(document.querySelectorAll(\"#zoneNumeros input\"));var idx=all.indexOf(this);if(idx>=0&&idx+1<all.length){all[idx+1].focus();}else{var m=document.getElementById(\"inputMise\");if(m)m.focus();}}calcJeu()' placeholder='00' style='width:52px;padding:9px 2px;border:1px dashed #e11d2e;border-radius:8px;text-align:center;color:#e11d2e;font-weight:bold'></div>";
 }
 // FIN PARTIE 1/6
+ // PARTIE 2/6 - FIX IL RESTE NUMERO + NUMEROS DANS COUPON
+function ajouterCouponJeu(){
+  var f=document.getElementById('selFormule');
+  var form=f?f.value:'';
+  var mise=parseInt(document.getElementById('inputMise').value||0)||0;
+  if(mise<=0){ alert('Mets ta mise d abord !'); return; }
+  var inputs=Array.from(document.querySelectorAll("#zoneNumeros input"));
+  // Total Resultat : 1 seul input type number
+  if(form==="Total Résultat"){ inputs=Array.from(document.querySelectorAll("#zoneNumeros input[type='number']")); }
+  // Anagramme : pas de numeros a taper
+  if(form!=="Anagramme"){
+    var requis=0;
+    if(form==="Chance +") requis=NB_C;
+    else if(form==="Permutation") requis=NB_P;
+    else if(form==="Against") requis=NB_B+1;
+    else if(form==="Total Résultat") requis=1;
+    else if(form.indexOf('PN')>=0) requis=1;
+    else if(form==="Two sure") requis=2;
+    else if(form.indexOf('NAP Direct')>=0){ requis=form.indexOf('NAP 3')>=0?3:(form.indexOf('NAP 4')>=0?4:5); }
+    var remplis=inputs.filter(function(x){return x.value.trim()!=='';});
+    if(remplis.length < requis){
+      var reste=requis - remplis.length;
+      alert('ATTENTION ! Il reste '+reste+' numero(s) a mettre.\nTu as mis '+remplis.length+' sur '+requis+'.\nMets les '+reste+' numero(s) qui restent.');
+      var vide=inputs.find(function(x){return x.value.trim()==='';});
+      if(vide) vide.focus();
+      return;
+    }
+    if(remplis.length > requis){
+      alert('Cest deja suffisant ! Tu as deja mis '+requis+' numeros.');
+      return;
+    }
+  }
+  var numeros=inputs.map(function(x){return x.value;}).filter(function(v){return v!=='';}).join('-');
+  var gain=document.getElementById('txtGainJeu').innerText;
+  var cur=window._currentUser; if(!cur){ alert('Connecte-toi'); return; }
+  var tot=mise;
+  if(form==='Permutation'){ var c2=3; if(NB_P===4)c2=6; if(NB_P===5)c2=10; if(NB_P>=6)c2=NB_P*(NB_P-1)/2; tot=mise*c2; }
+  if(form==='Anagramme'){ tot=mise*getAnag().length; }
+  if(form==='Against'){ tot=mise*NB_B; }
+  var pariTxt=form+(form==='Two sure'?' - '+TWO_PARI:'')+(form.indexOf('PN')>=0?' - '+PN_MODE:'');
+  if(numeros) pariTxt+=' ['+numeros+']';
+  DB.coupon.push({texte:pariTxt+' - Mise '+tot,mise:tot,gain:gain}); save();
+  alert('AJOUTE AU COUPON ! '+pariTxt+' - Mise '+tot+' FCFA.\nVa dans COUPON en bas, puis VALIDER LE TICKET COMPLET.');
+  show('couponCard');
+}
+// FIN PARTIE 2/6
 </script>
 </body></html>
