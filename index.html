@@ -876,8 +876,8 @@ setTimeout(function(){
       else alert('LECTURE ECHOUEE.');
     }catch(e){ alert('CLOUD BLOQUE ! Erreur : '+e.message); }
   };
-  var dash=document.getElementById('dashboard');
-  if(dash) dash.prepend(b);
+    b.style.position='fixed'; b.style.top='5px'; b.style.left='5px'; b.style.zIndex='99999';
+  document.body.prepend(b);
 },1000);
 // FIN TEST
 </script>
