@@ -69,8 +69,7 @@
 </div>
 <p style="text-align:center"><a href="#" onclick="toggleAuth()">Inscription / Connexion</a></p>
 <p class="small">Test ADMIN : admin@netloto.com / Admin123!</p>
-</div>
-<div id="clientHome" class="hide">
+</div><div id="clientHome" class="hide">
 <div class="ch-top"><div class="ch-solde">💰 SOLDE <b id="chSolde">0</b> XOF</div></div>
 <div class="ch-salut">Salut <span id="chNom">Client</span> 👋</div>
 <div class="ch-defil">📢 NET LOTO partout dans le monde ! Simple • Rapide • Beau</div>
@@ -153,13 +152,14 @@ try{firebase.initializeApp(firebaseConfig);}catch(e){}
 const db=firebase.firestore();
 let DB=JSON.parse(localStorage.getItem('netloto')||'{"users":[{"gmail":"admin@netloto.com","pass":"Admin123!","wa":"22990000000","role":"ADMIN","soldeJeu":0,"soldeGain":0,"soldeRev":0,"bloque":false}],"revendeurs":[],"codes":{},"pronostics":[],"resultats":[],"tickets":[],"archives":[],"contenus":[],"caisse":500000,"ventes":0,"gains":0}');
 if(!DB.tickets)DB.tickets=[]; if(!DB.coupon)DB.coupon=[]; if(!DB.retraits)DB.retraits=[]; if(!DB.caisseJeuAuj)DB.caisseJeuAuj=0; if(!DB.caisseJeuDate)DB.caisseJeuDate=new Date().toDateString();
+if(!DB.supprimes)DB.supprimes=[];
 function purgeArchives(){let lim=Date.now()-30*24*60*60*1000; if(Array.isArray(DB.archives))DB.archives=DB.archives.map(a=>typeof a==='string'?{txt:a,ts:Date.now()}:a).filter(a=>a.ts>=lim); if(DB.caisseJeuDate!==new Date().toDateString()){DB.caisseJeuDate=new Date().toDateString();DB.caisseJeuAuj=0;}}
 function purgeRetraits(){let now=Date.now(); DB.retraits.forEach(r=>{if(r.statut==='En attente'&&now-r.ts>7*24*60*60*1000){r.statut='Rejete - 7 jours dépassés';let u=DB.users.find(x=>x.gmail===r.gmail);if(u)u.soldeGain=(u.soldeGain||0)+r.montant;}});}
 purgeArchives(); purgeRetraits();
 function arch(txt){DB.archives.push({txt:txt,ts:Date.now()});}
 function save(){localStorage.setItem('netloto',JSON.stringify(DB));render()}
 function toggleAuth(){document.getElementById('insc').classList.toggle('hide');document.getElementById('conn').classList.toggle('hide');document.getElementById('authTitle').innerText=document.getElementById('insc').classList.contains('hide')?'Connexion':'Inscription'}
-function inscrire(){let g=document.getElementById('iGmail').value,p=document.getElementById('iPass').value,w=document.getElementById('iWa').value;if(!g||!p||!w)return alert('Remplis Gmail + Mot de passe + WhatsApp');if(p.length<6)return alert('Mot de passe 6 caracteres minimum');if(DB.users.find(x=>x.gmail==g))return alert('Ce Gmail existe deja');DB.users.push({gmail:g,pass:p,wa:w,role:'CLIENT',soldeJeu:0,soldeGain:0,soldeRev:0,bloque:false});arch('Inscription: '+g+' - '+new Date().toLocaleString());save();alert('Inscription reussie ! Connecte-toi.');toggleAuth()}
+ function inscrire(){let g=document.getElementById('iGmail').value,p=document.getElementById('iPass').value,w=document.getElementById('iWa').value;if(!g||!p||!w)return alert('Remplis Gmail + Mot de passe + WhatsApp');if(p.length<6)return alert('Mot de passe 6 caracteres minimum');if(DB.users.find(x=>x.gmail==g))return alert('Ce Gmail existe deja');DB.users.push({gmail:g,pass:p,wa:w,role:'CLIENT',soldeJeu:0,soldeGain:0,soldeRev:0,bloque:false});arch('Inscription: '+g+' - '+new Date().toLocaleString());save();alert('Inscription reussie ! Connecte-toi.');toggleAuth()}
 function connecter(){let g=document.getElementById('cGmail').value,p=document.getElementById('cPass').value;let u=DB.users.find(x=>x.gmail==g&&x.pass==p);if(!u)return alert('Gmail ou mot de passe faux');if(u.bloque)return alert('Compte bloque par ADMIN');localStorage.setItem('session',g);showDash(u)}
 function motOublie(){let g=prompt('Ton Gmail ?');let u=DB.users.find(x=>x.gmail==g);if(u)alert('Ton mot de passe est : '+u.pass);else alert('Gmail introuvable')}
 function logout(){localStorage.removeItem('session');location.reload()}
@@ -168,7 +168,7 @@ function showDash(u){window._currentUser=u;document.getElementById('auth').style
 function menuAdmin(){var dash=document.getElementById('dashboard');if(!dash||document.getElementById('menuAdminBtns'))return;var div=document.createElement('div');div.id='menuAdminBtns';div.className='card';div.innerHTML="<h3>👑 MENU ADMIN</h3><div style='display:grid;grid-template-columns:1fr 1fr;gap:8px'>"+"<button class='btn' onclick=\"montrerAdmin('cardTableau')\">📊 Tableau + Caisses</button>"+"<button class='btn' onclick=\"montrerAdmin('couponCard')\">🎟️ Coupon</button>"+"<button class='btn' onclick=\"montrerAdmin('ticketsCard')\">🎫 Tickets</button>"+"<button class='btn' onclick=\"montrerAdmin('cardPublierResultat')\">🏆 Résultat</button>"+"<button class='btn' onclick=\"montrerAdmin('resultat')\">📊 Voir Résultats</button>"+"<button class='btn' onclick=\"montrerAdmin('creerRevBox')\">🧑‍💼 Créer Revendeur</button>"+"<button class='btn orange' onclick=\"montrerAdmin('cardRecharger')\">💰 Recharger</button>"+"<button class='btn' onclick=\"montrerAdmin('controle')\">🎯 Contrôle</button>"+"<button class='btn' onclick=\"montrerAdmin('cardRetrait')\">💸 Retrait</button>"+"<button class='btn' onclick=\"montrerAdmin('cardUsers')\">👥 Utilisateurs</button>"+"<button class='btn' onclick=\"montrerAdmin('archive')\">📁 Archive</button>"+"<button class='btn' onclick=\"montrerAdmin('cardContenu')\">📝 Contenu</button></div>";dash.prepend(div);var t2=['cardTableau','cardLoto','couponCard','ticketsCard','cardSoldeClient','cardPronostic','cardPublierResultat','creerRevBox','cardRecharger','controle','cardRetrait','cardUsers','cardContenu','archive','profil','resultat','aide'];t2.forEach(function(x){var el=document.getElementById(x);if(el)el.style.display='none';});var ct=document.getElementById('cardTableau');if(ct)ct.style.display='block';}
 function montrerAdmin(id){var t2=['cardTableau','cardLoto','couponCard','ticketsCard','cardSoldeClient','cardPronostic','cardPublierResultat','creerRevBox','cardRecharger','controle','cardRetrait','cardUsers','cardContenu','archive','profil','resultat','aide'];t2.forEach(function(x){var el=document.getElementById(x);if(el)el.style.display='none';});var el=document.getElementById(id);if(el){el.style.display='block';el.scrollIntoView({behavior:'smooth'});}var m=document.getElementById('menuAdminBtns');if(m)m.style.display='none';if(!document.getElementById('btnRetourMenu')){var b=document.createElement('button');b.id='btnRetourMenu';b.className='btn';b.innerText='⬅ RETOUR MENU ADMIN';b.onclick=function(){t2.forEach(function(x){var e=document.getElementById(x);if(e)e.style.display='none';});var mm=document.getElementById('menuAdminBtns');if(mm)mm.style.display='block';var ct=document.getElementById('cardTableau');if(ct)ct.style.display='block';b.remove();};el.prepend(b);}}
 function showClientHome(){var u=window._currentUser;if(u&&(u.role==='ADMIN'||u.role==='REVENDEUR')){showDash(u);return;}document.getElementById('clientHome').classList.remove('hide');document.getElementById('dashboard').classList.add('hide');document.getElementById('bottomNav').classList.remove('hide');window.scrollTo(0,0)}
-function show(id){var cur=window._currentUser;if(cur&&cur.role==='CLIENT'){document.getElementById('clientHome').classList.add('hide');document.getElementById('dashboard').classList.remove('hide');document.getElementById('dashboard').style.display='block';document.getElementById('bottomNav').classList.add('hide');var t=['cardTableau','cardLoto','couponCard','ticketsCard','cardSoldeClient','cardPronostic','cardPublierResultat','creerRevBox','cardRecharger','controle','cardRetrait','cardUsers','cardContenu','archive','profil','resultat','aide'];t.forEach(function(x){var el=document.getElementById(x);if(el)el.style.display='none';});var el=document.getElementById(id);if(el){el.style.display='block';el.scrollIntoView({behavior:'smooth'});}if(id==='aide')renderAideBoss();if(id==='resultat')renderResultats();if(id==='ticketsCard')renderTickets('auj');document.getElementById('menu').style.display='none';return;}document.getElementById('menu').style.display='none';var el2=document.getElementById(id);if(el2){el2.style.display='block';el2.scrollIntoView({behavior:'smooth'});}if(id==='aide')renderAideBoss();if(id==='resultat')renderResultats();}
+function show(id){var cur=window._currentUser;if(cur&&cur.role==='CLIENT'){document.getElementById('clientHome').classList.add('hide');document.getElementById('dashboard').classList.remove('hide');document.getElementById('dashboard').style.display='block';document.getElementById('bottomNav').classList.add('hide');var t=['cardTableau','cardLoto','couponCard','ticketsCard','cardSoldeClient','cardPronostic','cardPublierResultat','creerRevBox','cardRecharger','controle','cardRetrait','cardUsers','cardContenu','archive','profil','resultat','aide'];t.forEach(function(x){var el=document.getElementById(x);if(el)el.style.display='none';});var el=document.getElementById(id);if(el){el.style.display='block';el.scrollIntoView({behavior:'smooth'});}if(id==='aide')renderAideBoss();if(id==='resultat')renderResultats();if(id==='ticketsCard')renderTickets('auj');document.getElementById('menu').style.display='none';return;}document.getElementById('menu').style.display='none';var el2=document.getElementById(id);if(el2){el2.style.display='block';el2.scrollIntoView({behavior:'smooth'});}if(id==='aide')renderAideBoss();if(id==='resultat')renderResultats();if(id==='ticketsCard')renderTickets('auj');document.getElementById('menu').style.display='none';return;}document.getElementById('menu').style.display='none';var el2=document.getElementById(id);if(el2){el2.style.display='block';el2.scrollIntoView({behavior:'smooth'});}if(id==='aide')renderAideBoss();if(id==='resultat')renderResultats();}
 function somme5(arr){return arr.reduce(function(a,b){return a+(parseInt(b)||0)},0);}
 function render(){
  try{
@@ -204,11 +204,11 @@ function renderTickets(mode){var box=document.getElementById('ticketsList');if(!
 function renderRetraits(){var box=document.getElementById('retraitsList');if(!box)return;box.innerHTML=DB.retraits.slice().reverse().map((r,i)=>'<div class="ticketBox">💸 '+r.gmail+' - '+r.montant+' FCFA - '+r.statut+' - '+new Date(r.ts).toLocaleString()+' <button onclick="validerRetraitAdmin('+(DB.retraits.length-1-i)+')">Valider Paiement</button> <button onclick="rejeterRetraitAdmin('+(DB.retraits.length-1-i)+')">Rejeter</button></div>').join('')||'Aucun retrait.';}
 function validerRetraitAdmin(idx){let r=DB.retraits[idx];if(!r)return;r.statut='Valide - Payé';save();alert('Retrait validé');}
 function rejeterRetraitAdmin(idx){let r=DB.retraits[idx];if(!r)return;r.statut='Rejete';let u=DB.users.find(x=>x.gmail===r.gmail);if(u)u.soldeGain=(u.soldeGain||0)+r.montant;save();alert('Retrait rejeté, argent retourné au client. Il doit refaire son retrait.');}
-function bloquerUser(gmail){var u=DB.users.find(x=>x.gmail==gmail);if(u){u.bloque=!u.bloque;save();alert(u.bloque?'Bloqué':'Débloqué')}}
+function bloquerUser(gmail){var u=DB.users.find(x=>x.gmail==gmail);if(u){u.bloque=!u.bloque;save();alert(u.bloque?'Bloqué':'Débloqué'); try{db.collection("users").doc(gmail).set(u);}catch(e){}}}
 function rechargerCaisse(){let m=prompt('Montant a ajouter a la Caisse ADMIN ?');if(m){DB.caisse+=parseInt(m);arch('Caisse rechargee: '+m+' - '+new Date().toLocaleString());save()}}
-function creerRevendeur(){let e=document.getElementById('etab').value,n=document.getElementById('rNom').value,g=document.getElementById('rGmail').value,w=document.getElementById('rWa').value,p=document.getElementById('rPass').value;if(!e||!n||!g||!w||!p)return alert('Remplis tout');let code='REV-'+Math.floor(10000+Math.random()*90000);DB.revendeurs.push({etab:e,nom:n,gmail:g,wa:w,pass:p,code:code,soldeRev:0});DB.users.push({gmail:g,pass:p,wa:w,role:'REVENDEUR',soldeJeu:0,soldeGain:0,soldeRev:0,bloque:false});arch('Revendeur cree: '+n+' '+e+' Code '+code);save();alert('REVENDEUR CREE ! Code: '+code)}
+ function creerRevendeur(){let e=document.getElementById('etab').value,n=document.getElementById('rNom').value,g=document.getElementById('rGmail').value,w=document.getElementById('rWa').value,p=document.getElementById('rPass').value;if(!e||!n||!g||!w||!p)return alert('Remplis tout');let code='REV-'+Math.floor(10000+Math.random()*90000);DB.revendeurs.push({etab:e,nom:n,gmail:g,wa:w,pass:p,code:code,soldeRev:0});DB.users.push({gmail:g,pass:p,wa:w,role:'REVENDEUR',soldeJeu:0,soldeGain:0,soldeRev:0,bloque:false});arch('Revendeur cree: '+n+' '+e+' Code '+code);save();alert('REVENDEUR CREE ! Code: '+code); try{db.collection("users").doc(g).set({gmail:g,pass:p,wa:w,role:'REVENDEUR',soldeJeu:0,soldeGain:0,soldeRev:0,bloque:false});}catch(e){}}
 function genererCode(type){let wa=document.getElementById('rechWa').value,m=parseInt(document.getElementById('rechMontant').value||0);if(!wa||!m)return alert('Mets WhatsApp + Montant');let cur=window._currentUser;if(cur&&cur.role==='REVENDEUR'){if((cur.soldeRev||0)<m)return alert('SOLDE REVENDEUR INSUFFISANT. Ton solde Rev = '+(cur.soldeRev||0));cur.soldeRev-=m;let u2=DB.users.find(x=>x.gmail===cur.gmail);if(u2)u2.soldeRev=cur.soldeRev;}if(cur&&cur.role==='ADMIN'){if(DB.caisse<m)return alert('Caisse ADMIN insuffisante');DB.caisse-=m;}let code='NET-'+Math.floor(10000+Math.random()*90000);DB.codes[code]={wa:wa,montant:m,type:type};arch('Code genere: '+type+' '+wa+' '+m+' Code '+code+' par '+(cur?cur.gmail:''));save();document.getElementById('rechMsg').innerHTML='Code <b>'+code+'</b> pour '+type+' - '+m+' FCFA';window.open('https://wa.me/'+wa.replace(/\D/g,'')+'?text='+encodeURIComponent('Ton code NET LOTO: '+code+' Montant: '+m+' FCFA.'),'_blank')}
-function validerCode(){let c=document.getElementById('codeClient').value;let info=DB.codes[c];if(!info)return alert('Code faux');let u=DB.users.find(x=>x.wa==info.wa);if(u){if(info.type=='client'){u.soldeJeu+=info.montant}else{u.soldeRev+=info.montant}DB.ventes+=info.montant;arch('Recharge validee: '+info.type+' '+info.wa+' '+info.montant+' Code '+c);delete DB.codes[c];save();alert('SOLDE VALIDE ! '+info.montant+' FCFA ajoute.')}else alert('Utilisateur introuvable')}
+function validerCode(){let c=document.getElementById('codeClient').value;let info=DB.codes[c];if(!info)return alert('Code faux');let u=DB.users.find(x=>x.wa==info.wa);if(u){if(info.type=='client'){u.soldeJeu+=info.montant}else{u.soldeRev+=info.montant}DB.ventes+=info.montant;arch('Recharge validee: '+info.type+' '+info.wa+' '+info.montant+' Code '+c);delete DB.codes[c];save();alert('SOLDE VALIDE ! '+info.montant+' FCFA ajoute.'); try{db.collection("users").doc(u.gmail).set(u); db.collection("codes").doc(c).delete();}catch(e){}}else alert('Utilisateur introuvable')}
 function publierPronostic(){let t=document.getElementById('prType').value,n=document.getElementById('prNums').value;if(!n)return alert('Mets les numeros');DB.pronostics.push(t+': '+n+' - '+new Date().toLocaleDateString());save();alert('Pronostic publie !')}
 function parseNums(str){return (str||'').split(/[-, ]+/).filter(x=>x!=='').map(x=>parseInt(x)||0).slice(0,5);}
 function publierResultat(){
@@ -250,7 +250,7 @@ function enregistrerPaiement(){let n=document.getElementById('payNom').value,m=d
 function ajoutContenu(){let t=document.getElementById('contenuTxt').value;if(!t)return;DB.contenus.push(t);save()}
 function modifContenu(){alert('Contenu modifie')}
 function suppContenu(){DB.contenus=[];save()}
-  var NB_C=3,NB_P=3,NB_B=3,MODE_A="Simple",PN_MODE="DIRECT",TWO_PARI="DIRECT";
+ var NB_C=3,NB_P=3,NB_B=3,MODE_A="Simple",PN_MODE="DIRECT",TWO_PARI="DIRECT";
 var C37=["01-10","02-20","03-30","04-40","05-50","06-60","07-70","08-80","09-90","12-21","13-31","14-41","15-51","16-61","17-71","18-81","23-32","24-42","25-52","26-62","27-72","28-82","34-43","35-53","36-63","37-73","38-83","45-54","46-64","47-74","48-84","56-65","57-75","58-85","67-76","68-86","78-87"];
 var C53=C37.concat(["01-11","10-11","02-22","20-22","03-33","30-33","04-44","40-44","05-55","50-55","06-66","60-66","07-77","70-77","08-88","80-88"]);
 var C45=[];for(var cc=1;cc<=45;cc++){var a=("0"+cc).slice(-2);C45.push(a+"-"+(cc+45));}
@@ -282,603 +282,32 @@ function openAideBoss(n){var det=document.getElementById('aideDetail');if(!det)r
 function saveAideBoss(){var sel=document.getElementById('aideSel');var inp=document.getElementById('aideInput');if(!sel||!inp)return;var data=JSON.parse(localStorage.getItem('aideBoss')||'{}');data[sel.value]=inp.value;localStorage.setItem('aideBoss',JSON.stringify(data));alert('Enregistre: '+sel.value);}
 window.addEventListener('load',function(){var s=localStorage.getItem('session');if(s){var u=DB.users.find(x=>x.gmail==s);if(u)showDash(u);}render();});
 async function syncUserToCloud(u){try{await db.collection("users").doc(u.gmail).set(u);}catch(e){}}
-async function pullFromCloud(){try{var snap=await db.collection("users").get();var cloudUsers=[];snap.forEach(function(d){cloudUsers.push(d.data());});if(cloudUsers.length>0){cloudUsers.forEach(function(cu){if(!DB.users.find(function(x){return x.gmail===cu.gmail})){DB.users.push(cu);}else{var local=DB.users.find(function(x){return x.gmail===cu.gmail});if(cu.soldeJeu!==local.soldeJeu)local.soldeJeu=cu.soldeJeu;if(cu.soldeGain!==local.soldeGain)local.soldeGain=cu.soldeGain;}});var snap2=await db.collection("codes").get();snap2.forEach(function(d){DB.codes[d.id]=d.data();});localStorage.setItem('netloto',JSON.stringify(DB));render();}}catch(e){}}
-setInterval(pullFromCloud,5000);pullFromCloud();
-// ===== CLOTURE = -1H10 - BOSS - EX: 21H -> 19H50, 08H -> 06H50, 14H -> 12H50, 18H -> 16H50, 00H -> 22H50 =====
-var JEUX_HORAIRE=[{pays:'BENIN',drapeau:'🇧🇯',nom:'Bénin 08H',heure:8,minute:0},{pays:'BENIN',drapeau:'🇧🇯',nom:'Bénin 11H',heure:11,minute:0},{pays:'BENIN',drapeau:'🇧🇯',nom:'Bénin 14H',heure:14,minute:0},{pays:'BENIN',drapeau:'🇧🇯',nom:'Bénin 18H',heure:18,minute:0},{pays:'BENIN',drapeau:'🇧🇯',nom:'Bénin 21H',heure:21,minute:0},{pays:'BENIN',drapeau:'🇧🇯',nom:'Bénin 00H',heure:0,minute:0},{pays:'COTE DIVOIRE',drapeau:'🇨🇮',nom:'DIGITAL 7H',heure:7,minute:0},{pays:'COTE DIVOIRE',drapeau:'🇨🇮',nom:'DIGITAL 8H',heure:8,minute:0},{pays:'COTE DIVOIRE',drapeau:'🇨🇮',nom:'PREMIERE HEURE 10H',heure:10,minute:0},{pays:'COTE DIVOIRE',drapeau:'🇨🇮',nom:'EMMERGENCE 13H',heure:13,minute:0},{pays:'COTE DIVOIRE',drapeau:'🇨🇮',nom:'SIKA 16H',heure:16,minute:0},{pays:'COTE DIVOIRE',drapeau:'🇨🇮',nom:'AFTERWORK 17H',heure:17,minute:0},{pays:'COTE DIVOIRE',drapeau:'🇨🇮',nom:'DIGITAL 21H',heure:21,minute:0},{pays:'COTE DIVOIRE',drapeau:'🇨🇮',nom:'DIGITAL 22H',heure:22,minute:0},{pays:'COTE DIVOIRE',drapeau:'🇨🇮',nom:'DIGITAL 23H',heure:23,minute:0},{pays:'TOGO',drapeau:'🇹🇬',nom:'ESPOIR 9H',heure:9,minute:0},{pays:'TOGO',drapeau:'🇹🇬',nom:'AGA 13H',heure:13,minute:0},{pays:'TOGO',drapeau:'🇹🇬',nom:'AGA 18H',heure:18,minute:0},{pays:'NIGERIA',drapeau:'🇳🇬',nom:'REDEMPTION 15H',heure:15,minute:0},{pays:'NIGERIA',drapeau:'🇳🇬',nom:'NEWDAWN 17H',heure:17,minute:0},{pays:'NIGERIA',drapeau:'🇳🇬',nom:'DESTINY 21H',heure:21,minute:0},{pays:'FRANCE',drapeau:'🇫🇷',nom:'NICE 12H',heure:12,minute:0},{pays:'FRANCE',drapeau:'🇫🇷',nom:'TOULOUSE 22H',heure:22,minute:0},{pays:'GHANA',drapeau:'🇬🇭',nom:'NOOM RUSH 13H',heure:13,minute:0},{pays:'GHANA',drapeau:'🇬🇭',nom:'LUCKY TUESDAY',heure:18,minute:0}];
-function heureCloture(j){
-  var d=new Date();
-  if(j.heure===0 && j.minute===0){
-    d.setDate(d.getDate()+1); d.setHours(0,0,0,0);
-  } else {
-    d.setHours(j.heure,j.minute,0,0);
-  }
-  d.setMinutes(d.getMinutes()-70); // -1H10 : 21H->19H50, 08H->06H50, 14H->12H50, 18H->16H50, 00H->22H50
-  return d;
+ const JEUX_HORAIRE=[
+ {pays:'BENIN',nom:'Bénin 08H',heure:8},{pays:'BENIN',nom:'Bénin 11H',heure:11},{pays:'BENIN',nom:'Bénin 14H',heure:14},{pays:'BENIN',nom:'Bénin 18H',heure:18},{pays:'BENIN',nom:'Bénin 21H',heure:21},{pays:'BENIN',nom:'Bénin 00H',heure:24},
+ {pays:'COTE DIVOIRE',nom:'DIGITAL 7H',heure:7},{pays:'COTE DIVOIRE',nom:'DIGITAL 8H',heure:8},{pays:'COTE DIVOIRE',nom:'PREMIERE HEURE 10H',heure:10},{pays:'COTE DIVOIRE',nom:'EMMERGENCE 13H',heure:13},{pays:'COTE DIVOIRE',nom:'SIKA 16H',heure:16},{pays:'COTE DIVOIRE',nom:'AFTERWORK 17H',heure:17},{pays:'COTE DIVOIRE',nom:'DIGITAL 21H',heure:21},{pays:'COTE DIVOIRE',nom:'DIGITAL 22H',heure:22},{pays:'COTE DIVOIRE',nom:'DIGITAL 23H',heure:23},
+ {pays:'TOGO',nom:'ESPOIR 9H',heure:9},{pays:'TOGO',nom:'AGA 13H',heure:13},{pays:'TOGO',nom:'AGA 18H',heure:18},
+ {pays:'NIGERIA',nom:'REDEMPTION 15H',heure:15},{pays:'NIGERIA',nom:'NEWDAWN 17H',heure:17},{pays:'NIGERIA',nom:'DESTINY 21H',heure:21},
+ {pays:'FRANCE',nom:'NICE 12H',heure:12},{pays:'FRANCE',nom:'TOULOUSE 22H',heure:22},
+ {pays:'GHANA',nom:'NOOM RUSH 13H',heure:13},{pays:'GHANA',nom:'LUCKY TUESDAY',heure:18}
+];
+function heureCloture(h){var total=h*60-70;if(total<0)total+=1440;var hh=Math.floor(total/60);var mm=total%60;return hh+'H'+(mm<10?'0':'')+mm;}
+function renderFermeBientot(){
+ var box=document.getElementById('fermeBientot');if(!box)return;
+ var now=new Date();var nowMin=now.getHours()*60+now.getMinutes();
+ var ferme=JEUX_HORAIRE.filter(j=>{var cl=j.heure*60-70;if(cl<0)cl+=1440;return (cl-nowMin)>=0&&(cl-nowMin)<=150;}).sort((a,b)=>(a.heure*60-70)-(b.heure*60-70));
+ var clotures=JEUX_HORAIRE.filter(j=>{var cl=j.heure*60-70;if(cl<0)cl+=1440;return nowMin>=cl&&nowMin<j.heure*60;});
+ var box2=document.getElementById('jeuxClotures');
+ if(ferme.length){
+  var prochain=ferme[0];var cl=prochain.heure*60-70;if(cl<0)cl+=1440;var rest=cl-nowMin;var rh=Math.floor(rest/60);var rm=rest%60;
+  var el=document.getElementById('fermeCount');if(el)el.innerText='Ferme dans '+rh+'h'+(rm<10?'0':'')+rm;
+  box.innerHTML=ferme.map(j=>'<div class="ch-jeu" onclick="openPays(\''+j.pays+'\')"><b>'+j.nom+'</b><br><small>Tirage '+j.heure+'H</small><br><span class="rouge">Ferme à '+heureCloture(j.heure)+'</span><br><small>Dans '+Math.floor(((j.heure*60-70<0?j.heure*60-70+1440:j.heure*60-70)-nowMin)/60)+'h'+(((j.heure*60-70<0?j.heure*60-70+1440:j.heure*60-70)-nowMin)%60)+'min</small></div>').join('');
+ }else{
+  var el2=document.getElementById('fermeCount');if(el2)el2.innerText='Aucun';
+  box.innerHTML='<div class="ch-jeu"><b>Aucun jeu qui ferme bientôt</b><br><small>Reviens plus tard</small></div>';
+ }
+ if(box2){box2.innerHTML=clotures.length?clotures.map(j=>'<div class="ch-jeu" style="opacity:0.7"><b>'+j.nom+' 🔒</b><br><small>Tirage '+j.heure+'H</small><br><span class="rouge">Clôturé à '+heureCloture(j.heure)+'</span><br><small>En attente résultat</small></div>').join(''):'<div class="ch-jeu"><b>Aucun jeu clôturé</b></div>';}
 }
-function heureTirage(j){
-  var d=new Date();
-  if(j.heure===0 && j.minute===0){ d.setDate(d.getDate()+1); d.setHours(0,0,0,0); }
-  else { d.setHours(j.heure,j.minute,0,0); }
-  return d;
-}
-function renderFermeBientot(){var box=document.getElementById('fermeBientot');if(!box)return;var boxC=document.getElementById('jeuxClotures');var now=new Date();var ouverts=[],clotures=[];JEUX_HORAIRE.forEach(function(j){var ferme=heureCloture(j);var diff=Math.floor((ferme-now)/60000);var tirage=heureTirage(j);if(diff>0){ouverts.push({jeu:j,diff:diff,ferme:ferme});}else if(now<tirage){clotures.push({jeu:j,tirage:tirage});}});ouverts.sort(function(a,b){return a.diff-b.diff});var cnt=document.getElementById('fermeCount');if(cnt)cnt.innerText=ouverts.length+' ouverts';if(ouverts.length===0){box.innerHTML="<div class='ch-jeu'>✅ Tous les jeux d'aujourd'hui sont clôturés.</div>";}else{box.innerHTML=ouverts.map(function(x){var h=Math.floor(x.diff/60);var m=x.diff%60;var txt=h>0?h+'h'+(m<10?'0':'')+m:m+' min';return "<div class='ch-jeu' onclick=\"openPays('"+x.jeu.pays+"')\">"+x.jeu.drapeau+" <b>"+x.jeu.nom+"</b><br><small>Clôture à "+x.ferme.getHours()+"H"+(x.ferme.getMinutes()<10?'0':'')+x.ferme.getMinutes()+"</small> <span class='rouge'>"+txt+"</span></div>";}).join('');}if(boxC){if(clotures.length===0){boxC.innerHTML="<div class='ch-jeu' style='background:#f2f2f2'>Aucun jeu clôturé.</div>";}else{boxC.innerHTML=clotures.map(function(x){var f=heureCloture(x.jeu);return "<div class='ch-jeu' style='background:#eee;opacity:0.7'>"+x.jeu.drapeau+" <b>"+x.jeu.nom+"</b><br><small>🔒 CLÔTURÉ à "+f.getHours()+"H"+(f.getMinutes()<10?'0':'')+f.getMinutes()+"</small><br><small>⏳ Résultat à "+(x.jeu.heure===0?'00':x.jeu.heure)+"H00</small></div>";}).join('');}}}
-var _oldOpenJeu=openJeuPays;openJeuPays=function(pays,nomJeu){var j=JEUX_HORAIRE.find(function(x){return x.pays===pays&&x.nom===nomJeu});if(j){var ferme=heureCloture(j);var now=new Date();if(now>=ferme){alert('🔒 CLÔTURÉ, BOSS.\n\n'+nomJeu+' a clôturé à '+ferme.getHours()+'H'+(ferme.getMinutes()<10?'0':'')+ferme.getMinutes()+'.\nOn attend le résultat à '+(j.heure===0?'00':j.heure)+'H00.');return;}}_oldOpenJeu(pays,nomJeu);};
-setInterval(function(){renderFermeBientot();},30000);setTimeout(renderFermeBientot,500);
-function supprimerUtilisateur(wa){
-  var u=DB.users.find(function(x){return x.wa==wa});var nom=u?(u.gmail||u.wa):wa;
-  if(!confirm('⚠️ BOSS, TU ES SÛR ?\n\nTu vas SUPPRIMER définitivement :\n'+nom+'\nWhatsApp: '+wa)) return;
-  DB.users=DB.users.filter(function(x){return x.wa!=wa});
-  if(u) DB.tickets=DB.tickets.filter(function(t){return t.owner!==u.gmail});
-  save(); alert('✅ Utilisateur supprimé : '+nom);
-  // PAS DE reload - ON RESTE DANS L'ADMIN
-}
-function bloquerUtilisateur(wa){var u=DB.users.find(function(x){return x.wa==wa});if(!u)return;u.bloque=!u.bloque;save();alert(u.bloque?'🔒 Bloqué':'✅ Débloqué');}
-  // ===== CORRECTION BOSS - CLOTURE -10 MIN + HEURE DE CHAQUE PAYS =====
-// Bénin 20H -> 19H50, Bénin 00H -> 23H50 veille
-// Togo 9H -> 08H50 heure Togo, Côte d'Ivoire 10H -> 09H50 heure Abidjan
-// Togo -1H par rapport à Bénin, Côte d'Ivoire -1H, Ghana -1H, Nigeria même heure, France +1H
-
-var TZ_PAYS = {
-  'BENIN': 'Africa/Porto-Novo',
-  'COTE DIVOIRE': 'Africa/Abidjan',
-  'TOGO': 'Africa/Lome',
-  'NIGERIA': 'Africa/Lagos',
-  'GHANA': 'Africa/Accra',
-  'FRANCE': 'Europe/Paris'
-};
-
-// Heure actuelle dans le pays du jeu
-function heureLocalePays(pays){
-  var tz = TZ_PAYS[pays] || 'Africa/Porto-Novo';
-  var fmt = new Intl.DateTimeFormat('fr-FR',{timeZone:tz, hour:'2-digit', minute:'2-digit', hour12:false});
-  var parts = fmt.formatToParts(new Date());
-  var h = 0, m = 0;
-  parts.forEach(function(p){ if(p.type==='hour') h=parseInt(p.value); if(p.type==='minute') m=parseInt(p.value); });
-  return {heure:h, minute:m, total:h*60+m};
-}
-
-// Clôture = heure du jeu - 10 min, en heure locale du pays
-function heureClotureV2(j){
-  var jeuMin = j.heure*60 + j.minute;
-  var clotureMin = jeuMin - 10; // -10 MIN POUR TOUT LE MONDE
-  // Si jeu 00H -> clôture 23H50 la veille
-  if(clotureMin < 0) clotureMin += 1440;
-  var h = Math.floor(clotureMin/60);
-  var m = clotureMin % 60;
-  return {heure:h, minute:m, total:clotureMin};
-}
-
-// Est-ce que le jeu est déjà clôturé ? On compare avec l'heure du pays
-function estClotureV2(j){
-  var loc = heureLocalePays(j.pays);
-  var clo = heureClotureV2(j);
-  // Cas spécial 00H : si il est après 23H50, c'est clôturé. Si il est entre 00H00 et 23H49, c'est encore ouvert pour demain ?
-  if(j.heure===0 && j.minute===0){
-    return loc.total >= 1430; // 23H50 = 1430 min
-  }
-  return loc.total >= clo.total;
-}
-
-// Temps restant avant clôture, en heure du pays
-function tempsRestantV2(j){
-  var loc = heureLocalePays(j.pays);
-  var clo = heureClotureV2(j);
-  if(j.heure===0 && j.minute===0){
-    if(loc.total >= 1430) return 0;
-    return 1430 - loc.total; // jusqu'à 23H50
-  }
-  return clo.total - loc.total;
-}
-
-// REMPLACE l'ancienne fonction heureCloture
-heureCloture = function(j){
-  var clo = heureClotureV2(j);
-  var d = new Date();
-  d.setHours(clo.heure, clo.minute, 0, 0);
-  return d;
-};
-
-// REMPLACE le blocage quand on ouvre un jeu
-var _oldOpenJeu2 = openJeuPays;
-openJeuPays = function(pays, nomJeu){
-  var j = JEUX_HORAIRE.find(function(x){ return x.pays===pays && x.nom===nomJeu; });
-  if(j){
-    if(estClotureV2(j)){
-      var clo = heureClotureV2(j);
-      var hh = clo.heure < 10 ? '0'+clo.heure : clo.heure;
-      var mm = clo.minute < 10 ? '0'+clo.minute : clo.minute;
-      alert('🔒 CLÔTURÉ BOSS.\n\n'+nomJeu+' a clôturé à '+hh+'H'+mm+' heure '+pays+'.\n-10 min avant le jeu.\nOn attend le résultat à '+(j.heure===0?'00':j.heure)+'H00.');
-      return;
-    }
-  }
-  _oldOpenJeu2(pays, nomJeu);
-};
-
-// REMPLACE l'affichage Ferme bientôt + Jeux clôturés avec heure de chaque pays
-renderFermeBientot = function(){
-  var box = document.getElementById('fermeBientot'); if(!box) return;
-  var boxC = document.getElementById('jeuxClotures');
-  var ouverts = [], clotures = [];
-  JEUX_HORAIRE.forEach(function(j){
-    var rest = tempsRestantV2(j);
-    var clo = heureClotureV2(j);
-    if(rest > 0){ ouverts.push({jeu:j, diff:rest, ferme:clo}); }
-    else { clotures.push({jeu:j, ferme:clo}); }
-  });
-  ouverts.sort(function(a,b){ return a.diff-b.diff; });
-  var cnt = document.getElementById('fermeCount'); if(cnt) cnt.innerText = ouverts.length+' ouverts';
-  if(ouverts.length===0){ box.innerHTML = "<div class='ch-jeu'>✅ Tous les jeux sont clôturés.</div>"; }
-  else{
-    box.innerHTML = ouverts.map(function(x){
-      var h = Math.floor(x.diff/60); var m = x.diff%60;
-      var txt = h>0 ? h+'h'+(m<10?'0':'')+m : m+' min';
-      var hh = x.ferme.heure<10?'0'+x.ferme.heure:x.ferme.heure;
-      var mm = x.ferme.minute<10?'0'+x.ferme.minute:x.ferme.minute;
-      return "<div class='ch-jeu' onclick=\"openPays('"+x.jeu.pays+"')\">"+x.jeu.drapeau+" <b>"+x.jeu.nom+"</b><br><small>Clôture à "+hh+"H"+mm+" heure "+x.jeu.pays+"</small> <span class='rouge'>"+txt+"</span></div>";
-    }).join('');
-  }
-  if(boxC){
-    if(clotures.length===0){ boxC.innerHTML = "<div class='ch-jeu' style='background:#f2f2f2'>Aucun jeu clôturé.</div>"; }
-    else{
-      boxC.innerHTML = clotures.map(function(x){
-        var hh = x.ferme.heure<10?'0'+x.ferme.heure:x.ferme.heure;
-        var mm = x.ferme.minute<10?'0'+x.ferme.minute:x.ferme.minute;
-        return "<div class='ch-jeu' style='background:#eee;opacity:0.7'>"+x.jeu.drapeau+" <b>"+x.jeu.nom+"</b><br><small>🔒 CLÔTURÉ à "+hh+"H"+mm+" heure "+x.jeu.pays+"</small><br><small>⏳ Résultat à "+(x.jeu.heure===0?'00':x.jeu.heure)+"H00</small></div>";
-      }).join('');
-    }
-  }
-};
-setTimeout(renderFermeBientot, 500);
-// ===== FIN CORRECTION BOSS =====
-  // ===== CORRECTION BOSS - SOLDE 4900 -> 4800 + TICKET VISIBLE + ARCHIVE =====
-// Problème : Tu joues 100F, solde reste 4900, ticket validé mais invisible
-
-// 1. FORCER LA MISE À JOUR DU SOLDE PARTOUT
-function majSoldeBoss(){
-  var cur = window._currentUser; if(!cur) return;
-  var total = (cur.soldeJeu||0) + (cur.soldeGain||0);
-  var e1 = document.getElementById('chSolde'); if(e1) e1.innerText = total + ' XOF';
-  var e2 = document.getElementById('soldeJeuTxt'); if(e2) e2.innerText = (cur.soldeJeu||0).toLocaleString();
-  var e3 = document.getElementById('soldeGainTxt'); if(e3) e3.innerText = (cur.soldeGain||0).toLocaleString();
-  var e4 = document.getElementById('soldeTotalTxt'); if(e4) e4.innerText = total.toLocaleString();
-}
-
-// 2. REMPLACE validerCouponComplet - PRÉLÈVEMENT FORCÉ 100F
-validerCouponComplet = function(){
-  var cur = window._currentUser;
-  if(!cur) return alert('Connecte-toi');
-  if(!DB.coupon || !DB.coupon.length) return alert('Coupon vide. Ajoute d\'abord un jeu.');
-  var tot = DB.coupon.reduce(function(a,c){ return a + (c.mise||0); }, 0);
-  var gainTxt = DB.coupon.map(function(c){ return c.gain; }).join(' + ');
-  var texteCoupon = DB.coupon.map(function(c){ return c.texte; }).join(' | ');
-  var avant = cur.soldeJeu || 0;
-  if(avant < tot) return alert('SOLDE INSUFFISANT. Solde Jeu = '+avant+' - Coupon = '+tot+' - Recharge d\'abord.');
-
-  // --- PRÉLÈVEMENT RÉEL : 4900 - 100 = 4800 ---
-  cur.soldeJeu = avant - tot;
-  // On met à jour dans DB.users aussi, sinon au reload ça revient à 4900
-  var u2 = DB.users.find(function(x){ return x.gmail===cur.gmail; });
-  if(u2){ u2.soldeJeu = cur.soldeJeu; u2.soldeGain = cur.soldeGain; }
-  // Caisse Jeu Admin
-  DB.caisseJeuAuj = (DB.caisseJeuAuj||0) + tot;
-  DB.ventes = (DB.ventes||0) + tot;
-
-  // --- TICKET CRÉÉ - AVEC BON OWNER POUR QUE LE CLIENT LE VOIT ---
-  var newTicket = {
-    owner: cur.gmail,
-    wa: cur.wa,
-    texte: 'TICKET COMPLET : ' + texteCoupon,
-    mise: tot,
-    gain: gainTxt,
-    date: new Date().toLocaleString(),
-    ts: Date.now()
-  };
-  if(!DB.tickets) DB.tickets = [];
-  DB.tickets.push(newTicket);
-
-  // --- ARCHIVE CLIENT + ADMIN - POUR QUE TU LE VOIS DANS ARCHIVE ---
-  arch('Ticket validé: ' + cur.gmail + ' Mise ' + tot + ' - ' + texteCoupon + ' | Solde avant ' + avant + ' -> après ' + cur.soldeJeu);
-
-  DB.coupon = [];
-  // SAUVEGARDE FORCÉE
-  localStorage.setItem('netloto', JSON.stringify(DB));
-
-  // MISE À JOUR ÉCRAN IMMÉDIATE
-  majSoldeBoss();
-  renderCoupon();
-  renderTickets('auj');
-  renderArchiveFiltree();
-  if(typeof syncUserToCloud==='function') syncUserToCloud(cur);
-
-  alert('🎟️ TICKET VALIDÉ !\n\nMise : '+tot+' FCFA prélevée.\nSolde avant : '+avant+' FCFA\nSolde maintenant : '+cur.soldeJeu+' FCFA\n\nVa dans TICKETS, tu vas voir ton ticket à '+tot+'F.\nVa dans ARCHIVE, tu vas le voir aussi.\nAdmin voit aussi ton ticket.');
-  show('ticketsCard');
-};
-
-// 3. REMPLACE renderTickets - POUR QUE LE CLIENT VOIT TOUJOURS SON TICKET
-renderTickets = function(mode){
-  var box = document.getElementById('ticketsList'); if(!box) return;
-  var list = (DB.tickets||[]).slice().reverse();
-  var cur = window._currentUser;
-  // CLIENT : on montre ses tickets même si owner est gmail OU wa
-  if(cur && cur.role==='CLIENT'){
-    list = list.filter(function(t){ return t.owner===cur.gmail || t.wa===cur.wa || t.owner===cur.wa; });
-  }
-  var today = new Date().toDateString();
-  var y = new Date(Date.now()-86400000).toDateString();
-  if(mode==='auj') list = list.filter(function(t){ return new Date(t.ts||Date.now()).toDateString()===today; });
-  if(mode==='hier') list = list.filter(function(t){ return new Date(t.ts||Date.now()).toDateString()===y; });
-  if(!list.length){
-    box.innerHTML = 'Aucun ticket. <br><small>Si tu viens de valider, attends 1 seconde et rappuie sur Tickets Aujourd\'hui.</small>';
-  } else {
-    box.innerHTML = list.map(function(t){
-      return '<div class="ticketBox">🎟️ <b>'+t.texte+'</b><br><small>'+(t.date||'')+' | '+t.owner+'</small><br>Mise: '+t.mise+' FCFA | Gain: '+t.gain+'</div>';
-    }).join('');
-  }
-  ['btnTickAuj','btnTickHier','btnTickTous'].forEach(function(id){ var e=document.getElementById(id); if(e) e.classList.remove('on2'); });
-  var on = mode==='auj' ? 'btnTickAuj' : mode==='hier' ? 'btnTickHier' : 'btnTickTous';
-  var oe = document.getElementById(on); if(oe) oe.classList.add('on2');
-};
-
-// 4. Quand tu ajoutes au coupon, on te montre bien le total
-ajouterCouponJeu = function(){
-  var f = document.getElementById('selFormule');
-  var mise = parseInt(document.getElementById('inputMise').value||0)||0;
-  var gain = document.getElementById('txtGainJeu').innerText;
-  var cur = window._currentUser; if(!cur) return alert('Connecte-toi');
-  var tot = mise;
-  if(f && f.value==='Permutation'){ var c2=3; if(NB_P===4)c2=6; if(NB_P===5)c2=10; if(NB_P>=6)c2=NB_P*(NB_P-1)/2; tot=mise*c2; }
-  if(f && f.value==='Anagramme'){ tot=mise*getAnag().length; }
-  if(f && f.value==='Against'){ tot=mise*NB_B; }
-  var pariTxt = (f?f.value:'')+(f&&f.value==='Two sure'?' - '+TWO_PARI:'')+(f&&f.value.indexOf('PN')>=0?' - '+PN_MODE:'');
-  if(!DB.coupon) DB.coupon=[];
-  DB.coupon.push({texte:pariTxt+' - Mise '+tot, mise:tot, gain:gain});
-  localStorage.setItem('netloto', JSON.stringify(DB));
-  renderCoupon();
-  alert('AJOUTÉ AU COUPON ! '+pariTxt+' - Mise '+tot+' FCFA.\n\nSolde actuel : '+(cur.soldeJeu||0)+' FCFA\nAprès validation, il restera : '+((cur.soldeJeu||0)-tot)+' FCFA\n\nVa dans COUPON en bas, appuie sur VALIDER LE TICKET COMPLET.');
-  show('couponCard');
-};
-
-// 5. Mettre à jour le solde dès qu'on ouvre la page
-setTimeout(majSoldeBoss, 800);
-// ===== FIN CORRECTION SOLDE + TICKET BOSS =====
-  getElementById('txtGainJeu').innerText;
-  // ===== DEBUT CORRECTION BOSS - COPIER TOUT =====
-function autoNext(el){
-  if(el.value.length>=2){
-    el.value=el.value.slice(0,2);
-    var inputs=Array.from(document.querySelectorAll('#zoneNumeros input'));
-    var idx=inputs.indexOf(el);
-    if(idx>=0 && idx+1<inputs.length){ inputs[idx+1].focus(); }
-  }
-  if(typeof calcJeu==='function'){ calcJeu(); }
-}
-function getNumerosChoisis(){
-  var inputs=Array.from(document.querySelectorAll('#zoneNumeros input'));
-  return inputs.map(function(i){ return i.value.trim(); }).filter(function(v){ return v!==''; });
-}
-function validerNumerosBoss(){
-  var f=document.getElementById('selFormule'); var form=f?f.value:'';
-  if(form==='Anagramme') return true;
-  var nums=getNumerosChoisis();
-  if(nums.length===0){
-    alert('METS DABORD TES NUMEROS ! Tu nas mis aucun numero. Appuie dans le cadre et mets ton numero, apres tu valides.');
-    var first=document.querySelector('#zoneNumeros input'); if(first) first.focus();
-    return false;
-  }
-  return true;
-}
-if(!DB.ticketCounter) DB.ticketCounter=0;
-function genererNumeroTicket(){
-  DB.ticketCounter=(DB.ticketCounter||0)+1;
-  var n=String(DB.ticketCounter); while(n.length<4) n='0'+n;
-  return 'NET-LOTO-'+n;
-}
-function deplacerCaisseJeuVersGrande(){
-  var montant=DB.caisseJeuAuj||0;
-  if(montant<=0) return alert('Caisse Jeu est vide. Rien a deplacer.');
-  if(!confirm('Deplacer '+montant.toLocaleString()+'F de Caisse Jeu vers Grande Caisse ?')) return;
-  DB.caisse=(DB.caisse||0)+montant;
-  DB.caisseJeuAuj=0;
-  if(typeof arch==='function') arch('Deplacement Caisse Jeu -> Grande Caisse : '+montant);
-  localStorage.setItem('netloto', JSON.stringify(DB));
-  if(typeof render==='function') render();
-  alert('OK '+montant.toLocaleString()+'F deplace vers Grande Caisse. Grande Caisse : '+DB.caisse.toLocaleString()+'F');
-}
-function renvoyerGainTricheVersCaisse(numeroTicket, montantGain){
-  if(!montantGain) montantGain=parseInt(prompt('Montant du gain triche a renvoyer ?')||0)||0;
-  if(!montantGain) return;
-  if(!confirm('Renvoyer gain triche '+montantGain+'F vers Grande Caisse ? Le client ne sera pas paye.')) return;
-  DB.caisse=(DB.caisse||0)+montantGain;
-  if(typeof arch==='function') arch('Gain triche renvoye: Ticket '+numeroTicket+' Montant '+montantGain+' vers Grande Caisse');
-  localStorage.setItem('netloto', JSON.stringify(DB));
-  if(typeof render==='function') render();
-  alert('OK Gain triche '+montantGain+'F renvoye vers Grande Caisse.');
-}
-function payerGainsBoss(){
-  var gagnants=(DB.tickets||[]).filter(function(t){ return t.statut==='GAGNANT'; });
-  if(!gagnants.length) return alert('Aucun ticket gagnant a payer.');
-  var totalGain=0;
-  gagnants.forEach(function(t){ totalGain+= (parseInt(String(t.gain).replace(/\D/g,''))||0); });
-  if((DB.caisse||0)<totalGain) return alert('Grande Caisse insuffisante. Caisse = '+(DB.caisse||0)+' - Gains a payer = '+totalGain);
-  if(!confirm('Payer '+gagnants.length+' gagnants ? Total = '+totalGain.toLocaleString()+'F - Deduit de Grande Caisse ?')) return;
-  gagnants.forEach(function(t){
-    var gain=parseInt(String(t.gain).replace(/\D/g,''))||0;
-    var u=(DB.users||[]).find(function(x){ return x.gmail===t.owner; });
-    if(u){ u.soldeGain=(u.soldeGain||0)+gain; if(window._currentUser && window._currentUser.gmail===u.gmail) window._currentUser.soldeGain=u.soldeGain; }
-    t.statut='PAYE';
-    if(typeof arch==='function') arch('Gain paye: '+t.numero+' Client '+t.owner+' Gain '+gain);
-  });
-  DB.caisse-=totalGain;
-  DB.gains=(DB.gains||0)+totalGain;
-  localStorage.setItem('netloto', JSON.stringify(DB));
-  if(typeof render==='function') render();
-  alert('GAINS PAYES ! '+gagnants.length+' clients payes. Total : '+totalGain.toLocaleString()+'F deduit de Grande Caisse. Grande Caisse : '+DB.caisse.toLocaleString()+'F');
-}
-var BONUS_FIN=new Date('2027-01-02').getTime();
-function donnerBonusBoss(user){
-  if(Date.now()>BONUS_FIN) return 0;
-  if(user.bonusRecu) return 0;
-  if((DB.caisse||0)<1000) return 0;
-  DB.caisse-=1000;
-  user.soldeJeu=(user.soldeJeu||0)+1000;
-  user.bonusRecu=true;
-  if(typeof arch==='function') arch('Bonus 1000F premier rechargement: '+user.gmail);
-  return 1000;
-}
-setTimeout(function(){
-  var caisseBox=document.querySelector('.caisseBox');
-  if(caisseBox && !document.getElementById('btnDeplacerCaisse')){
-    var b=document.createElement('button'); b.id='btnDeplacerCaisse'; b.className='btn orange'; b.innerText='DEPLACER VERS GRANDE CAISSE'; b.onclick=deplacerCaisseJeuVersGrande; caisseBox.appendChild(b);
-  }
-  var ctrl=document.getElementById('controle');
-  if(ctrl && !document.getElementById('btnPayerGainsBoss')){
-    var b2=document.createElement('button'); b2.id='btnPayerGainsBoss'; b2.className='btn green'; b2.innerText='PAYER LES GAINS - Auto pour chaque client'; b2.onclick=payerGainsBoss; ctrl.appendChild(b2);
-  }
-},1000);
-// ===== FIN CORRECTION BOSS - COPIER JUSQU'ICI =====
-  // ===== DEBUT FIX CURSEUR AUTO V2 - COPIER TOUT =====
-document.addEventListener('input', function(e){
-  var inp=e.target;
-  if(!inp || inp.tagName!=='INPUT') return;
-  if(inp.type==='password' || inp.type==='checkbox') return;
-  if(inp.id==='inputMise' || inp.id==='codeClient') return;
-  if(inp.value.length>=2 && inp.value.length<=3){
-    if(inp.placeholder==='00' || inp.maxLength==2 || inp.style.width==='52px' || inp.parentElement.innerHTML.indexOf('N')>=0){
-      inp.value=inp.value.slice(0,2);
-      var all=Array.from(document.querySelectorAll('input'));
-      var candidates=all.filter(function(x){
-        return x.offsetParent!==null && x!==inp && (x.placeholder==='00' || x.maxLength==2);
-      });
-      var idx=candidates.indexOf(inp);
-      var next=null;
-      if(idx>=0 && idx+1<candidates.length) next=candidates[idx+1];
-      if(!next){
-        var page=document.getElementById('pageJeu');
-        if(page){
-          var inPage=Array.from(page.querySelectorAll('input')).filter(function(x){ return x!==inp && x.offsetParent!==null; });
-          var idx2=inPage.indexOf(inp);
-          if(idx2>=0 && idx2+1<inPage.length) next=inPage[idx2+1];
-        }
-      }
-      if(next){ next.focus(); next.select(); }
-      if(typeof calcJeu==='function'){ calcJeu(); }
-    }
-  }
-});
-// ===== FIN FIX CURSEUR AUTO V2 - COPIER JUSQU'ICI =====
-  // ===== DEBUT FORCE NUMEROS BOSS - COPIER TOUT =====
-function trouverInputsJeuBoss(){
-  var page=document.getElementById('pageJeu') || document;
-  var all=Array.from(page.querySelectorAll('input'));
-  return all.filter(function(x){
-    if(x.type==='hidden' || x.type==='checkbox' || x.type==='password') return false;
-    if(x.id==='inputMise' || x.id==='codeClient' || x.id==='searchInput') return false;
-    if(x.offsetParent===null && page!==document) return false;
-    if(x.placeholder && x.placeholder.indexOf('00')>=0) return true;
-    if(x.style && x.style.width==='52px') return true;
-    if(x.maxLength==2) return true;
-    return false;
-  });
-}
-function nombreRequisBoss(){
-  try{
-    var f=document.getElementById('selFormule'); var v=f?f.value:'';
-    if(v==='Anagramme') return 0;
-    if(v==='Tri NAP' || v.indexOf('Tri')>=0) return 3;
-    if(v==='Two sure' || v==='Two Sure') return 2;
-    if(v==='Permutation' || v==='PN' || v.indexOf('PN')>=0){
-      if(typeof NB_P!=='undefined' && NB_P) return NB_P;
-      return 2;
-    }
-    if(v==='NAP 1' || v==='NAP1' || v==='NAP') return 1;
-    if(typeof NB_P!=='undefined' && NB_P) return NB_P;
-    if(typeof NB_B!=='undefined' && NB_B && v==='Against') return NB_B;
-    var inputs=trouverInputsJeuBoss();
-    return inputs.length;
-  }catch(e){ return 2; }
-}
-function verifierNumerosBoss(){
-  var requis=nombreRequisBoss();
-  if(requis===0) return true;
-  var inputs=trouverInputsJeuBoss();
-  var remplis=inputs.filter(function(x){ return x.value.trim()!==''; });
-  if(remplis.length < requis){
-    var reste=requis - remplis.length;
-    alert('ATTENTION ! Il reste '+reste+' numero(s) a mettre.\n\nTu as mis '+remplis.length+' sur '+requis+'.\nMets les '+reste+' numero(s) qui restent, apres tu appuies sur AJOUTER AU COUPON.');
-    var vide=inputs.find(function(x){ return x.value.trim()===''; });
-    if(vide) vide.focus();
-    return false;
-  }
-  if(remplis.length > requis){
-    alert('Cest deja suffisant ! Tu as deja mis '+requis+' numeros. Pas besoin dajouter encore.');
-    return false;
-  }
-  return true;
-}
-document.addEventListener('click', function(e){
-  var btn=e.target.closest ? e.target.closest('button') : null;
-  if(!btn) return;
-  var txt=(btn.innerText||'').toUpperCase();
-  if(txt.indexOf('AJOUTER')>=0 || txt.indexOf('COUPON')>=0){
-    if(!verifierNumerosBoss()){
-      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-      return false;
-    }
-  }
-}, true);
-document.addEventListener('input', function(e){
-  var inp=e.target;
-  if(!inp || inp.tagName!=='INPUT') return;
-  if(inp.id==='inputMise' || inp.id==='codeClient') return;
-  if(inp.value.length>=2){
-    inp.value=inp.value.slice(0,2);
-    var inputs=trouverInputsJeuBoss();
-    var idx=inputs.indexOf(inp);
-    if(idx>=0 && idx+1<inputs.length){
-      var requis=nombreRequisBoss();
-      if(idx+1 < requis){
-        inputs[idx+1].focus();
-      } else {
-        alert('Cest deja suffisant ! Tu as deja mis '+requis+' numeros. Mets ta mise maintenant.');
-        var mise=document.getElementById('inputMise'); if(mise) mise.focus();
-      }
-    }
-    if(typeof calcJeu==='function'){ try{ calcJeu(); }catch(err){} }
-  }
-});
-// ===== FIN FORCE NUMEROS BOSS - COPIER JUSQU'ICI =====
-  // PARTIE 1/6 - FIX CURSEUR AUTO
-function cadre(n){
-  return "<div style='text-align:center'><small>N"+n+"</small><br><input maxlength='2' inputmode='numeric' oninput='this.value=this.value.slice(0,2);if(this.value.length>=2){var all=Array.from(document.querySelectorAll(\"#zoneNumeros input\"));var idx=all.indexOf(this);if(idx>=0&&idx+1<all.length){all[idx+1].focus();}else{var m=document.getElementById(\"inputMise\");if(m)m.focus();}}calcJeu()' placeholder='00' style='width:52px;padding:9px 2px;border:1px dashed #e11d2e;border-radius:8px;text-align:center;color:#e11d2e;font-weight:bold'></div>";
-}
-// FIN PARTIE 1/6
-// PARTIE 2 V2 - BLOCAGE IL RESTE NUMERO
-document.addEventListener('click', function(e){
-  var btn=e.target.closest ? e.target.closest('button') : null;
-  if(!btn) return;
-  var txt=(btn.innerText||'').toUpperCase();
-  if(txt.indexOf('AJOUTER AU COUPON')<0) return;
-  var f=document.getElementById('selFormule');
-  var form=f?f.value:'';
-  if(form==="Anagramme") return;
-  var inputs=Array.from(document.querySelectorAll("#zoneNumeros input"));
-  var requis=0;
-  if(form==="Chance +") requis=NB_C;
-  else if(form==="Permutation") requis=NB_P;
-  else if(form==="Against") requis=NB_B+1;
-  else if(form==="Total Résultat") requis=1;
-  else if(form.indexOf('PN')>=0) requis=1;
-  else if(form==="Two sure") requis=2;
-  else if(form.indexOf('NAP Direct')>=0){ requis=form.indexOf('NAP 3')>=0?3:(form.indexOf('NAP 4')>=0?4:5); }
-  else requis=inputs.length;
-  var remplis=inputs.filter(function(x){return x.value.trim()!=='';});
-  if(remplis.length < requis){
-    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-    var reste=requis - remplis.length;
-    alert('ATTENTION ! Il reste '+reste+' numero(s) a mettre.\nTu as mis '+remplis.length+' sur '+requis+'.');
-    var vide=inputs.find(function(x){return x.value.trim()==='';});
-    if(vide) vide.focus();
-    return false;
-  }
-  // Si OK, on ajoute les numeros dans le texte du coupon apres 300ms
-  setTimeout(function(){
-    if(DB.coupon.length>0){
-      var last=DB.coupon[DB.coupon.length-1];
-      var nums=remplis.map(function(x){return x.value;}).join('-');
-      if(nums && last.texte.indexOf('[')<0){ last.texte=last.texte+' ['+nums+']'; save(); }
-    }
-  },300);
-}, true);
-// FIN PARTIE 2 V2
- // PARTIE 3 - SYNC INSCRIPTION + CODE CLOUD
-var _oldInscrire = inscrire;
-inscrire = function(){
-  var g=document.getElementById('iGmail').value;
-  var p=document.getElementById('iPass').value;
-  var w=document.getElementById('iWa').value;
-  if(!g||!p||!w){ alert('Remplis Gmail + Mot de passe + WhatsApp'); return; }
-  if(p.length<6){ alert('Mot de passe 6 caracteres minimum'); return; }
-  if(DB.users.find(function(x){return x.gmail==g;})){ alert('Ce Gmail existe deja'); return; }
-  var nouveau={gmail:g,pass:p,wa:w,role:'CLIENT',soldeJeu:0,soldeGain:0,soldeRev:0,bloque:false};
-  DB.users.push(nouveau);
-  arch('Inscription: '+g+' - '+new Date().toLocaleString());
-  save();
-  // Envoie au cloud pour que ADMIN voit
-  try{ db.collection("users").doc(g).set(nouveau); }catch(e){}
-  alert('Inscription reussie ! Connecte-toi.');
-  toggleAuth();
-};
-// Quand ADMIN genere un code, on l envoie aussi au cloud
-var _oldGenerer = genererCode;
-genererCode = function(type){
-  _oldGenerer(type);
-  // Renvoie tous les codes au cloud
-  try{
-    Object.keys(DB.codes).forEach(function(k){
-      db.collection("codes").doc(k).set(DB.codes[k]);
-    });
-  }catch(e){}
-};
-// Quand CLIENT valide un code, on verifie aussi le cloud si pas trouve en local
-var _oldValiderDepot = validerDepotClient;
-validerDepotClient = async function(){
-  var c=document.getElementById('codeDepotClient').value;
-  var m=parseInt(document.getElementById('montantDepotClient').value||0);
-  if(!DB.codes[c]){
-    try{
-      var doc=await db.collection("codes").doc(c).get();
-      if(doc.exists){ DB.codes[c]=doc.data(); }
-    }catch(e){}
-  }
-  if(!DB.codes[c]){ alert('Code faux'); return; }
-  _oldValiderDepot();
-  try{ await db.collection("codes").doc(c).delete(); }catch(e){}
-};
-// FIN PARTIE 3
- // PARTIE 4 V2 - VRAI REMPLACEMENT DU PULL
-if(!DB.supprimes) DB.supprimes=[];
-pullFromCloud = async function(){
-  try{
-    var snap=await db.collection("users").get();
-    var vus={};
-    snap.forEach(function(d){
-      var cu=d.data(); vus[cu.gmail]=true;
-      if(DB.supprimes.indexOf(cu.gmail)>=0) return;
-      var local=DB.users.find(function(x){return x.gmail===cu.gmail;});
-      if(!local){ DB.users.push(cu); }
-      else { if(cu.soldeJeu!==local.soldeJeu) local.soldeJeu=cu.soldeJeu; if(cu.soldeGain!==local.soldeGain) local.soldeGain=cu.soldeGain; }
-    });
-    // Pousse au cloud les locaux qui ne sont pas encore dans le cloud (sauf supprimes)
-    DB.users.forEach(function(u){
-      if(!vus[u.gmail] && DB.supprimes.indexOf(u.gmail)<0){
-        try{ db.collection("users").doc(u.gmail).set(u); }catch(e){}
-      }
-    });
-    var snap2=await db.collection("codes").get();
-    snap2.forEach(function(d){ if(!DB.codes[d.id]) DB.codes[d.id]=d.data(); });
-    localStorage.setItem('netloto',JSON.stringify(DB)); render();
-  }catch(e){ console.log('pull erreur',e); }
-};
-// FIN PARTIE 4 V2
-// TEST CLOUD V2
-setTimeout(function(){
-  var b=document.createElement('button');
-  b.innerText='TEST CLOUD - Appuie ici';
-  b.className='btn';
-  b.style.background='red';
-  b.style.position='fixed'; b.style.top='5px'; b.style.left='5px'; b.style.zIndex='99999';
-  b.onclick=async function(){
-    try{
-      await db.collection("users").doc("TEST-BOSS").set({gmail:"TEST-BOSS",pass:"123",wa:"000",role:"CLIENT",soldeJeu:0,soldeGain:0,soldeRev:0,bloque:false});
-      alert('CLOUD OK ! Ecriture reussie.');
-      var doc=await db.collection("users").doc("TEST-BOSS").get();
-      if(doc.exists) alert('LECTURE OK !');
-      else alert('LECTURE ECHOUEE.');
-    }catch(e){ alert('CLOUD BLOQUE ! Erreur : '+e.message); }
-  };
-  document.body.prepend(b);
-},1000);
-// FIN TEST V2
-</script>
-</body></html>
+setInterval(renderFermeBientot,30000);setTimeout(renderFermeBientot,500);
+function supprimerUtilisateur(wa){var u=DB.users.find(function(x){return x.wa==wa});if(!u)return;if(!confirm('Supprimer '+u.gmail+' ?'))return;DB.users=DB.users.filter(function(x){return x.wa!=wa});save();alert('Supprimé. Ses tickets restent dans Archives.');}
+render();
+</script></body></html>
