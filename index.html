@@ -311,5 +311,34 @@ function renderFermeBientot(){
 }
 setInterval(renderFermeBientot,30000);setTimeout(renderFermeBientot,500);
 function supprimerUtilisateur(wa){var u=DB.users.find(function(x){return x.wa==wa});if(!u)return;if(!confirm('Supprimer '+u.gmail+' ?'))return;DB.users=DB.users.filter(function(x){return x.wa!=wa});save();alert('Supprimé. Ses tickets restent dans Archives.');}
+ function ouvrirGestionJetons(){
+var zone=document.getElementById('pageJeu');zone.classList.remove('hide');zone.style.display='block';
+var totalClients=0,totalClientsGain=0;DB.users.forEach(function(u){if(u.role==='CLIENT'){totalClients+=(u.soldeJeu||0);totalClientsGain+=(u.soldeGain||0);}});
+var totalRev=0;(DB.revendeurs||[]).forEach(function(r){totalRev+=(r.soldeJetons||0);});
+var caisseAdmin=DB.caisseAdmin||0;var caisseJeu=DB.caisseJeu||0;var caisseRetrait=DB.caisseRetrait||0;
+var auj=new Date().toISOString().slice(0,10);var joueAuj=0,entreAuj=0;
+(DB.archives||[]).forEach(function(a){if(a.date&&a.date.indexOf(auj)>=0&&a.type&&a.type.indexOf('Ticket')>=0)joueAuj+=(a.mise||0);});
+var totalCirculation=totalClients+totalClientsGain+totalRev+caisseJeu+caisseRetrait;
+zone.innerHTML="<h3>🪙 GESTION JETONS - CAISSE ADMIN</h3>"+
+"<div style='background:#111;color:#fff;padding:14px;border-radius:12px'><b>CAISSE ADMIN : "+caisseAdmin.toLocaleString()+" JETONS</b><br><small>1 JETON = 1 FCFA</small></div>"+
+"<div style='background:#fff;border:1px solid #ddd;padding:12px;border-radius:12px;margin-top:8px'>"+
+"<b>📊 TABLEAU DU JOUR - "+auj+"</b><br>"+
+"✅ Total Joué Aujourd'hui : <b>"+joueAuj.toLocaleString()+"</b><br>"+
+"📥 Jeton Entré (Caisse Jeu) : <b>"+caisseJeu.toLocaleString()+"</b><br>"+
+"📤 Jeton Sorti (Retraits en attente) : <b>"+caisseRetrait.toLocaleString()+"</b><br>"+
+"🔄 Total en Circulation : <b>"+totalCirculation.toLocaleString()+"</b></div>"+
+"<div style='background:#fff;border:1px solid #ddd;padding:12px;border-radius:12px;margin-top:8px'>"+
+"<b>👥 QUI A COMBIEN ?</b><br>"+
+"👤 Clients Solde Jeu : <b>"+totalClients.toLocaleString()+"</b><br>"+
+"🏆 Clients Solde Gain : <b>"+totalClientsGain.toLocaleString()+"</b><br>"+
+"🏪 Revendeurs : <b>"+totalRev.toLocaleString()+"</b><br>"+
+"🏦 Caisse Admin : <b>"+caisseAdmin.toLocaleString()+"</b><br>"+
+"🎲 Caisse Jeu (à recycler) : <b>"+caisseJeu.toLocaleString()+"</b></div>"+
+"<h4>🏪 DÉTAIL REVENDEURS</h4>"+(DB.revendeurs||[]).map(function(r){return "<div style='background:#fff;padding:10px;border-radius:10px;margin:4px 0;border:1px solid #eee'><b>"+r.nom+"</b> - "+r.etab+"<br>Jetons : <b>"+(r.soldeJetons||0).toLocaleString()+"</b></div>";}).join('')+
+"<h4>👤 DÉTAIL CLIENTS (Top 20)</h4>"+DB.users.filter(function(u){return u.role==='CLIENT'}).slice(0,20).map(function(u){return "<div style='background:#fff;padding:10px;border-radius:10px;margin:4px 0;border:1px solid #eee'><b>"+u.gmail+"</b><br>Jeu : "+(u.soldeJeu||0)+" | Gain : "+(u.soldeGain||0)+"</div>";}).join('')+
+"<button class='btn green' onclick='recyclerJetonsJeu()'>🔄 RECYCLER CAISSE JEU -> CAISSE ADMIN ("+caisseJeu.toLocaleString()+")</button>"+
+"<button class='btn' onclick=\"document.getElementById('pageJeu').style.display='none'\">RETOUR</button>";
+zone.scrollIntoView({behavior:'smooth'});}
+function recyclerJetonsJeu(){var montant=DB.caisseJeu||0;if(!montant)return alert('Caisse Jeu vide, rien a recycler');if(!confirm('Recycler '+montant.toLocaleString()+' jetons de Caisse Jeu vers Caisse Admin ?'))return;DB.caisseAdmin=(DB.caisseAdmin||0)+montant;DB.caisseJeu=0;arch('Recyclage Jetons: '+montant+' Caisse Jeu -> Caisse Admin');save();alert('RECYCLE ! '+montant.toLocaleString()+' jetons ajoutes a ta Caisse Admin. Tu peux les renvoyer aux Revendeurs.');ouvrirGestionJetons();}
 render();
 </script></body></html>
