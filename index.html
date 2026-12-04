@@ -342,4 +342,17 @@ zone.innerHTML="<h3>🪙 GESTION JETONS - CAISSE ADMIN</h3>"+
 zone.scrollIntoView({behavior:'smooth'});}
 function recyclerJetonsJeu(){var montant=DB.caisseJeu||0;if(!montant)return alert('Caisse Jeu vide, rien a recycler');if(!confirm('Recycler '+montant.toLocaleString()+' jetons de Caisse Jeu vers Caisse Admin ?'))return;DB.caisseAdmin=(DB.caisseAdmin||0)+montant;DB.caisseJeu=0;arch('Recyclage Jetons: '+montant+' Caisse Jeu -> Caisse Admin');save();alert('RECYCLE ! '+montant.toLocaleString()+' jetons ajoutes a ta Caisse Admin. Tu peux les renvoyer aux Revendeurs.');ouvrirGestionJetons();}
 render();
+ function ouvrirGestionJetons(){
+alert('TEST GESTION JETONS');
+var zone=document.getElementById('pageJeu');
+if(!zone){alert('pageJeu introuvable');return;}
+zone.classList.remove('hide');
+zone.style.display='block';
+document.getElementById('menu').style.display='none';
+var totalClients=0;DB.users.forEach(function(u){totalClients+=(u.soldeJeu||0);});
+var caisseAdmin=DB.caisseAdmin||0;
+var caisseJeu=DB.caisseJeu||0;
+zone.innerHTML="<h3>🪙 GESTION JETONS</h3><div style='background:#111;color:#fff;padding:14px;border-radius:12px'><b>CAISSE ADMIN : "+caisseAdmin+" JETONS</b></div><div style='background:#fff;padding:12px;margin-top:8px'>Clients Jeu total : <b>"+totalClients+"</b><br>Caisse Jeu : <b>"+caisseJeu+"</b></div><button class='btn green' onclick='recyclerJetonsJeu()'>🔄 RECYCLER CAISSE JEU -> CAISSE ADMIN</button><button class='btn' onclick=\"document.getElementById('pageJeu').style.display='none'\">RETOUR</button>";
+zone.scrollIntoView({behavior:'smooth'});
+ }
 </script></body></html>
