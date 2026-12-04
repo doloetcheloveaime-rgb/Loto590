@@ -861,24 +861,24 @@ pullFromCloud = async function(){
   }catch(e){ console.log('pull erreur',e); }
 };
 // FIN PARTIE 4 V2
- // TEST CLOUD - 1 SEUL BOUTON
+// TEST CLOUD V2
 setTimeout(function(){
   var b=document.createElement('button');
-  b.innerText='🔍 TEST CLOUD - Appuie ici';
+  b.innerText='TEST CLOUD - Appuie ici';
   b.className='btn';
   b.style.background='red';
+  b.style.position='fixed'; b.style.top='5px'; b.style.left='5px'; b.style.zIndex='99999';
   b.onclick=async function(){
     try{
       await db.collection("users").doc("TEST-BOSS").set({gmail:"TEST-BOSS",pass:"123",wa:"000",role:"CLIENT",soldeJeu:0,soldeGain:0,soldeRev:0,bloque:false});
-      alert('CLOUD OK ! Ecriture reussie. Firebase marche.');
+      alert('CLOUD OK ! Ecriture reussie.');
       var doc=await db.collection("users").doc("TEST-BOSS").get();
-      if(doc.exists) alert('LECTURE OK ! On a relu TEST-BOSS.');
+      if(doc.exists) alert('LECTURE OK !');
       else alert('LECTURE ECHOUEE.');
     }catch(e){ alert('CLOUD BLOQUE ! Erreur : '+e.message); }
   };
-    b.style.position='fixed'; b.style.top='5px'; b.style.left='5px'; b.style.zIndex='99999';
   document.body.prepend(b);
 },1000);
-// FIN TEST
+// FIN TEST V2
 </script>
 </body></html>
