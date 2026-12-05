@@ -400,4 +400,12 @@ return true;
 }
 function cacherBoutonJetonsSiPasAdmin(){var b=document.getElementById('btnGestionJetons');if(b){b.style.display=estAdminActuel()?'block':'none';}}
 setTimeout(cacherBoutonJetonsSiPasAdmin,500);
+ function debugQuiJeSuis(){
+var txt="LOCALSTORAGE:\n";
+for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);txt+=k+" = "+localStorage.getItem(k)+"\n";}
+txt+="\nwindow.currentUser = "+JSON.stringify(window.currentUser||null);
+txt+="\nwindow.me = "+JSON.stringify(window.me||null);
+txt+="\nwindow.user = "+JSON.stringify(window.user||null);
+alert(txt);
+ }
 </script></body></html>
