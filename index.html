@@ -329,4 +329,6 @@ function recyclerJetonsJeu2(){var m=DB.caisseJeu||0;if(!m)return alert('Caisse J
   let el = document.getElementById('soldeRevendeur');
   if(u && el){ el.textContent = (u.soldeJetons || u.solde || 0).toLocaleString(); }
 }, 1000);
+ let btnRev = document.getElementById('btnCodeRevendeur');
+if(btnRev && u && u.role !== 'admin'){ btnRev.style.display = 'none'; }
 </script></body></html>
