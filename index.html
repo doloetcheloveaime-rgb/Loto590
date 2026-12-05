@@ -46,7 +46,7 @@
 <a href="#" onclick="show('resultat')">🏆 Résultat</a>
 <a href="#" onclick="show('archive')">📁 Archive</a>
 <a href="#" onclick="show('aide')">❓ Aide</a>
- <button class='btn' onclick='ouvrirGestionJetons()'>🪙 GESTION JETONS</button>
+<a href="#" id="btnGestionJetons" onclick="ouvrirGestionJetons();return false;">🪙 Gestion Jetons</a>
 </div>
 <div class="top">
 <button onclick="document.getElementById('menu').style.display='block'">☰</button>
@@ -367,4 +367,23 @@ document.body.appendChild(div);
 try{document.getElementById('menu').style.display='none';}catch(e){}
 }
 function recyclerJetonsJeu2(){var m=DB.caisseJeu||0;if(!m)return alert('Caisse Jeu vide');if(!confirm('Recycler '+m+' vers Caisse Admin ?'))return;DB.caisseAdmin=(DB.caisseAdmin||0)+m;DB.caisseJeu=0;save();alert('RECYCLE ! '+m+' ajoutes a Caisse Admin');ouvrirGestionJetons();}
+ function estAdminActuel(){
+try{
+var u=window.currentUser||window.me||null;
+if(u&&u.role==='ADMIN')return true;
+if(u&&u.gmail&&u.gmail.toLowerCase().indexOf('admin')>=0)return true;
+var saved=localStorage.getItem('currentUser')||localStorage.getItem('user')||localStorage.getItem('gmail')||'';
+if(saved.toLowerCase().indexOf('admin')>=0)return true;
+if(DB&&DB.users){var f=DB.users.find(function(x){return x.gmail===saved||x.gmail===localStorage.getItem('gmail');});if(f&&f.role==='ADMIN')return true;}
+}catch(e){}
+return false;
+}
+var _oldOuvrir=ouvrirGestionJetons;
+ouvrirGestionJetons=function(){
+if(!estAdminActuel()){alert('⛔ ACCES RESERVE ADMIN');return;}
+_oldOuvrir();
+};
+function cacherBoutonJetonsSiPasAdmin(){var b=document.getElementById('btnGestionJetons');if(b){b.style.display=estAdminActuel()?'block':'none';}}
+setTimeout(cacherBoutonJetonsSiPasAdmin,500);
+setTimeout(cacherBoutonJetonsSiPasAdmin,2000);
 </script></body></html>
