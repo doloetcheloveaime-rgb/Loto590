@@ -109,6 +109,7 @@
 <div id="dashboard" class="hide">
 <div class="card" id="cardTableau"><b>👑 TABLEAU DE BORD - <span id="roleTxt"></span></b><br><span id="userTxt"></span><br><br>
 <div id="adminTableau"><b>Utilisateurs :</b> <span id="nbUsers">0</span> | <b>Clients :</b> <span id="nbClients">0</span> | <b>Revendeurs :</b> <span id="nbRev">0</span><br><b>Ventes :</b> <span id="ventes">0</span> FCFA | <b>Gains :</b> <span id="gains">0</span> FCFA<br><b>Solde Caisse ADMIN :</b> <span id="caisse">0</span> FCFA
+ <button class="btn orange" onclick="actualiserForcee()">🔄 ACTUALISER LE SITE</button><br><br>
 <br><div id="boxSoldeRev" style="background:#0a7a2f;color:#fff;padding:10px;border-radius:10px;margin-top:8px;text-align:center">📱 WhatsApp ADMIN pour Recharge : <b>+228 97643057</b><br><button class="btn green" onclick="window.open('https://wa.me/22897643057?text='+encodeURIComponent('Bonjour ADMIN, je veux recharger'))">💬 CONTACTER ADMIN SUR WHATSAPP</button></div>
 <button class="btn green" style="width:100%;margin:10px 0" onclick="ouvrirGestionJetons()">🪙 GESTION JETONS - Caisses + Recycler</button>
 <div class="caisseBox"><b>💰 CAISSE JEU AUJOURD'HUI</b><br><span id="caisseJeu" style="font-size:22px;font-weight:bold">0</span> FCFA<br><small>Tout l'argent joué aujourd'hui. Remise à zéro demain.</small></div>
@@ -361,4 +362,5 @@ setInterval(()=>{
   let el = document.getElementById('soldeRevendeur');
   if(u && el){ el.textContent = (u.soldeRev || 0).toLocaleString(); }
 }, 1000);
+ function actualiserForcee(){try{if(window.syncFromCloud){syncFromCloud();}if(window.render){render();}alert('✅ SITE ACTUALISÉ');setTimeout(function(){window.location.href=window.location.href.split('?')[0]+'?v='+Date.now();},800);}catch(e){window.location.reload(true);}}
 </script></body></html>
