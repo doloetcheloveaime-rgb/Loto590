@@ -408,4 +408,15 @@ txt+="\nwindow.me = "+JSON.stringify(window.me||null);
 txt+="\nwindow.user = "+JSON.stringify(window.user||null);
 alert(txt);
  }
+ function debugQuiJeSuis(){
+var keys=[];
+for(var i=0;i<localStorage.length;i++){keys.push(localStorage.key(i));}
+var txt="CLES LOCALSTORAGE:\n"+keys.join("\n");
+txt+="\n\nSESSIONSTORAGE:\n";
+for(var j=0;j<sessionStorage.length;j++){txt+=sessionStorage.key(j)+"\n";}
+txt+="\n\nwindow.DB existe? "+(typeof DB!=="undefined");
+try{txt+="\nDB keys: "+Object.keys(DB||{}).join(",");}catch(e){}
+try{txt+="\nDB.caisseAdmin="+DB.caisseAdmin;}catch(e){}
+alert(txt);
+ }
 </script></body></html>
