@@ -151,7 +151,7 @@
 const firebaseConfig={apiKey:"AIzaSyCVwcUgZe7_lrlQhzHoN2r1-_36jBIUYuo",authDomain:"netloto590.firebaseapp.com",projectId:"netloto590",storageBucket:"netloto590.firebasestorage.app",messagingSenderId:"52820714865",appId:"1:52820714865:web:b34483690d148d796402d0"};
 try{firebase.initializeApp(firebaseConfig);}catch(e){}
 const db=firebase.firestore();
-let DB=JSON.parse(localStorage.getItem('netloto')||'{"users":[{"gmail":"admin@netloto.com","pass":"Admin123!","wa":"22990000000","role":"ADMIN","soldeJeu":0,"soldeGain":0,"soldeRev":0,"bloque":false}],"revendeurs":[],"codes":{},"pronostics":[],"resultats":[],"tickets":[],"archives":[],"contenus":[],"caisse":500000,"ventes":0,"gains":0}');
+let DB=JSON.parse(localStorage.getItem('netloto')||'{"users":[{"gmail":"admin@netloto.com","pass":"Admin123!","wa":"22897643057","role":"ADMIN","soldeJeu":0,"soldeGain":0,"soldeRev":0,"bloque":false}],"revendeurs":[],"codes":{},"pronostics":[],"resultats":[],"tickets":[],"archives":[],"contenus":[],"caisse":500000,"ventes":0,"gains":0}');
 if(!DB.tickets)DB.tickets=[]; if(!DB.coupon)DB.coupon=[]; if(!DB.retraits)DB.retraits=[]; if(!DB.caisseJeuAuj)DB.caisseJeuAuj=0; if(!DB.caisseJeuDate)DB.caisseJeuDate=new Date().toDateString();
 if(!DB.supprimes)DB.supprimes=[];
 function purgeArchives(){let lim=Date.now()-30*24*60*60*1000; if(Array.isArray(DB.archives))DB.archives=DB.archives.map(a=>typeof a==='string'?{txt:a,ts:Date.now()}:a).filter(a=>a.ts>=lim); if(DB.caisseJeuDate!==new Date().toDateString()){DB.caisseJeuDate=new Date().toDateString();DB.caisseJeuAuj=0;}}
