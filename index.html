@@ -119,6 +119,8 @@
 <div class="card" id="ticketsCard"><h3>🎫 TICKETS - SÉPARÉS DES ARCHIVES</h3><div class="res-top"><button onclick="renderTickets('auj')" id="btnTickAuj" class="on2">Ticket Aujourd'hui</button><button onclick="renderTickets('hier')" id="btnTickHier">Ticket Hier</button><button onclick="renderTickets('tous')" id="btnTickTous">Tous</button></div><div id="ticketsList"></div></div>
 <div class="card" id="cardSoldeClient"><h3>💰 MON SOLDE</h3><div style="background:#fff8d6;padding:14px;border-radius:12px"><b>🎮 Solde Jeu : <span id="soldeJeuTxt">0</span> FCFA</b><br><b>🏆 Solde Gain : <span id="soldeGainTxt">0</span> FCFA</b><br><b>💰 TOTAL : <span id="soldeTotalTxt">0</span> FCFA</b></div><button class="btn green" onclick="ouvrirDepotClient()">➕ DÉPÔT - Recharger mon Solde Jeu</button><button class="btn" onclick="show('cardRetrait')">💸 RETRAIT - Retirer mon Gain</button></div>
 <div class="card" id="cardPronostic"><h3>🔮 Pronostic du Jour</h3><select id="prType"><option>NAP 1</option><option>NAP 2 - TWO SÛR</option><option>Permutation</option></select><input id="prNums" placeholder="Ex: 12 - 45 - 07"><button class="btn orange" onclick="publierPronostic()">PUBLIER PRONOSTIC</button><div id="prList"></div></div>
+<button class="btn red" style="width:100%" onclick="document.getElementById('blocResultatsRev').style.display = document.getElementById('blocResultatsRev').style.display=='none' ? 'block' : 'none'">🏆 VOIR LES RÉSULTATS</button>
+<div id="blocResultatsRev" style="display:none">
 <div class="card" id="cardPublierResultat"><h3>🏆 Publier Résultat - CLASSIQUES SEUL</h3>
 <label>Pays + Jeu</label>
 <select id="rJeu"><option value="">-- Choisis Pays + Jeu --</option>
