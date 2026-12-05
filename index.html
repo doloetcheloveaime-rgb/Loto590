@@ -324,4 +324,9 @@ div.innerHTML="<h3>🪙 GESTION JETONS</h3><div style='background:#111;color:#ff
 document.body.appendChild(div);
 }
 function recyclerJetonsJeu2(){var m=DB.caisseJeu||0;if(!m)return alert('Caisse Jeu vide');if(!confirm('Recycler '+m+' vers Caisse Admin ?'))return;DB.caisse=(DB.caisse||0)+m;DB.caisseJeu=0;save();alert('RECYCLE ! '+m+' ajoutes');ouvrirGestionJetons();}
+ setInterval(()=>{
+  let u = window._currentUser || window.currentUser;
+  let el = document.getElementById('soldeRevendeur');
+  if(u && el){ el.textContent = (u.soldeJetons || u.solde || 0).toLocaleString(); }
+}, 1000);
 </script></body></html>
