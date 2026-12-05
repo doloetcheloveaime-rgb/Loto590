@@ -386,4 +386,18 @@ _oldOuvrir();
 function cacherBoutonJetonsSiPasAdmin(){var b=document.getElementById('btnGestionJetons');if(b){b.style.display=estAdminActuel()?'block':'none';}}
 setTimeout(cacherBoutonJetonsSiPasAdmin,500);
 setTimeout(cacherBoutonJetonsSiPasAdmin,2000);
+ function estAdminActuel(){
+try{
+var u=window.currentUser||window.me||null;
+var role='';var gmail='';
+if(u){role=(u.role||'').toUpperCase();gmail=(u.gmail||u.email||'').toLowerCase();}
+var saved=(localStorage.getItem('currentUser')||localStorage.getItem('user')||localStorage.getItem('gmail')||localStorage.getItem('role')||'');
+if(saved){try{var o=JSON.parse(saved);if(o&&o.role)role=o.role.toUpperCase();if(o&&o.gmail)gmail=o.gmail.toLowerCase();}catch(e){if(saved.toLowerCase().indexOf('client')>=0)role='CLIENT';if(saved.toLowerCase().indexOf('revendeur')>=0)role='REVENDEUR';if(saved.toLowerCase().indexOf('@')>=0)gmail=saved.toLowerCase();}}
+if(role==='CLIENT'||role==='REVENDEUR')return false;
+if(role==='ADMIN')return true;
+}catch(e){}
+return true;
+}
+function cacherBoutonJetonsSiPasAdmin(){var b=document.getElementById('btnGestionJetons');if(b){b.style.display=estAdminActuel()?'block':'none';}}
+setTimeout(cacherBoutonJetonsSiPasAdmin,500);
 </script></body></html>
