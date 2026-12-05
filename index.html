@@ -46,7 +46,7 @@
 <a href="#" onclick="show('resultat')">🏆 Résultat</a>
 <a href="#" onclick="show('archive')">📁 Archive</a>
 <a href="#" onclick="show('aide')">❓ Aide</a>
-<a href="#" onclick="debugQuiJeSuis();return false;">🔍 QUI JE SUIS</a>
+<a href="#" id="btnGestionJetons" onclick="ouvrirGestionJetons();return false;">🪙 Gestion Jetons</a>
 </div>
 <div class="top">
 <button onclick="document.getElementById('menu').style.display='block'">☰</button>
@@ -419,4 +419,22 @@ try{txt+="\nDB keys: "+Object.keys(DB||{}).join(",");}catch(e){}
 try{txt+="\nDB.caisseAdmin="+DB.caisseAdmin;}catch(e){}
 alert(txt);
  }
+ function estAdminActuel(){
+try{
+var s=localStorage.getItem('session')||'';
+var obj=null;try{obj=JSON.parse(s);}catch(e){obj=null;}
+var role='';var gmail='';
+if(obj){role=(obj.role||obj.type||'').toUpperCase();gmail=(obj.gmail||obj.email||'').toLowerCase();}
+if(!role&&s&&s.indexOf('@')>=0)gmail=s.toLowerCase();
+if(window.DB&&DB.clientConnecte){var cc=DB.clientConnecte;if(cc.role)role=cc.role.toUpperCase();if(cc.gmail)gmail=cc.gmail.toLowerCase();}
+if(gmail&&window.DB&&DB.users){var f=DB.users.find(function(x){return x.gmail===gmail;});if(f&&f.role)role=f.role.toUpperCase();}
+if(role==='CLIENT'||role==='REVENDEUR')return false;
+if(role==='ADMIN')return true;
+if(gmail&&gmail.indexOf('admin')>=0)return true;
+}catch(e){}
+return true;
+}
+function cacherBoutonJetonsSiPasAdmin(){var b=document.getElementById('btnGestionJetons');if(b){b.style.display=estAdminActuel()?'block':'none';}}
+setTimeout(cacherBoutonJetonsSiPasAdmin,500);
+setTimeout(cacherBoutonJetonsSiPasAdmin,1500);
 </script></body></html>
