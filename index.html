@@ -257,8 +257,7 @@ function validerCouponComplet(){
   DB.coupon=[];save();
   if(typeof syncUserToCloud==='function') syncUserToCloud(cur);
   alert('🎟️ TICKET COMPLET VALIDÉ !\nMise '+tot+' prélevée.\nNouveau Solde Jeu = '+cur.soldeJeu+' FCFA.\nVa dans TICKETS pour voir ton ticket. L\'Admin voit aussi ton ticket.');
-  show('ticketsCard');
-function ticketNums(t){let m=(t.texte||'').match(/NUMEROS:\s*([0-9\-\s]+)/);if(!m)return[];return m[1].split(/[- ]+/).filter(x=>x!=='').map(x=>x.padStart(2,'0'));}
+  show('ticketsCard');}function ticketNums(t){let m=(t.texte||'').match(/NUMEROS:\s*([0-9\-\s]+)/);if(!m)return[];return m[1].split(/[- ]+/).filter(x=>x!=='').map(x=>x.padStart(2,'0'));}
 function ticketEstGagnant(t){if(!DB.resultats.length)return false;let nums=ticketNums(t);if(!nums.length)return false;let win=DB.resultats[DB.resultats.length-1].win||[];let winTxt=win.map(n=>String(n).padStart(2,'0'));let bons=nums.filter(n=>winTxt.includes(n));return bons.length>=2;}
 function faireControle(){let box=document.getElementById('controleList');if(!box)return;if(!DB.tickets.length){box.innerHTML='Aucun ticket';return;}let der=DB.resultats.length?DB.resultats[DB.resultats.length-1]:null;box.innerHTML='<b>Dernier resultat : '+(der?der.jeu+' WIN '+(der.win||[]).join('-'):'Aucun resultat publie')+'</b><br><br>'+DB.tickets.map(function(t,i){let g=ticketEstGagnant(t);return '<div style="background:#fff;border:1px solid #eee;padding:10px;border-radius:10px;margin:6px 0"><b>'+(g?'🎉 GAGNANT':'❌ PERDU')+'</b> '+(t.payé?'✅ DEJA PAYE':'')+'<br>'+t.texte+'<br><small>'+t.owner+' | Gain prevu : '+t.gain+'</small></div>'}).join('');}
 function validerTickets(){if(!DB.tickets.length)return alert('Aucun ticket');DB.tickets.forEach(t=>{t.valide=true});save();alert('Tickets valides ✅ Maintenant appuie sur PAYER pour verser les gains.');faireControle();}
