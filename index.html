@@ -366,4 +366,21 @@ setInterval(()=>{
 }, 1000);
  function actualiserForcee(){try{if(window.syncFromCloud){syncFromCloud();}if(window.render){render();}alert('✅ SITE ACTUALISÉ');setTimeout(function(){window.location.href=window.location.href.split('?')[0]+'?v='+Date.now();},800);}catch(e){window.location.reload(true);}}
  function logArchive(msg){try{DB.archive=DB.archive||[];DB.archive.push({date:new Date().toLocaleString(),msg:msg});save();if(window.saveToCloud){saveToCloud();}}catch(e){}}
+ // CORRECTION DEFINITIVE - On force Firebase au demarrage
+async function demarrerAvecFirebase(){
+  try{
+    if(typeof db!=='undefined'&&db.collection){
+      let snap=await db.collection('users').get();
+      let liste=[];
+      snap.forEach(d=>{let u=d.data();if(u&&u.gmail)liste.push(normUser(u));});
+      if(liste.length>0){
+        DB.users=liste;
+        localStorage.setItem('netloto',JSON.stringify(DB));
+        console.log('DEMARRAGE Firebase OK: '+liste.length+' clients');
+        if(typeof render==='function')render();
+      }
+    }
+  }catch(e){console.log('Demarrage Firebase erreur: '+e.message);}
+}
+setTimeout(demarrerAvecFirebase, 800);
 </script></body></html>
