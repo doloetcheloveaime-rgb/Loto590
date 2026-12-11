@@ -393,4 +393,18 @@ async function demarrerAvecFirebase(){
   }catch(e){console.log('Demarrage Firebase erreur: '+e.message);}
 }
 setTimeout(demarrerAvecFirebase, 800);
+ async function syncUsers(){
+  try{
+    const snap = await db.collection('users').get();
+    snap.forEach(d=>{
+      const u = d.data();
+      if(!DB.users.find(x=>x.gmail===u.gmail)){
+        DB.users.push(u);
+      }
+    });
+    localStorage.setItem('DB', JSON.stringify(DB));
+    console.log('SYNC OK', DB.users.length);
+  }catch(e){ console.log('SYNC ERREUR', e.message); }
+}
+syncUsers();
 </script></body></html>
