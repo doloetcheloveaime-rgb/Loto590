@@ -75,6 +75,14 @@
 <button class="ch-hist" onclick="show('archive')">⇄ Historique</button>
 <button class="ch-retrait" onclick="show('cardRetrait')">💸 Retrait</button>
 </div>
+ <div class="card" id="cardReclamation"><h3>📢 RÉCLAMATION - Écrire à ADMIN</h3>
+<select id="recType"><option>Recharge non reçue</option><option>Gain non payé</option><option>Retrait non reçu</option><option>Autre problème</option></select>
+<input id="recMontant" type="number" placeholder="Montant concerné (si recharge / gain)">
+<textarea id="recTexte" placeholder="Explique ton problème ici... Ex: J'ai payé 5000 au revendeur AD Paul, il ne m'a pas rechargé depuis hier"></textarea>
+<button class="btn red" onclick="envoyerReclamation()">📤 ENVOYER RÉCLAMATION</button>
+<div id="mesRecList"></div>
+<div id="adminRecList"></div>
+ </div>
 <div class="ch-sec"><b>⏰ Ferme bientôt</b><span id="fermeCount">--</span></div>
 <div class="ch-row" id="fermeBientot"></div>
 <div style="text-align:center;font-size:12px;color:#888;margin-top:-4px" id="fermeInfo">Clôture auto à -1H10 par jeu - Ex: Jeu 21H ferme à 19H50</div>
@@ -113,6 +121,7 @@
 <div class="card" id="couponCard"><h3>🎟️ MON COUPON - 1 TICKET COMPLET</h3><div id="couponList"></div><div><b>Total Mise Coupon : <span id="couponTotal">0</span> FCFA</b><br><b>Gain Possible Total : <span id="couponGain">0</span> FCFA</b></div><button class="btn green" onclick="validerCouponComplet()">✅ VALIDER LE TICKET COMPLET - Ça prélève ton Solde Jeu</button><button class="btn" onclick="viderCoupon()">🗑️ Vider Coupon</button></div>
 <div class="card" id="ticketsCard"><h3>🎫 TICKETS - SÉPARÉS DES ARCHIVES</h3><div class="res-top"><button onclick="renderTickets('auj')" id="btnTickAuj" class="on2">Ticket Aujourd'hui</button><button onclick="renderTickets('hier')" id="btnTickHier">Ticket Hier</button><button onclick="renderTickets('tous')" id="btnTickTous">Tous</button></div><div id="ticketsList"></div></div>
 <div class="card" id="cardSoldeClient"><h3>💰 MON SOLDE</h3><div style="background:#fff8d6;padding:14px;border-radius:12px"><b>🎮 Solde Jeu : <span id="soldeJeuTxt">0</span> FCFA</b><br><b>🏆 Solde Gain : <span id="soldeGainTxt">0</span> FCFA</b><br><b>💰 TOTAL : <span id="soldeTotalTxt">0</span> FCFA</b></div><button class="btn green" onclick="ouvrirDepotClient()">➕ DÉPÔT - Recharger mon Solde Jeu</button><button class="btn" onclick="show('cardRetrait')">💸 RETRAIT - Retirer mon Gain</button></div>
+<button class="btn orange" onclick="show('cardReclamation')">📢 RÉCLAMATION</button>
 <div class="card" id="cardPronostic"><h3>🔮 Pronostic du Jour</h3><select id="prType"><option>NAP 1</option><option>NAP 2 - TWO SÛR</option><option>Permutation</option></select><input id="prNums" placeholder="Ex: 12 - 45 - 07"><button class="btn orange" onclick="publierPronostic()">PUBLIER PRONOSTIC</button><div id="prList"></div></div>
 <div class="card" id="cardVoirResultats"><button class="btn red" style="width:100%" onclick="document.getElementById('blocResultatsRev').style.display = document.getElementById('blocResultatsRev').style.display=='none' ? 'block' : 'none'">🏆 VOIR LES RÉSULTATS ET AUTRES</button></div>
 <div id="blocResultatsRev" style="display:none">
@@ -240,7 +249,7 @@ function showDash(u){
   render();
 }
 function cacherBlocAdmin(){let b=document.getElementById('blocPaiementAdmin');if(!b)return;let cur=window._currentUser;if(!cur){b.style.display='block';return;}let r=String(cur.role||'').toUpperCase();let isAdmin=(r==='ADMIN'||cur.isAdmin===true);b.style.display=isAdmin?'block':'none';}
- function menuAdmin(){var dash=document.getElementById('dashboard');if(!dash||document.getElementById('menuAdminBtns'))return;var div=document.createElement('div');div.id='menuAdminBtns';div.className='card';div.innerHTML="<h3>👑 MENU ADMIN</h3><div style='display:grid;grid-template-columns:1fr 1fr;gap:8px'>"+"<button class='btn' onclick=\"montrerAdmin('cardTableau')\">📊 Tableau + Caisses</button>"+"<button class='btn' onclick=\"montrerAdmin('couponCard')\">🎟️ Coupon</button>"+"<button class='btn' onclick=\"montrerAdmin('ticketsCard')\">🎫 Tickets</button>"+"<button class='btn' onclick=\"montrerAdmin('cardPublierResultat')\">🏆 Résultat</button>"+"<button class='btn' onclick=\"montrerAdmin('resultat')\">📊 Voir Résultats</button>"+"<button class='btn' onclick=\"montrerAdmin('creerRevBox')\">🧑‍💼 Créer Revendeur</button>"+"<button class='btn orange' onclick=\"montrerAdmin('cardRecharger')\">💰 Recharger</button>"+"<button class='btn' onclick=\"montrerAdmin('controle')\">🎯 Contrôle</button>"+"<button class='btn' onclick=\"montrerAdmin('cardRetrait')\">💸 Retrait</button>"+"<button class='btn' onclick=\"montrerAdmin('cardUsers')\">👥 Utilisateurs</button>"+"<button class='btn' onclick=\"montrerAdmin('archive')\">📁 Archive</button>"+"<button class='btn' onclick=\"montrerAdmin('cardContenu')\">📝 Contenu</button></div>";dash.prepend(div);var t2=['cardTableau','cardLoto','couponCard','ticketsCard','cardSoldeClient','cardPronostic','cardPublierResultat','creerRevBox','cardRecharger','controle','cardRetrait','cardUsers','cardContenu','archive','profil','resultat','aide'];t2.forEach(function(x){var el=document.getElementById(x);if(el)el.style.display='none';});var ct=document.getElementById('cardTableau');if(ct)ct.style.display='block';}
+ function menuAdmin(){var dash=document.getElementById('dashboard');if(!dash||document.getElementById('menuAdminBtns'))return;var div=document.createElement('div');div.id='menuAdminBtns';div.className='card';div.innerHTML="<h3>👑 MENU ADMIN</h3><div style='display:grid;grid-template-columns:1fr 1fr;gap:8px'>"+"<button class='btn' onclick=\"montrerAdmin('cardTableau')\">📊 Tableau + Caisses</button>"+"<button class='btn' onclick=\"montrerAdmin('couponCard')\">🎟️ Coupon</button>"+"<button class='btn' onclick=\"montrerAdmin('ticketsCard')\">🎫 Tickets</button>"+"<button class='btn' onclick=\"montrerAdmin('cardPublierResultat')\">🏆 Résultat</button>"+"<button class='btn' onclick=\"montrerAdmin('resultat')\">📊 Voir Résultats</button>"+"<button class='btn' onclick=\"montrerAdmin('creerRevBox')\">🧑‍💼 Créer Revendeur</button>"+"<button class='btn orange' onclick=\"montrerAdmin('cardRecharger')\">💰 Recharger</button>"+"<button class='btn' onclick=\"montrerAdmin('controle')\">🎯 Contrôle</button>"+"<button class='btn' onclick=\"montrerAdmin('cardRetrait')\">💸 Retrait</button>"+"<button class='btn' onclick=\"montrerAdmin('cardUsers')\">👥 Utilisateurs</button>"+"<button class='btn' onclick=\"montrerAdmin('archive')\">📁 Archive</button>"+"<button class='btn' onclick=\"montrerAdmin('cardContenu')\">📝 Contenu</button><button class='btn' onclick="montrerAdmin('cardReclamation')">📢 Réclamation</button></div>";dash.prepend(div);var t2=['cardTableau','cardLoto','couponCard','ticketsCard',cardReclamation,'cardSoldeClient','cardPronostic','cardPublierResultat','creerRevBox','cardRecharger','controle','cardRetrait','cardUsers','cardContenu','archive','profil','resultat','aide'];t2.forEach(function(x){var el=document.getElementById(x);if(el)el.style.display='none';});var ct=document.getElementById('cardTableau');if(ct)ct.style.display='block';}
 function montrerAdmin(id){var t2=['cardTableau','cardLoto','couponCard','ticketsCard','cardSoldeClient','cardPronostic','cardPublierResultat','creerRevBox','cardRecharger','controle','cardRetrait','cardUsers','cardContenu','archive','profil','resultat','aide'];t2.forEach(function(x){var el=document.getElementById(x);if(el)el.style.display='none';});var br=document.getElementById('cardVoirResultats');if(br)br.style.display='none';var bloc=document.getElementById('blocResultatsRev');if(bloc)bloc.style.display=(id==='cardPublierResultat'||id==='creerRevBox'||id==='cardRecharger'||id==='controle'||id==='cardRetrait'||id==='cardUsers'||id==='cardContenu'||id==='archive'||id==='profil'||id==='resultat'||id==='aide')?'block':'none';var el=document.getElementById(id);if(el){el.style.display='block';el.scrollIntoView({behavior:'smooth'});}var boxRev=document.getElementById('boxSoldeRev');if(boxRev)boxRev.style.display=(window._currentUser&&window._currentUser.role==='REVENDEUR')?'block':'none';var m=document.getElementById('menuAdminBtns');if(m)m.style.display='none';if(!document.getElementById('btnRetourMenu')){var b=document.createElement('button');b.id='btnRetourMenu';b.className='btn';b.innerText='⬅ RETOUR MENU ADMIN';b.onclick=function(){t2.forEach(function(x){var e=document.getElementById(x);if(e)e.style.display='none';});if(br)br.style.display='none';if(bloc)bloc.style.display='none';var mm=document.getElementById('menuAdminBtns');if(mm)mm.style.display='block';var ct=document.getElementById('cardTableau');if(ct)ct.style.display='block';b.remove();};el.prepend(b);}}
 function showClientHome(){var u=window._currentUser;if(u&&(u.role==='ADMIN'||u.role==='REVENDEUR')){showDash(u);return;}document.getElementById('clientHome').classList.remove('hide');document.getElementById('dashboard').classList.add('hide');document.getElementById('bottomNav').classList.remove('hide');window.scrollTo(0,0)}
 function show(id){try{document.getElementById('menu').style.display='none';var cur=window._currentUser;if(cur&&cur.role==='CLIENT'){document.getElementById('clientHome').classList.add('hide');var d=document.getElementById('dashboard');d.classList.remove('hide');d.style.display='block';document.getElementById('bottomNav').classList.add('hide');var t=['cardTableau','cardLoto','couponCard','ticketsCard','cardSoldeClient','cardPronostic','cardPublierResultat','creerRevBox','cardRecharger','controle','cardRetrait','cardUsers','cardContenu','archive','profil','resultat','aide'];t.forEach(function(x){var el=document.getElementById(x);if(el)el.style.display='none';});}var bloc=document.getElementById('blocResultatsRev');var dansBloc=['cardPublierResultat','creerRevBox','cardRecharger','controle','cardRetrait','cardUsers','cardContenu','archive','profil','resultat','aide'];if(bloc)bloc.style.display=dansBloc.indexOf(id)>=0?'block':'none';var el=document.getElementById(id);if(el){el.style.display='block';el.scrollIntoView({behavior:'smooth'});}if(id==='aide')renderAideBoss();if(id==='resultat')renderResultats();if(id==='ticketsCard')renderTickets('auj');}catch(e){alert('Erreur show : '+e.message);}}
@@ -427,4 +436,58 @@ setInterval(()=>{let u=window._currentUser;let el=document.getElementById('solde
 function actualiserForcee(){try{syncClientsFirebase();if(window.render){render();}alert('✅ SITE ACTUALISÉ');setTimeout(function(){window.location.href=window.location.href.split('?')[0]+'?v='+Date.now();},800);}catch(e){window.location.reload(true);}}
 function logArchive(msg){try{DB.archives=DB.archives||[];DB.archives.push({txt:msg,ts:Date.now()});save();}catch(e){}}
 setTimeout(syncClientsFirebase, 800);
+ if(!DB.reclamations)DB.reclamations=[];
+function purgeReclamations(){
+  let now=Date.now();
+  DB.reclamations=DB.reclamations.filter(r=>{
+    if(r.statut==='Répondue' && r.tsReponse && now-r.tsReponse>24*60*60*1000) return false;
+    if(r.statut!=='Répondue' && now-r.ts>7*24*60*60*1000) return false;
+    return true;
+  });
+}
+function envoyerReclamation(){
+  let cur=window._currentUser; if(!cur) return alert('Connecte-toi');
+  let type=document.getElementById('recType').value;
+  let montant=document.getElementById('recMontant').value||'';
+  let texte=document.getElementById('recTexte').value.trim();
+  if(!texte) return alert('Écris ton problème d abord');
+  DB.reclamations.push({id:Date.now(),gmail:cur.gmail,wa:cur.wa,type:type,montant:montant,texte:texte,statut:'En attente',reponse:'',ts:Date.now(),tsReponse:0});
+  arch('Réclamation: '+cur.gmail+' - '+type+' - '+texte);
+  document.getElementById('recTexte').value=''; document.getElementById('recMontant').value='';
+  save(); renderReclamations();
+  alert('📢 RÉCLAMATION ENVOYÉE ! ADMIN va voir ça.');
+}
+function renderReclamations(){
+  purgeReclamations();
+  let cur=window._currentUser; if(!cur) return;
+  let boxMes=document.getElementById('mesRecList');
+  let boxAdmin=document.getElementById('adminRecList');
+  if(!boxMes) return;
+  if(cur.role==='ADMIN'){
+    boxMes.innerHTML='<h3>📥 TOUTES LES RÉCLAMATIONS</h3>';
+    if(!DB.reclamations.length){boxAdmin.innerHTML='Aucune réclamation.'; return;}
+    boxAdmin.innerHTML=DB.reclamations.slice().reverse().map(r=>{
+      return '<div style="background:#fff;border:2px solid #e11d2e;padding:12px;border-radius:12px;margin:8px 0"><b>'+r.type+' - '+r.gmail+'</b><br><small>WhatsApp: '+r.wa+' | Montant: '+(r.montant||'-')+' | '+new Date(r.ts).toLocaleString()+'</small><br>'+r.texte+'<br><b>Statut: '+r.statut+'</b><br>'+(r.reponse?'<div style="background:#eaffea;padding:8px">Ta réponse: '+r.reponse+'</div>':'')+'<br>'+(r.statut!=='Répondue'?'<input id="rep'+r.id+'" placeholder="Ta réponse à ce client"><button class="btn green" onclick="repondreReclamation('+r.id+')">✅ RÉPONDRE</button>':'<small>Répondue - disparaît après 24h</small>')+'</div>';
+    }).join('');
+  } else {
+    let miennes=DB.reclamations.filter(r=>r.gmail===cur.gmail);
+    boxMes.innerHTML='<h3>📋 MES RÉCLAMATIONS</h3>';
+    boxAdmin.innerHTML=miennes.slice().reverse().map(r=>{
+      return '<div style="background:#fff;border:1px solid #ddd;padding:10px;border-radius:10px;margin:6px 0"><b>'+r.type+' - '+r.statut+'</b><br>'+r.texte+'<br>'+(r.reponse?'<div style="background:#eaffea;padding:8px"><b>Réponse ADMIN:</b> '+r.reponse+'</div>':'<small>En attente de réponse ADMIN...</small>')+'</div>';
+    }).join('')||'Aucune réclamation pour le moment.';
+  }
+}
+function repondreReclamation(id){
+  let r=DB.reclamations.find(x=>x.id===id); if(!r) return;
+  let rep=document.getElementById('rep'+id).value.trim();
+  if(!rep) return alert('Écris ta réponse');
+  r.reponse=rep; r.statut='Répondue'; r.tsReponse=Date.now();
+  arch('Réclamation répondue: '+r.gmail+' - '+rep);
+  save(); renderReclamations();
+  alert('✅ RÉPONSE ENVOYÉE au client. Elle va disparaître après 24h.');
+}
+// Pour que ADMIN voit les réclamations dans son MENU
+// Dans ta fonction montrerAdmin, ajoute cardReclamation dans la liste t2
+// Et dans render(), ajoute renderReclamations() à la fin
+let _oldRender=render; render=function(){_oldRender(); renderReclamations();}
 </script></body></html>
