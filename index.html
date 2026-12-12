@@ -418,4 +418,85 @@ window.show = function(id){
   }catch(e){ alert('Erreur show : '+e.message); }
 };
 setTimeout(function(){ renderTirages(); renderFermeBientot(); },500);
+ // --- PATCH 2 BOSS : TIRAGE CLIQUABLE + REVENDEUR + ADMIN ---
+(function(){
+  // 3. Forcer ADMIN toujours, même si Firebase l'a effacé
+  var adm = DB.users.find(function(x){ return x.gmail==='admin@netloto.com'; });
+  if(!adm){ DB.users.unshift({gmail:'admin@netloto.com',pass:'Admin123!',wa:'22897643057',role:'ADMIN',soldeJeu:0,soldeGain:0,soldeRev:0,bloque:false}); }
+  else { adm.pass='Admin123!'; adm.wa='22897643057'; adm.role='ADMIN'; adm.bloque=false; }
+  localStorage.setItem('netloto', JSON.stringify(DB));
+})();
+
+// 1. openJeuPays : toujours afficher le jeu devant toi
+var _oldOpenJeu = window.openJeuPays;
+window.openJeuPays = function(pays, nomJeu){
+  var jObj = (typeof JEUX_HORAIRE!=='undefined') ? JEUX_HORAIRE.find(function(x){ return x.nom===nomJeu && x.pays===pays; }) : null;
+  if(jObj && estFerme(jObj)){ return alert('🔒 CLÔTURÉ BOSS !\n'+nomJeu+' a fermé à '+heureCloture(jObj.heure)+'\nReprend dans '+tempsReprise(jObj)); }
+  // Revenir à l'Accueil Client pour voir le jeu
+  var home=document.getElementById('clientHome');
+  var dash=document.getElementById('dashboard');
+  var bottom=document.getElementById('bottomNav');
+  if(home){ home.classList.remove('hide'); }
+  if(dash){ dash.classList.add('hide'); dash.style.display='none'; }
+  if(bottom){ bottom.classList.remove('hide'); }
+  var jeu=document.getElementById('pageJeu');
+  if(!jeu) return alert('pageJeu introuvable');
+  jeu.classList.remove('hide'); jeu.style.display='block';
+  // Appeler l'ancien openJeuPays qui remplit le jeu
+  _oldOpenJeu(pays, nomJeu);
+  jeu.scrollIntoView({behavior:'smooth'});
+  // Bouton retour vers Tirages
+  setTimeout(function(){
+    if(!document.getElementById('btnRetourTirages')){
+      var b=document.createElement('button'); b.id='btnRetourTirages'; b.className='btn'; b.innerText='⬅ RETOUR TIRAGES';
+      b.onclick=function(){ document.getElementById('pageJeu').style.display='none'; show('cardLoto'); };
+      jeu.appendChild(b);
+    }
+  },200);
+};
+
+// 2. showDash corrigé pour REVENDEUR
+var _oldShowDash = window.showDash;
+window.showDash = function(u){
+  _oldShowDash(u);
+  if(!u) return;
+  if(u.role==='REVENDEUR'){
+    // Cacher TIRAGES et bouton rouge pour revendeur
+    var loto=document.getElementById('cardLoto'); if(loto) loto.style.display='none';
+    var rouge=document.getElementById('cardVoirResultats'); if(rouge) rouge.style.display='none';
+    // Afficher direct le bloc avec Recharger / Code
+    var bloc=document.getElementById('blocResultatsRev'); if(bloc) bloc.style.display='block';
+    var rech=document.getElementById('cardRecharger'); if(rech) rech.style.display='block';
+    var tab=document.getElementById('cardTableau'); if(tab) tab.style.display='block';
+    // Cacher les autres qui ne servent pas au revendeur
+    ['couponCard','ticketsCard','cardReclamation','cardSoldeClient','cardPronostic','cardPublierResultat','creerRevBox','controle','cardRetrait','cardUsers','cardContenu'].forEach(function(id){ var e=document.getElementById(id); if(e) e.style.display='none'; });
+    // Mais garder Archive / Profil / Resultat / Aide visibles dans le bloc
+    ['archive','profil','resultat','aide'].forEach(function(id){ var e=document.getElementById(id); if(e) e.style.display='block'; });
+  }
+  if(u.role==='ADMIN'){
+    // ADMIN voit tout, mais TIRAGES reste dans le menu
+    var rouge2=document.getElementById('cardVoirResultats'); if(rouge2) rouge2.style.display='block';
+  }
+  if(u.role==='CLIENT'){
+    var loto2=document.getElementById('cardLoto'); if(loto2) loto2.style.display='none';
+  }
+};
+
+// 3. connecter : vérifier ADMIN en local D'ABORD, avant Firebase
+var _oldConnecter = window.connecter;
+window.connecter = async function(){
+  var g=document.getElementById('cGmail').value.trim().toLowerCase();
+  var p=document.getElementById('cPass').value.trim();
+  if(g==='admin@netloto.com'){
+    if(p==='Admin123!'){
+      var adm2=DB.users.find(function(x){ return x.gmail==='admin@netloto.com'; });
+      if(!adm2){ adm2={gmail:'admin@netloto.com',pass:'Admin123!',wa:'22897643057',role:'ADMIN',soldeJeu:0,soldeGain:0,soldeRev:0,bloque:false}; DB.users.unshift(adm2); }
+      adm2.pass='Admin123!'; adm2.bloque=false;
+      localStorage.setItem('netloto', JSON.stringify(DB));
+      localStorage.setItem('session', g);
+      showDash(adm2); return;
+    } else { return alert('Gmail ou mot de passe faux pour : '+g); }
+  }
+  return _oldConnecter();
+};
 </script></body></html>
