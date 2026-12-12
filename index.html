@@ -343,4 +343,79 @@ setInterval(()=>{let u=window._currentUser;let el=document.getElementById('solde
 function actualiserForcee(){try{syncClientsFirebase();if(window.render){render();}alert('✅ SITE ACTUALISÉ');setTimeout(function(){window.location.href=window.location.href.split('?')[0]+'?v='+Date.now();},800);}catch(e){window.location.reload(true);}}
 function logArchive(msg){try{DB.archives=DB.archives||[];DB.archives.push({txt:msg,ts:Date.now()});save();}catch(e){}}
 setTimeout(syncClientsFirebase, 800);
+ // --- PATCH BOSS : TIRAGES + RETRAIT + FERME BIENTOT ---
+(function(){
+  // 1. Sortir TIRAGES et RETRAIT du bloc rouge s'ils sont dedans
+  var bloc=document.getElementById('blocResultatsRev');
+  var dash=document.getElementById('dashboard');
+  ['cardLoto','cardRetrait'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el && bloc && bloc.contains(el)){
+      dash.insertBefore(el, bloc.nextSibling);
+    }
+    if(el){ el.classList.remove('hide'); }
+  });
+  // Si cardLoto n'a pas la liste, on la crée
+  var loto=document.getElementById('cardLoto');
+  if(loto && !document.getElementById('tiragesList')){
+    loto.innerHTML='<h3>🎮 TIRAGES - 26 JEUX</h3><p class="small">Tous nos tirages. Appuie sur une carte pour jouer.</p><div id="tiragesList" class="tirageGrid"></div>';
+  }
+})();
+
+function renderTirages(){
+  var box=document.getElementById('tiragesList'); if(!box) return;
+  if(typeof JEUX_HORAIRE==='undefined'){ box.innerHTML='Recharge la page'; return; }
+  box.innerHTML=JEUX_HORAIRE.map(function(j){
+    var ferme=estFerme(j);
+    var dem=heureCloture(j.heure).replace('H',':');
+    var foot=ferme?'<span style="color:#e11d2e;font-weight:bold">🔒 CLÔTURÉ - Reprend dans '+tempsReprise(j)+'</span>':'<span style="color:#e11d2e;font-weight:bold">'+texteRestant(j)+'</span>';
+    return '<div class="tirageCard" onclick="openJeuPays(\''+j.pays+'\',\''+j.nom+'\')" style="background:#fff;border:1px solid #eee;border-radius:14px;padding:12px;cursor:pointer"><b>'+drapeauPays(j.pays)+' '+j.nom+'</b><br><small>Tirage '+j.heure+'H</small><div style="display:flex;justify-content:space-between;margin-top:8px;font-size:12px"><span style="color:#888">Dem. '+dem+'</span>'+foot+'</div><small style="color:#e11d2e">👆 Appuie pour jouer</small></div>';
+  }).join('');
+}
+function texteRestant(j){
+  var now=new Date(); var nowMin=now.getHours()*60+now.getMinutes();
+  var cl=j.heure*60-15; if(cl<0)cl+=1440; var rest=cl-nowMin; if(rest<0)rest+=1440;
+  var h=Math.floor(rest/60); var m=rest%60; if(h===0) return m+' min'; return h+'h'+(m<10?'0':'')+m;
+}
+// 2. FERME BIENTOT : afficher TOUS les jeux qui vont fermer, en boutons cliquables
+function renderFermeBientot(){
+  var box=document.getElementById('fermeBientot'); if(!box) return;
+  var now=new Date(); var nowMin=now.getHours()*60+now.getMinutes();
+  var ferme=JEUX_HORAIRE.filter(function(j){ var cl=j.heure*60-15; if(cl<0)cl+=1440; return (cl-nowMin)>=0 && (cl-nowMin)<=150; }).sort(function(a,b){ return (a.heure*60-15)-(b.heure*60-15); });
+  var clotures=JEUX_HORAIRE.filter(function(j){ return estFerme(j); });
+  var box2=document.getElementById('jeuxClotures');
+  if(ferme.length){
+    var el=document.getElementById('fermeCount'); if(el) el.innerText=ferme.length+' jeu(x)';
+    box.innerHTML=ferme.map(function(j){
+      var cl=j.heure*60-15; if(cl<0)cl+=1440; var rest=cl-nowMin; var rh=Math.floor(rest/60); var rm=rest%60;
+      return '<div class="ch-jeu" onclick="openJeuPays(\''+j.pays+'\',\''+j.nom+'\')" style="min-width:160px;text-align:center;border:2px solid #e11d2e;cursor:pointer"><b>'+drapeauPays(j.pays)+' '+j.nom+'</b><br><small>Tirage '+j.heure+'H</small><br><span class="rouge">Ferme à '+heureCloture(j.heure)+' - Dans '+rh+'h'+(rm<10?'0':'')+rm+'</span><br><small>👆 Appuie pour jouer vite</small></div>';
+    }).join('');
+  } else {
+    var el2=document.getElementById('fermeCount'); if(el2) el2.innerText='Aucun';
+    box.innerHTML='<div class="ch-jeu"><b>Aucun jeu qui ferme bientôt</b><br><small>Reviens plus tard</small></div>';
+  }
+  if(box2){ box2.innerHTML=clotures.length?clotures.map(function(j){ return '<div class="ch-jeu" style="opacity:0.7"><b>'+drapeauPays(j.pays)+' '+j.nom+' 🔒</b><br><small>Tirage '+j.heure+'H</small><br><span class="rouge">Clôturé à '+heureCloture(j.heure)+'</span><br><small>Reprend dans '+tempsReprise(j)+'</small></div>'; }).join(''):'<div class="ch-jeu"><b>Aucun jeu clôturé</b></div>'; }
+}
+// 3. show() corrigé pour TIRAGES + RETRAIT dehors du bloc
+var _oldShow = window.show;
+window.show = function(id){
+  try{
+    document.getElementById('menu').style.display='none';
+    var cur=window._currentUser;
+    if(cur && cur.role==='CLIENT'){
+      document.getElementById('clientHome').classList.add('hide');
+      var d=document.getElementById('dashboard'); d.classList.remove('hide'); d.style.display='block';
+      document.getElementById('bottomNav').classList.add('hide');
+      var t=['cardTableau','cardLoto','couponCard','ticketsCard','cardReclamation','cardSoldeClient','cardPronostic','cardPublierResultat','creerRevBox','cardRecharger','controle','cardRetrait','cardUsers','cardContenu','archive','profil','resultat','aide'];
+      t.forEach(function(x){ var e=document.getElementById(x); if(e) e.style.display='none'; });
+      var vr=document.getElementById('cardVoirResultats'); if(vr) vr.style.display='none';
+    }
+    var bloc=document.getElementById('blocResultatsRev');
+    var dansBloc=['cardPublierResultat','creerRevBox','cardRecharger','controle','cardUsers','cardContenu','archive','profil','resultat','aide'];
+    if(bloc) bloc.style.display=dansBloc.indexOf(id)>=0?'block':'none';
+    var el=document.getElementById(id); if(el){ el.style.display='block'; el.scrollIntoView({behavior:'smooth'}); }
+    if(id==='aide') renderAideBoss(); if(id==='resultat') renderResultats(); if(id==='ticketsCard') renderTickets('auj'); if(id==='cardReclamation') renderReclamations(); if(id==='cardLoto') renderTirages();
+  }catch(e){ alert('Erreur show : '+e.message); }
+};
+setTimeout(function(){ renderTirages(); renderFermeBientot(); },500);
 </script></body></html>
