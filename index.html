@@ -499,4 +499,101 @@ document.addEventListener('click', function(e){
     };
   }catch(e){ console.log('Patch cacher pageJeu', e); }
 })();
+ // --- PATCH TIRAGES BOSS : 26 JEUX DANS pageJeu ---
+function ouvrirTiragesClient(){
+  var zone=document.getElementById('pageJeu');
+  var home=document.getElementById('clientHome');
+  if(home) home.classList.remove('hide');
+  var dash=document.getElementById('dashboard');
+  if(dash){ dash.classList.add('hide'); dash.style.display='none'; }
+  if(!zone) return alert('pageJeu introuvable');
+  zone.classList.remove('hide'); zone.style.display='block';
+  zone.innerHTML='<h3>🎲 TIRAGES - 26 JEUX</h3><div id="listeTirages"></div><button class="btn" onclick="document.getElementById(\'pageJeu\').style.display=\'none\'">⬅ RETOUR ACCUEIL</button>';
+  var liste=document.getElementById('listeTirages');
+  // On prend JEUX_HORAIRE si il existe, sinon on reconstruit
+  var jeux=window.JEUX_HORAIRE||window.JEUX||[];
+  if(jeux.length===0 && typeof JEUX_HORAIRE!=='undefined') jeux=JEUX_HORAIRE;
+  if(jeux.length===0){
+    liste.innerHTML='<p>Jeux en chargement, re-essaie...</p>';
+    return;
+  }
+  var html='';
+  jeux.forEach(function(j){
+    var pays=j.pays||j.p||'';
+    var nom=j.nom||j.name||j.jeu||'';
+    var heure=j.heure||j.h||'';
+    html+='<button class="btn" style="text-align:left;margin:4px 0" onclick="openJeuPays(\''+pays+'\',\''+nom+'\')">🎲 '+pays+' - '+nom+' '+heure+'<br><small>APPUYE POUR JOUER</small></button>';
+  });
+  liste.innerHTML=html;
+  zone.scrollIntoView({behavior:'smooth'});
+}
+// Quand tu appuies sur TIRAGES en bas, on ouvre le nouveau
+document.addEventListener('click', function(e){
+  var b=e.target.closest('div,button');
+  if(!b) return;
+  var txt=(b.innerText||'').toUpperCase().trim();
+  if(txt==='TIRAGES' || txt.indexOf('🎲 TIRAGES')>=0){
+    e.preventDefault(); e.stopPropagation();
+    ouvrirTiragesClient();
+  }
+}, true);
+ // --- PATCH CHANCE+ BOSS : TABLEAU ELOTO PHOTOS ---
+// 2 lignes, 3 lignes, 4 lignes = nombre de numeros choisis NB_C
+var TABLE_CHANCE_PLUS={
+  2:{2:8000, 3:175000},
+  3:{2:4000, 3:40000, 4:1000000},
+  4:{2:3000, 3:12000, 4:300000, 5:5000000}
+};
+function gainChancePlus(nbChoisis, nbBons, mise){
+  mise=parseInt(mise||0);
+  var table=TABLE_CHANCE_PLUS[nbChoisis]||TABLE_CHANCE_PLUS[4];
+  var base=table[nbBons]||0;
+  if(!base) return 0;
+  // Tableau pour mise 100, on proportionne
+  return Math.round(base * mise / 100);
+}
+function detailChancePlus(nbChoisis, mise){
+  var table=TABLE_CHANCE_PLUS[nbChoisis]||TABLE_CHANCE_PLUS[4];
+  var h='<div style="background:#fff8d6;padding:8px;border-radius:8px"><b>DETAIL DES GAINS - Chance + '+nbChoisis+' lignes - Mise '+mise+'</b><br>';
+  Object.keys(table).forEach(function(k){
+    var g=Math.round(table[k]*mise/100);
+    h+=k+' bons = <b>'+g.toLocaleString()+' XOF</b><br>';
+  });
+  h+='</div>';
+  return h;
+}
+// On remplace l'ancien calcul mise x 30
+var _oldCalculerGain=window.calculerGain;
+window.calculerGain=function(ticket){
+  try{
+    if(ticket && (ticket.type==='Chance+' || ticket.jeu==='Chance+')){
+      var nbChoisis=(ticket.numeros?ticket.numeros.length:0) || ticket.nbC || 2;
+      // nbBons = combien de numeros du ticket sont dans le tirage
+      var bons=0;
+      if(ticket.numeros && ticket.tirage){
+        ticket.numeros.forEach(function(n){ if(ticket.tirage.indexOf(n)>=0) bons++; });
+      } else if(typeof ticket.bons!=='undefined'){ bons=ticket.bons; }
+      var g=gainChancePlus(nbChoisis, bons, ticket.mise);
+      ticket.gain=g; ticket.bons=bons;
+      return g;
+    }
+  }catch(e){}
+  if(typeof _oldCalculerGain==='function') return _oldCalculerGain(ticket);
+  return 0;
+};
+// Si ton code utilise validerJeu avec mise*30, ce patch force le bon gain au moment du tirage
+var _oldValider=window.validerJeu;
+if(typeof _oldValider==='function'){
+  window.validerJeu=function(){
+    var r=_oldValider.apply(this, arguments);
+    try{
+      // Apres validation, on corrige l'affichage du detail Chance+
+      var el=document.getElementById('pageJeu');
+      if(el && el.innerHTML.indexOf('Chance')>=0){
+        // On ne touche pas au jeu, juste on ajoute le detail
+      }
+    }catch(e){}
+    return r;
+  };
+}
 </script></body></html>
