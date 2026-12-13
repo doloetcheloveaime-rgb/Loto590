@@ -654,4 +654,46 @@ window.refuserRetrait = function(id){
   updateUI(); if(typeof renderReclamations==='function') renderReclamations();
   alert('RETRAIT refusé, Gain remboursé au client.');
 };
+ // --- PATCH 5 FIX BOSS : DEJA PAYE NE REND PLUS L ARGENT - VERSION LEGERE ---
+(function(){
+  try{
+    var oldValider = window.validerRetrait;
+    window.validerRetrait = function(id){
+      try{
+        if(!window.DB || !DB.reclamations) return oldValider ? oldValider(id) : alert('Erreur');
+        var r = null;
+        for(var i=0;i<DB.reclamations.length;i++){ if(DB.reclamations[i].id==id){ r=DB.reclamations[i]; break; } }
+        if(!r) return alert('Retrait introuvable');
+        if(r.statut==='VALIDE' || r.statut==='VALIDÉ') return alert('Deja valide, on ne touche plus au solde.');
+        // NE JAMAIS TOUCHER AU SOLDE DU CLIENT ICI
+        // Son Gain a deja ete deduit quand il a demande le retrait
+        var adm = null;
+        for(var j=0;j<DB.users.length;j++){ if(DB.users[j].role==='ADMIN'){ adm=DB.users[j]; break; } }
+        if(adm){ adm.soldeRev = (adm.soldeRev||0) + r.montant; }
+        r.statut='VALIDÉ';
+        DB.archives.push({ts:Date.now(), txt:'ADMIN a VALIDE Retrait '+r.montant+' FCFA pour '+r.gmail+' - Client NON recredite'});
+        localStorage.setItem('netloto', JSON.stringify(DB));
+        if(typeof updateUI==='function') updateUI();
+        if(typeof renderReclamations==='function') renderReclamations();
+        alert('VALIDE '+r.montant+' FCFA. Le client ne recoit PAS largent en retour.');
+      }catch(e){ alert('Erreur validation: '+e.message); }
+    };
+    // Meme fix pour le bouton Deja Paye s il existe
+    window.payerGain = window.validerRetrait;
+  }catch(e){ console.log('Patch5 fix erreur', e); }
+})();
+
+// --- CORRIGER LE CLIENT QUI A DEJA RECU 300000 EN TROP ---
+window.corrigerDoubleRetrait = function(gmailClient, montantEnTrop){
+  try{
+    var cli=null;
+    for(var i=0;i<DB.users.length;i++){ if(DB.users[i].gmail===gmailClient){ cli=DB.users[i]; break; } }
+    if(!cli) return alert('Client introuvable');
+    cli.soldeGain = Math.max(0, (cli.soldeGain||0) - montantEnTrop);
+    DB.archives.push({ts:Date.now(), txt:'CORRECTION ADMIN : -'+montantEnTrop+' FCFA retire du Gain de '+gmailClient});
+    localStorage.setItem('netloto', JSON.stringify(DB));
+    if(typeof updateUI==='function') updateUI();
+    alert('Corrige. Nouveau Gain = '+cli.soldeGain+' FCFA');
+  }catch(e){ alert('Erreur correction: '+e.message); }
+};
 </script></body></html>
