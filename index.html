@@ -451,4 +451,52 @@ document.addEventListener('click', function(e){
     ouvrirRetraitClient();
   }
 }, true);
+ // --- PATCH BOSS : CACHER pageJeu QUAND ON CHANGE DE PAGE ---
+(function(){
+  try{
+    function cacherPageJeu(){
+      var z=document.getElementById('pageJeu');
+      if(z){ z.style.display='none'; z.classList.add('hide'); }
+    }
+    // 1. Quand on retourne a l'accueil, on cache pageJeu
+    var oldHome=window.showClientHome;
+    window.showClientHome=function(){ cacherPageJeu(); return oldHome(); };
+
+    // 2. Quand on ouvre un JEU, on force pageJeu a s'afficher avec le jeu
+    var oldJeu=window.openJeuPays;
+    window.openJeuPays=function(pays,nom){
+      var z=document.getElementById('pageJeu');
+      if(z){ z.classList.remove('hide'); z.style.display='block'; }
+      return oldJeu(pays,nom);
+    };
+    var oldPays=window.openPays;
+    window.openPays=function(pays){
+      var z=document.getElementById('pageJeu');
+      if(z){ z.classList.remove('hide'); z.style.display='block'; }
+      return oldPays(pays);
+    };
+
+    // 3. Quand tu cliques sur les boutons du bas / menu, on cache pageJeu sauf RETRAIT
+    document.addEventListener('click', function(e){
+      var b=e.target.closest('div,button');
+      if(!b) return;
+      var txt=(b.innerText||'').toUpperCase();
+      // Ne cache pas si c'est RETRAIT ou un JEU
+      if(txt.indexOf('RETRAIT')>=0) return;
+      if(txt.indexOf('APPUYE POUR JOUER')>=0) return;
+      if(txt.indexOf('ACCUEIL')>=0 || txt.indexOf('TIRAGES')>=0 || txt.indexOf('COUPON')>=0 || txt.indexOf('TICKETS')>=0 || txt.indexOf('SOLDE')>=0 || txt.indexOf('PRONOSTIC')>=0 || txt.indexOf('AIDE')>=0 || txt.indexOf('HISTORIQUE')>=0 || txt.indexOf('MES TICKETS')>=0){
+        // Petit delai pour laisser show() finir
+        setTimeout(cacherPageJeu, 100);
+      }
+    }, true);
+
+    // 4. Quand on ouvre RETRAIT, on vide d'abord pageJeu
+    var oldRet=window.ouvrirRetraitClient;
+    window.ouvrirRetraitClient=function(){
+      var z=document.getElementById('pageJeu');
+      if(z){ z.innerHTML=''; z.classList.remove('hide'); z.style.display='block'; }
+      return oldRet();
+    };
+  }catch(e){ console.log('Patch cacher pageJeu', e); }
+})();
 </script></body></html>
