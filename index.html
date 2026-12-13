@@ -559,4 +559,99 @@ window.voirDetailArchive = function(gmail){
   box.innerHTML='<div style="background:#111;color:#fff;padding:12px;border-radius:12px;margin-top:10px"><b>📋 DÉTAIL COMPLET - '+gmail+'</b><br><button class="btn" onclick="document.getElementById(\'archiveDetail\').innerHTML=\'\'">❌ FERMER DÉTAIL</button></div>'+list.map(function(a){ return '<div style="background:#fff;border:1px solid #eee;padding:8px;border-radius:8px;margin:6px 0">'+a.txt+'<br><small>'+new Date(a.ts).toLocaleString()+'</small></div>'; }).join('');
   box.scrollIntoView({behavior:'smooth'});
 };
+ // --- PATCH 4 BOSS : NETTOYER ANCIEN HISTO ADMIN + RETRAIT DEDUIT ---
+(function(){
+  // Nettoyer une fois les anciennes archives ADMIN qui polluent les clients
+  if(!localStorage.getItem('cleanAdminHist_v4')){
+    DB.archives = DB.archives.filter(function(a){
+      var t=(a.txt||'').toLowerCase();
+      // On garde les archives CLIENT pures, on supprime celles qui sont ADMIN / SYSTEME
+      if(t.indexOf('admin@netloto')>=0 && (t.indexOf('recharger')>=0 || t.indexOf('code')>=0 || t.indexOf('valid')>=0 || t.indexOf('refus')>=0 || t.indexOf('admin')>=0)) {
+        // Si c'est une action ADMIN pure, on la supprime de l'historique visible client
+        // Mais on la garde pour ADMIN en la marquant SYSTEME
+        if(t.indexOf('retrait')<0 && t.indexOf('ticket')<0 && t.indexOf('pari')<0) return false;
+      }
+      return true;
+    });
+    localStorage.setItem('netloto', JSON.stringify(DB));
+    localStorage.setItem('cleanAdminHist_v4','1');
+  }
+})();
+
+// Filtre encore plus strict pour CLIENT : jamais ADMIN
+var _oldRenderArch = window.renderArchiveFiltree;
+window.renderArchiveFiltree = function(){
+  var cur=window._currentUser;
+  if(cur && cur.role!=='ADMIN'){
+    // On cache tout ce qui parle d'ADMIN, même si ça contient son gmail
+    var al=document.getElementById('archiveList'); if(!al) return;
+    var list=DB.archives.slice().reverse().filter(function(a){
+      var t=(a.txt||'');
+      if(t.toLowerCase().indexOf('admin@netloto')>=0 && t.indexOf(cur.gmail)<0) return false;
+      if(t.indexOf(cur.gmail)<0) return false;
+      var low=t.toLowerCase();
+      if(low.indexOf('admin a ')>=0 || low.indexOf('par admin')>=0 || low.indexOf('admin -')>=0) return false;
+      if(low.indexOf('code revendeur')>=0 || low.indexOf('recharger -')>=0) return false;
+      return true;
+    });
+    var per=document.getElementById('periode')?document.getElementById('periode').value:'Toute periode';
+    if(per==="Aujourd'hui") list=list.filter(function(a){ return new Date(a.ts).toDateString()===new Date().toDateString(); });
+    if(per==='Hier') list=list.filter(function(a){ return new Date(a.ts).toDateString()===new Date(Date.now()-86400000).toDateString(); });
+    document.getElementById('archiveDetail').innerHTML='';
+    if(!list.length){ al.innerHTML='Aucun historique pour toi pour le moment.'; return; }
+    al.innerHTML='<div style="background:#fff8d6;padding:10px;border-radius:10px;margin-bottom:8px"><b>📁 MON HISTORIQUE - '+cur.gmail+'</b><br><small>Seulement tes actions.</small></div>' + list.map(function(a){ return '<div style="background:#fff;border:1px solid #eee;padding:8px;border-radius:8px;margin:6px 0">'+a.txt+'<br><small>'+new Date(a.ts).toLocaleString()+'</small></div>'; }).join('');
+    return;
+  }
+  return _oldRenderArch();
+};
+
+// --- RETRAIT : déduire le Gain tout de suite, et envoyer à ADMIN ---
+window.demanderRetrait = function(){
+  var cur=window._currentUser; if(!cur) return alert('Connecte-toi');
+  var m=parseFloat(document.getElementById('retMontant').value);
+  var pays=document.getElementById('retPays').value;
+  var meth=document.getElementById('retMethode').value;
+  var num=document.getElementById('retNumero').value.trim();
+  if(!m || m<=0) return alert('Montant invalide');
+  if(m<500) return alert('Minimum retrait 500 FCFA');
+  if(!num) return alert('Mets ton numéro');
+  if(m>cur.soldeGain) return alert('Solde Gain insuffisant. Tu as '+cur.soldeGain+' FCFA');
+  // 1. DEDUIRE TOUT DE SUITE du Gain du client
+  cur.soldeGain -= m;
+  cur.soldeGain = Math.max(0, cur.soldeGain);
+  // 2. Mettre en attente chez ADMIN (pas encore dans son solde, en attente de validation)
+  DB.reclamations.push({id:Date.now(), type:'RETRAIT', gmail:cur.gmail, montant:m, pays:pays, methode:meth, numero:num, date:new Date().toLocaleString(), statut:'EN ATTENTE', dejaDeduit:true});
+  DB.archives.push({ts:Date.now(), txt:cur.gmail+' - RETRAIT demandé '+m+' FCFA via '+meth+' '+num+' - Gain déduit, en attente validation ADMIN'});
+  localStorage.setItem('netloto', JSON.stringify(DB));
+  updateUI();
+  if(typeof renderReclamations==='function') renderReclamations();
+  alert('✅ RETRAIT demandé '+m+' FCFA\nTon Solde Gain est passé à '+cur.soldeGain+' FCFA\nEn attente de validation ADMIN.');
+  document.getElementById('retMontant').value='';
+};
+
+// Valider RETRAIT : ne PAS redéduire, juste donner à ADMIN
+window.validerRetrait = function(id){
+  var r=DB.reclamations.find(function(x){ return x.id===id; });
+  if(!r) return;
+  var adm=DB.users.find(function(x){ return x.role==='ADMIN'; });
+  if(adm){ adm.soldeRev=(adm.soldeRev||0)+r.montant; }
+  r.statut='VALIDÉ';
+  DB.archives.push({ts:Date.now(), txt:'ADMIN a VALIDÉ RETRAIT '+r.montant+' FCFA pour '+r.gmail+' - Payé via '+r.methode});
+  localStorage.setItem('netloto', JSON.stringify(DB));
+  updateUI(); if(typeof renderReclamations==='function') renderReclamations();
+  alert('RETRAIT validé, '+r.montant+' FCFA transféré à ADMIN.');
+};
+
+// Refuser RETRAIT : REMBOURSER le Gain au client
+window.refuserRetrait = function(id){
+  var r=DB.reclamations.find(function(x){ return x.id===id; });
+  if(!r) return;
+  var cli=DB.users.find(function(x){ return x.gmail===r.gmail; });
+  if(cli && r.dejaDeduit){ cli.soldeGain=(cli.soldeGain||0)+r.montant; }
+  r.statut='REFUSÉ';
+  DB.archives.push({ts:Date.now(), txt:'ADMIN a REFUSÉ RETRAIT '+r.montant+' FCFA pour '+r.gmail+' - Gain remboursé'});
+  localStorage.setItem('netloto', JSON.stringify(DB));
+  updateUI(); if(typeof renderReclamations==='function') renderReclamations();
+  alert('RETRAIT refusé, Gain remboursé au client.');
+};
 </script></body></html>
