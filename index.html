@@ -499,4 +499,64 @@ window.connecter = async function(){
   }
   return _oldConnecter();
 };
+ // --- PATCH 3 BOSS : HISTORIQUE / ARCHIVE PRIVE ---
+// CLIENT et REVENDEUR ne voient que LEUR historique, ADMIN voit tout
+window.renderArchiveFiltree = function(){
+  var al=document.getElementById('archiveList'); if(!al) return;
+  if(typeof purgeArchives==='function') purgeArchives();
+  var cur=window._currentUser;
+  var estAdmin = cur && cur.role==='ADMIN';
+  let list=DB.archives.slice().reverse();
+  // --- FILTRE PRIVE : si pas ADMIN, on ne garde que son gmail ---
+  if(!estAdmin && cur){
+    list=list.filter(function(a){
+      return a.txt && a.txt.indexOf(cur.gmail)>=0;
+    });
+  }
+  let per=document.getElementById('periode')?document.getElementById('periode').value:'Toute periode';
+  if(per==="Aujourd'hui") list=list.filter(function(a){ return new Date(a.ts).toDateString()===new Date().toDateString(); });
+  if(per==='Hier') list=list.filter(function(a){ return new Date(a.ts).toDateString()===new Date(Date.now()-86400000).toDateString(); });
+  if(per==='Une semaine') list=list.filter(function(a){ return Date.now()-a.ts<7*86400000; });
+  if(per==='Un mois') list=list.filter(function(a){ return Date.now()-a.ts<30*86400000; });
+  let rech=document.getElementById('rechArchive')?document.getElementById('rechArchive').value.trim().toLowerCase():'';
+  // CLIENT / REVENDEUR ne peut pas chercher un autre client
+  if(rech && !estAdmin){ rech=''; var inp=document.getElementById('rechArchive'); if(inp) inp.value=''; }
+  if(rech) list=list.filter(function(a){ return a.txt.toLowerCase().indexOf(rech)>=0; });
+  document.getElementById('archiveDetail').innerHTML='';
+  if(!list.length){ al.innerHTML= estAdmin ? 'Aucune archive.' : 'Aucun historique pour toi pour le moment.'; return; }
+  if(!estAdmin){
+    // CLIENT / REVENDEUR : liste simple, sans groupe, sans voir les autres
+    al.innerHTML='<div style="background:#fff8d6;padding:10px;border-radius:10px;margin-bottom:8px"><b>📁 MON HISTORIQUE - '+cur.gmail+'</b><br><small>Seul toi vois ça. Ni ADMIN, ni les autres ne voient ton détail ici, sauf ADMIN dans son compte.</small></div>' + list.map(function(a){ return '<div style="background:#fff;border:1px solid #eee;padding:8px;border-radius:8px;margin:6px 0">'+a.txt+'<br><small>'+new Date(a.ts).toLocaleString()+'</small></div>'; }).join('');
+    return;
+  }
+  // ADMIN : comme avant, groupé par client
+  let groupes={};
+  list.forEach(function(a){
+    let m=a.txt.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+    let cle=m?m[0]:'SYSTEME / ADMIN';
+    if(!groupes[cle]) groupes[cle]=[];
+    groupes[cle].push(a);
+  });
+  al.innerHTML=Object.keys(groupes).map(function(k){
+    let g=groupes[k];
+    let u=DB.users.find(function(x){ return x.gmail===k; });
+    let wa=u?u.wa:''; let nom=u?k.split('@')[0]:k;
+    return '<div style="background:#fff;border:1px solid #eee;border-radius:12px;padding:10px;margin:8px 0"><b>👤 '+nom+'</b><br><small>'+k+' | WhatsApp: '+(wa||' - ')+' | Solde: '+(u?((u.soldeJeu||0)+(u.soldeGain||0))+' FCFA':' - ')+'</small><br><small>'+g.length+' actions - Dernier : '+new Date(g[0].ts).toLocaleString()+'</small><br><button class="btn orange" onclick="voirDetailArchive(\''+k+'\')">👁️ DÉTAIL - Voir tout ce qu\'il a fait</button></div>';
+  }).join('');
+};
+
+window.voirDetailArchive = function(gmail){
+  var cur=window._currentUser;
+  // CLIENT / REVENDEUR ne peut pas voir le détail d'un autre
+  if(cur && cur.role!=='ADMIN' && gmail!==cur.gmail && gmail!=='SYSTEME / ADMIN'){
+    return alert('Tu ne peux voir que TON historique.');
+  }
+  if(cur && cur.role!=='ADMIN' && gmail==='SYSTEME / ADMIN'){
+    return alert('Tu ne peux voir que TON historique.');
+  }
+  let list=DB.archives.slice().reverse().filter(function(a){ return a.txt.indexOf(gmail)>=0 || (gmail==='SYSTEME / ADMIN' && !a.txt.match(/@/)); });
+  let box=document.getElementById('archiveDetail');
+  box.innerHTML='<div style="background:#111;color:#fff;padding:12px;border-radius:12px;margin-top:10px"><b>📋 DÉTAIL COMPLET - '+gmail+'</b><br><button class="btn" onclick="document.getElementById(\'archiveDetail\').innerHTML=\'\'">❌ FERMER DÉTAIL</button></div>'+list.map(function(a){ return '<div style="background:#fff;border:1px solid #eee;padding:8px;border-radius:8px;margin:6px 0">'+a.txt+'<br><small>'+new Date(a.ts).toLocaleString()+'</small></div>'; }).join('');
+  box.scrollIntoView({behavior:'smooth'});
+};
 </script></body></html>
