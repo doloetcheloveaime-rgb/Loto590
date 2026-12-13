@@ -654,4 +654,52 @@ window.refuserRetrait = function(id){
   updateUI(); if(typeof renderReclamations==='function') renderReclamations();
   alert('RETRAIT refusé, Gain remboursé au client.');
 };
+ // --- PATCH 5 BOSS : BOUTON DEJA PAYE NE REND PLUS L'ARGENT ---
+// Le bug : validerRetrait / payerGain remettait les 300 000 au client
+
+function validerRetraitSecurise(id){
+  var r=DB.reclamations.find(function(x){ return x.id===id; });
+  if(!r) return alert('Retrait introuvable');
+  if(r.statut==='VALIDÉ') return alert('Déjà validé, on ne touche plus au solde.');
+  var cli=DB.users.find(function(x){ return x.gmail===r.gmail; });
+  var adm=DB.users.find(function(x){ return x.role==='ADMIN'; });
+  // NE JAMAIS TOUCHER AU SOLDE DU CLIENT ICI
+  // Son Gain a déjà été déduit quand il a demandé le retrait
+  // On met juste VALIDÉ + on donne à ADMIN
+  if(adm){ adm.soldeRev=(adm.soldeRev||0)+r.montant; }
+  r.statut='VALIDÉ';
+  DB.archives.push({ts:Date.now(), txt:'ADMIN a VALIDÉ / DÉJÀ PAYÉ Momo RETRAIT '+r.montant+' FCFA pour '+r.gmail+' - Client NON recrédité, argent chez ADMIN'});
+  localStorage.setItem('netloto', JSON.stringify(DB));
+  updateUI(); if(typeof renderReclamations==='function') renderReclamations();
+  alert('✅ VALIDÉ '+r.montant+' FCFA\nPayé sur Momo hors appli.\nLe client ne reçoit PAS les 300 000 en retour.');
+}
+
+// On écrase TOUTES les anciennes fonctions qui remettaient l'argent
+window.validerRetrait = validerRetraitSecurise;
+window.payerGain = validerRetraitSecurise;
+window.marquerPaye = validerRetraitSecurise;
+window.marquerPayeMomo = validerRetraitSecurise;
+window.payerRetrait = validerRetraitSecurise;
+window.payerReclamation = validerRetraitSecurise;
+window.validerReclamation = function(id){
+  var r=DB.reclamations.find(function(x){ return x.id===id; });
+  if(!r) return;
+  if(r.type==='RETRAIT') return validerRetraitSecurise(id);
+  // Pour les autres types, on garde l'ancien comportement sauf gain
+  r.statut='VALIDÉ';
+  localStorage.setItem('netloto', JSON.stringify(DB));
+  if(typeof renderReclamations==='function') renderReclamations();
+};
+
+// --- CORRIGER LE CLIENT QUI A DÉJÀ REÇU 300 000 EN TROP ---
+// ADMIN : va dans Console ou appelle ça une fois pour ce client
+window.corrigerDoubleRetrait = function(client2@netloto.com, montantEnTrop){
+  var cli=DB.users.find(function(x){ return x.gmail===gmailClient; });
+  if(!cli) return alert('Client introuvable');
+  cli.soldeGain = Math.max(0, (cli.soldeGain||0) - montantEnTrop);
+  DB.archives.push({ts:Date.now(), txt:'CORRECTION ADMIN : -'+montantEnTrop+' FCFA retiré du Gain de '+gmailClient+' car double paiement Déjà Payé'});
+  localStorage.setItem('netloto', JSON.stringify(DB));
+  updateUI();
+  alert('Corrigé. Nouveau Gain de '+gmailClient+' = '+cli.soldeGain+' FCFA');
+};
 </script></body></html>
