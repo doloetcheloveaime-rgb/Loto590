@@ -693,7 +693,7 @@ window.validerReclamation = function(id){
 
 // --- CORRIGER LE CLIENT QUI A DÉJÀ REÇU 300 000 EN TROP ---
 // ADMIN : va dans Console ou appelle ça une fois pour ce client
-window.corrigerDoubleRetrait = function(client2@netloto.com, montantEnTrop){
+window.corrigerDoubleRetrait = function(client2@gmail.com, montantEnTrop){
   var cli=DB.users.find(function(x){ return x.gmail===gmailClient; });
   if(!cli) return alert('Client introuvable');
   cli.soldeGain = Math.max(0, (cli.soldeGain||0) - montantEnTrop);
