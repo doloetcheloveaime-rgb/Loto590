@@ -25,10 +25,10 @@
 .ch-jeu{min-width:160px;background:#fff;border-radius:14px;padding:12px}
 .ch-jeu b{font-size:14px}.ch-jeu small{color:#888}.ch-jeu .rouge{color:#e11d2e;font-weight:bold}
 .ch-pays{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 12px}
-.ch-pays div{background:#fff;border-radius:14px;padding:12px}
+.ch-pays div{background:#fff;border-radius:14px;padding:12px;cursor:pointer}
 .ch-pays b{font-size:14px}.ch-pays small{color:#888}
 .ch-menu4{display:flex;gap:8px;padding:6px 12px;text-align:center}
-.ch-menu4 div{flex:1;background:#fff;border-radius:14px;padding:12px 4px;font-size:13px;font-weight:bold}
+.ch-menu4 div{flex:1;background:#fff;border-radius:14px;padding:12px 4px;font-size:13px;font-weight:bold;cursor:pointer}
 .ch-bottom{position:fixed;left:0;right:0;bottom:0;background:#fff;display:flex;justify-content:space-around;padding:8px 0 10px;border-top:1px solid #ddd;z-index:50}
 .ch-bottom div{text-align:center;font-size:12px;font-weight:bold;color:#555}
 .ch-bottom .act{color:#e11d2e}.ch-coupon{background:#e11d2e;color:#fff;width:52px;height:52px;border-radius:50%;margin-top:-28px;display:flex;align-items:center;justify-content:center;font-size:20px}
@@ -43,14 +43,13 @@
 .tirageCard b{font-size:13px}.tirageCard small{color:#888}
 .tirageFoot{display:flex;justify-content:space-between;margin-top:8px;font-size:12px}
 .tirageFoot .dem{color:#888}.tirageFoot .rest{color:#e11d2e;font-weight:bold}.tirageFoot .ferme{color:#e11d2e;font-weight:bold}
-</style></head><body>
-<div id="splash" onclick="this.style.display='none'">NET LOTO<br><span style="font-size:14px;color:#fff">Chargement... Simple • Rapide • Beau</span><br><span style="font-size:12px;color:#fff">Touche pour continuer</span></div>
+</style></head><body><div id="splash" onclick="this.style.display='none'">NET LOTO<br><span style="font-size:14px;color:#fff">Chargement... Simple • Rapide • Beau</span><br><span style="font-size:12px;color:#fff">Touche pour continuer</span></div>
 <div class="menu" id="menu">
 <h3>☰ MENU <button onclick="document.getElementById('menu').style.display='none'" style="float:right;background:#fff;color:#000;border:0;border-radius:8px;padding:5px 10px">X Fermer</button></h3>
-<a href="#" onclick="show('profil')">👤 Profil</a>
-<a href="#" onclick="show('resultat')">🏆 Résultat</a>
-<a href="#" onclick="show('archive')">📁 Archive</a>
-<a href="#" onclick="show('aide')">❓ Aide</a>
+<a href="#" onclick="show('profil');return false">👤 Profil</a>
+<a href="#" onclick="show('resultat');return false">🏆 Résultat</a>
+<a href="#" onclick="show('archive');return false">📁 Archive</a>
+<a href="#" onclick="show('aide');return false">❓ Aide</a>
 </div><div class="top">
 <button onclick="document.getElementById('menu').style.display='block'">☰</button>
 <button onclick="goBack()">←</button>
@@ -68,7 +67,7 @@
 <div style="display:flex;gap:5px"><input id="cPass" type="password" placeholder="Mot de passe" style="flex:1"><button type="button" onclick="let e=document.getElementById('cPass');e.type=e.type=='password'?'text':'password'" style="padding:10px;border-radius:10px">👁️</button></div>
 <button class="btn" onclick="connecter()">CONNECTER</button>
 <p onclick="motOublie()" style="text-align:center;color:#6aa9ff;cursor:pointer;margin-top:10px"><u>Mot de passe oublié ?</u></p>
-</div><p style="text-align:center"><a href="#" onclick="toggleAuth()">Inscription / Connexion</a></p>
+</div><p style="text-align:center"><a href="#" onclick="toggleAuth();return false">Inscription / Connexion</a></p>
 <p class="small">Test ADMIN : admin@netloto.com / Admin123!</p>
 </div><div id="clientHome" class="hide">
 <div class="ch-top"><div class="ch-solde">💰 SOLDE <b id="chSolde">0</b> XOF</div></div>
@@ -77,7 +76,7 @@
 <div class="ch-actions">
 <button class="ch-depot" onclick="ouvrirDepotClient()">➕ Dépôt</button>
 <button class="ch-hist" onclick="show('archive')">⇄ Historique</button>
-</div><div class="ch-actions"><button class="ch-retrait" onclick="show('cardReclamation')" style="background:#ffe8e8">📢 Réclamation</button></div>
+</div><div class="ch-actions"><button class="ch-retrait" onclick="ouvrirRetraitClient()" style="background:#ffe8e8">📢 Réclamation</button></div>
 <div class="ch-sec"><b>⏰ Ferme bientôt</b><span id="fermeCount">--</span></div>
 <div class="ch-row" id="fermeBientot"></div>
 <div style="text-align:center;font-size:12px;color:#888;margin-top:-4px" id="fermeInfo">Clôture auto à -15 min par jeu - Ex: Jeu 20H ferme à 19H45 - Après 00H tout redémarre</div>
@@ -85,25 +84,25 @@
 <div class="ch-row" id="jeuxClotures"></div>
 <div class="ch-sec"><b>🌍 Choisir un pays</b><span> ouverts &nbsp; Voir tous ></span></div>
 <div class="ch-pays">
-<div onclick="openPays('BENIN')">🇧🇯 <b>BENIN</b><br><small>6 tirages ouverts ></small></div>
-<div onclick="openPays('COTE DIVOIRE')">🇨🇮 <b>COTE DIVOIRE</b><br><small>10 tirages ouverts ></small></div>
-<div onclick="openPays('FRANCE')">🇫🇷 <b>FRANCE</b><br><small>2 tirages ouverts ></small></div>
-<div onclick="openPays('GHANA')">🇬🇭 <b>GHANA</b><br><small>2 tirages ouverts ></small></div>
-<div onclick="openPays('NIGERIA')">🇳🇬 <b>NIGERIA</b><br><small>3 tirages ouverts ></small></div>
-<div onclick="openPays('TOGO')">🇹🇬 <b>TOGO</b><br><small>3 tirages ouverts ></small></div>
-</div><div class="ch-menu4">
-<div onclick="show('archive')">🎟️<br>Mes tickets</div>
+<div onclick="openPays('BENIN');event.stopPropagation()"><span>🇧🇯</span> <b>BENIN</b><br><small>6 tirages ouverts ></small></div>
+<div onclick="openPays('COTE DIVOIRE');event.stopPropagation()"><span>🇨🇮</span> <b>COTE DIVOIRE</b><br><small>10 tirages ouverts ></small></div>
+<div onclick="openPays('FRANCE');event.stopPropagation()"><span>🇫🇷</span> <b>FRANCE</b><br><small>2 tirages ouverts ></small></div>
+<div onclick="openPays('GHANA');event.stopPropagation()"><span>🇬🇭</span> <b>GHANA</b><br><small>2 tirages ouverts ></small></div>
+<div onclick="openPays('NIGERIA');event.stopPropagation()"><span>🇳🇬</span> <b>NIGERIA</b><br><small>3 tirages ouverts ></small></div>
+<div onclick="openPays('TOGO');event.stopPropagation()"><span>🇹🇬</span> <b>TOGO</b><br><small>3 tirages ouverts ></small></div>
+</div><div class="ch-menu4"><div onclick="show('archive')">🎟️<br>Mes tickets</div>
 <div onclick="show('resultat')">📊<br>Résultats</div>
 <div onclick="show('cardPronostic')">🔮<br>Pronostics</div>
 <div onclick="show('aide')">❓<br>Aide</div>
 </div><div id="pageJeu" class="card hide"></div>
 </div><div id="bottomNav" class="ch-bottom hide">
 <div class="act" onclick="showClientHome()">🏠<br>Accueil</div>
-<div onclick="show('cardLoto')">🎮<br>Tirages</div>
+<div onclick="ouvrirTiragesClient()">🎮<br>Tirages</div>
 <div onclick="show('couponCard')"><div class="ch-coupon">🎟️</div>Coupon</div>
 <div onclick="show('ticketsCard')">🎫<br>Tickets</div>
 <div onclick="show('cardSoldeClient')">💰<br>Solde</div>
-</div><div id="dashboard" class="hide">
+</div>
+<div id="dashboard" class="hide">
 <div class="card" id="cardTableau"><b>👑 TABLEAU DE BORD - <span id="roleTxt"></span></b><br><span id="userTxt"></span><br><br>
 <div id="adminTableau"><b>Utilisateurs :</b> <span id="nbUsers">0</span> | <b>Clients :</b> <span id="nbClients">0</span> | <b>Revendeurs :</b> <span id="nbRev">0</span><br><b>Ventes :</b> <span id="ventes">0</span> FCFA | <b>Gains :</b> <span id="gains">0</span> FCFA<br><b>Solde Caisse ADMIN :</b> <span id="caisse">0</span> FCFA
 <button class="btn orange" onclick="actualiserForcee()">🔄 ACTUALISER LE SITE</button><br><br>
@@ -117,12 +116,11 @@
 <div class="card" id="cardReclamation"><h3>📢 RÉCLAMATION - Écrire à ADMIN</h3>
 <select id="recType"><option>Recharge non reçue</option><option>Gain non payé</option><option>Retrait non reçu</option><option>Autre problème</option></select>
 <input id="recMontant" type="number" placeholder="Montant concerné (si recharge / gain)">
-<textarea id="recTexte" placeholder="Explique ton problème ici... Ex: J'ai payé 5000 au revendeur AD Paul, il ne m'a pas rechargé depuis hier"></textarea>
+<textarea id="recTexte" placeholder="Explique ton problème ici..."></textarea>
 <button class="btn red" onclick="envoyerReclamation()">📤 ENVOYER RÉCLAMATION</button>
 <div id="mesRecList"></div>
 <div id="adminRecList"></div>
-</div><div class="card" id="cardSoldeClient"><h3>💰 MON SOLDE</h3><div style="background:#fff8d6;padding:14px;border-radius:12px"><b>🎮 Solde Jeu : <span id="soldeJeuTxt">0</span> FCFA</b><br><b>🏆 Solde Gain : <span id="soldeGainTxt">0</span> FCFA</b><br><b>💰 TOTAL : <span id="soldeTotalTxt">0</span> FCFA</b></div><button class="btn green" onclick="ouvrirDepotClient()">➕ DÉPÔT - Recharger mon Solde Jeu</button></div>
-<button class="btn" onclick="show('cardRetrait')">💸 RETRAIT - Retirer mon Gain</button></div>
+</div><div class="card" id="cardSoldeClient"><h3>💰 MON SOLDE</h3><div style="background:#fff8d6;padding:14px;border-radius:12px"><b>🎮 Solde Jeu : <span id="soldeJeuTxt">0</span> FCFA</b><br><b>🏆 Solde Gain : <span id="soldeGainTxt">0</span> FCFA</b><br><b>💰 TOTAL : <span id="soldeTotalTxt">0</span> FCFA</b></div><button class="btn green" onclick="ouvrirDepotClient()">➕ DÉPÔT - Recharger mon Solde Jeu</button><button class="btn" onclick="ouvrirRetraitClient()">💸 RETRAIT - Retirer mon Gain</button></div>
 <div class="card" id="cardPronostic"><h3>🔮 Pronostic du Jour</h3><select id="prType"><option>NAP 1</option><option>NAP 2 - TWO SÛR</option><option>Permutation</option></select><input id="prNums" placeholder="Ex: 12 - 45 - 07"><button class="btn orange" onclick="publierPronostic()">PUBLIER PRONOSTIC</button><div id="prList"></div></div>
 <div class="card" id="cardVoirResultats"><button class="btn red" style="width:100%" onclick="document.getElementById('blocResultatsRev').style.display = document.getElementById('blocResultatsRev').style.display=='none' ? 'block' : 'none'">🏆 VOIR LES RÉSULTATS ET AUTRES</button></div>
 <div id="blocResultatsRev" style="display:none">
@@ -153,9 +151,8 @@
 <div class="card" id="resultat"><h3>🏆 Résultats - CLASSIQUES</h3><div class="res-top"><button class="on2">Classiques</button></div><select id="resFiltre" onchange="renderResultats()"><option value="tous">Tous les tirages</option><option value="auj">Aujourd'hui</option><option value="hier">Hier</option></select><div><b id="resCount">0 résultats</b></div><div id="resultatTxt"></div></div>
 <div class="card" id="aide"><h3></h3><div id="aideBtns"></div><div id="aideDetail" class="hide" style="background:#fff;padding:12px;border-radius:10px;margin-top:10px"><b id="aideTitre"></b><p id="aideTexte" style="color:#555"></p></div><div id="aideAdminBox" class="hide" style="background:#fff8d6;padding:12px;border-radius:10px;margin-top:10px"><b>MODIFIER AIDE (ADMIN)</b><select id="aideSel"></select><textarea id="aideInput" placeholder="Ecris ton texte ici, boss..."></textarea><button class="btn green" onclick="saveAideBoss()">Enregistrer ce texte</button></div></div>
 </div>
-<!-- TIRAGES + RETRAIT DEHORS DU BLOC ROUGE, ILS S'AFFICHENT -->
 <div class="card hide" id="cardLoto"><h3>🎮 TIRAGES - 26 JEUX</h3><p class="small">Tous nos tirages. Appuie sur une carte pour jouer. Clôturé = attend résultat, reprend après 00H.</p><div id="tiragesList" class="tirageGrid"></div></div>
-<div class="card hide" id="cardRetrait"><h3>💸 RETRAIT</h3><p class="small">Ton Gain est déduit tout de suite. Même si tu te déconnectes, ça reste déduit. ADMIN valide après t'avoir payé sur MoMo.</p><input id="retMontant" type="number" placeholder="Montant à retirer"><input id="retPays" placeholder="Pays"><input id="retMeth" placeholder="Méthode - Ex: MoMo"><button class="btn red" onclick="demandeRetrait()">DEMANDER RETRAIT</button></div>
+<div class="card hide" id="cardRetrait"><h3>💸 RETRAIT</h3><p class="small">Ton Gain est déduit tout de suite. Même si tu te déconnectes, ça reste déduit. ADMIN valide après t'avoir payé sur MoMo.</p><input id="retMontant" type="number" placeholder="Montant à retirer"><input id="retPays" placeholder="Pays"><input id="retMeth" placeholder="Méthode - Ex: MoMo"><input id="retNumero" placeholder="Numero MoMo"><button class="btn red" onclick="demandeRetraitFix()">DEMANDER RETRAIT</button></div>
 <button class="btn" onclick="showClientHome()" style="margin:12px">RETOUR ACCUEIL</button>
 </div>
 <script>const firebaseConfig={apiKey:"AIzaSyCVwcUgZe7_lrlQhzHoN2r1-_36jBIUYuo",authDomain:"netloto590.firebaseapp.com",projectId:"netloto590",storageBucket:"netloto590.firebasestorage.app",messagingSenderId:"52820714865",appId:"1:52820714865:web:b34483690d148d796402d0"};
@@ -183,10 +180,9 @@ function showDash(u){u=normUser(u); window._currentUser=u;document.getElementByI
 function cacherBlocAdmin(){let b=document.getElementById('blocPaiementAdmin');if(!b)return;let cur=window._currentUser;if(!cur){b.style.display='block';return;}let r=String(cur.role||'').toUpperCase();let isAdmin=(r==='ADMIN'||cur.isAdmin===true);b.style.display=isAdmin?'block':'none';}
 function menuAdmin(){var dash=document.getElementById('dashboard');if(!dash||document.getElementById('menuAdminBtns'))return;var div=document.createElement('div');div.id='menuAdminBtns';div.className='card';div.innerHTML="<h3>👑 MENU ADMIN</h3><div style='display:grid;grid-template-columns:1fr 1fr;gap:8px'>"+"<button class='btn' onclick=\"montrerAdmin('cardTableau')\">📊 Tableau + Caisses</button>"+"<button class='btn' onclick=\"montrerAdmin('couponCard')\">🎟️ Coupon</button>"+"<button class='btn' onclick=\"montrerAdmin('ticketsCard')\">🎫 Tickets</button>"+"<button class='btn' onclick=\"montrerAdmin('cardPublierResultat')\">🏆 Résultat</button>"+"<button class='btn' onclick=\"montrerAdmin('resultat')\">📊 Voir Résultats</button>"+"<button class='btn' onclick=\"montrerAdmin('creerRevBox')\">🧑‍💼 Créer Revendeur</button>"+"<button class='btn orange' onclick=\"montrerAdmin('cardRecharger')\">💰 Recharger</button>"+"<button class='btn' onclick=\"montrerAdmin('controle')\">🎯 Contrôle</button>"+"<button class='btn' onclick=\"montrerAdmin('cardRetrait')\">💸 Retrait</button>"+"<button class='btn' onclick=\"montrerAdmin('cardUsers')\">👥 Utilisateurs</button>"+"<button class='btn' onclick=\"montrerAdmin('archive')\">📁 Archive</button>"+"<button class='btn' onclick=\"montrerAdmin('cardContenu')\">📝 Contenu</button><button class='btn' onclick=\"montrerAdmin('cardReclamation')\">📢 Réclamation</button></div>";dash.prepend(div);var t2=['cardTableau','cardLoto','couponCard','ticketsCard','cardReclamation','cardSoldeClient','cardPronostic','cardPublierResultat','creerRevBox','cardRecharger','controle','cardRetrait','cardUsers','cardContenu','archive','profil','resultat','aide'];t2.forEach(function(x){var el=document.getElementById(x);if(el)el.style.display='none';});var ct=document.getElementById('cardTableau');if(ct)ct.style.display='block';}
 function montrerAdmin(id){var t2=['cardTableau','cardLoto','couponCard','ticketsCard','cardReclamation','cardSoldeClient','cardPronostic','cardPublierResultat','creerRevBox','cardRecharger','controle','cardRetrait','cardUsers','cardContenu','archive','profil','resultat','aide'];t2.forEach(function(x){var el=document.getElementById(x);if(el)el.style.display='none';});var br=document.getElementById('cardVoirResultats');if(br)br.style.display='none';var bloc=document.getElementById('blocResultatsRev');if(bloc)bloc.style.display=(id==='cardPublierResultat'||id==='creerRevBox'||id==='cardRecharger'||id==='controle'||id==='cardUsers'||id==='cardContenu'||id==='archive'||id==='profil'||id==='resultat'||id==='aide')?'block':'none';var el=document.getElementById(id);if(el){el.style.display='block';el.scrollIntoView({behavior:'smooth'});}if(id==='cardLoto')renderTirages();var boxRev=document.getElementById('boxSoldeRev');if(boxRev)boxRev.style.display=(window._currentUser&&window._currentUser.role==='REVENDEUR')?'block':'none';var m=document.getElementById('menuAdminBtns');if(m)m.style.display='none';if(el&&!document.getElementById('btnRetourMenu')){var b=document.createElement('button');b.id='btnRetourMenu';b.className='btn';b.innerText='⬅ RETOUR MENU ADMIN';b.onclick=function(){t2.forEach(function(x){var e=document.getElementById(x);if(e)e.style.display='none';});if(br)br.style.display='none';if(bloc)bloc.style.display='none';var mm=document.getElementById('menuAdminBtns');if(mm)mm.style.display='block';var ct=document.getElementById('cardTableau');if(ct)ct.style.display='block';b.remove();};el.prepend(b);}}
-function showClientHome(){var u=window._currentUser;if(u&&(u.role==='ADMIN'||u.role==='REVENDEUR')){showDash(u);return;}document.getElementById('clientHome').classList.remove('hide');document.getElementById('dashboard').classList.add('hide');document.getElementById('bottomNav').classList.remove('hide');window.scrollTo(0,0)}
+function showClientHome(){var u=window._currentUser;var z=document.getElementById('pageJeu');if(z){z.style.display='none';z.classList.add('hide');}if(u&&(u.role==='ADMIN'||u.role==='REVENDEUR')){showDash(u);return;}document.getElementById('clientHome').classList.remove('hide');document.getElementById('dashboard').classList.add('hide');document.getElementById('bottomNav').classList.remove('hide');window.scrollTo(0,0)}
 function show(id){
-try{
-document.getElementById('menu').style.display='none';
+try{document.getElementById('menu').style.display='none';
 var cur=window._currentUser;
 if(cur&&cur.role==='CLIENT'){
 document.getElementById('clientHome').classList.add('hide');
@@ -201,113 +197,81 @@ if(bloc)bloc.style.display=dansBloc.indexOf(id)>=0?'block':'none';
 var el=document.getElementById(id);if(el){el.style.display='block';el.scrollIntoView({behavior:'smooth'});}
 if(id==='aide')renderAideBoss();if(id==='resultat')renderResultats();if(id==='ticketsCard')renderTickets('auj');if(id==='cardReclamation')renderReclamations();if(id==='cardLoto')renderTirages();
 }catch(e){alert('Erreur show : '+e.message);}
-}              
- function somme5(arr){return arr.reduce(function(a,b){return a+(parseInt(b)||0)},0);}
+}
+function somme5(arr){return arr.reduce(function(a,b){return a+(parseInt(b)||0)},0);}
 function render(){cacherBlocAdmin();try{var nbU=document.getElementById('nbUsers');if(nbU)nbU.innerText=DB.users.length;var nbC=document.getElementById('nbClients');if(nbC)nbC.innerText=DB.users.filter(x=>x.role==='CLIENT').length;var nbR=document.getElementById('nbRev');if(nbR)nbR.innerText=DB.users.filter(x=>x.role==='REVENDEUR').length;var v=document.getElementById('ventes');if(v)v.innerText=DB.ventes;var g=document.getElementById('gains');if(g)g.innerText=DB.gains;var c=document.getElementById('caisse');if(c)c.innerText=DB.caisse;var cj=document.getElementById('caisseJeu');if(cj)cj.innerText=(DB.caisseJeuAuj||0).toLocaleString();let today=new Date().toDateString(); let y=new Date(Date.now()-86400000).toDateString();let rAuj=DB.retraits.filter(r=>new Date(r.ts).toDateString()===today).reduce((a,r)=>a+r.montant,0);let rHier=DB.retraits.filter(r=>new Date(r.ts).toDateString()===y).reduce((a,r)=>a+r.montant,0);let r7=DB.retraits.filter(r=>Date.now()-r.ts<7*86400000).reduce((a,r)=>a+r.montant,0);let e1=document.getElementById('caisseRetAuj');if(e1)e1.innerText=rAuj.toLocaleString();let e2=document.getElementById('caisseRetHier');if(e2)e2.innerText=rHier.toLocaleString();let e3=document.getElementById('caisseRet7');if(e3)e3.innerText=r7.toLocaleString();var ul=document.getElementById('usersList');if(ul)ul.innerHTML=DB.users.map(function(u){return '<div style="border-bottom:1px solid #eee;padding:8px">'+u.gmail+' - '+u.role+' - Solde: '+((u.soldeJeu||0)+(u.soldeGain||0))+' - Rev: '+(u.soldeRev||0)+' '+(u.bloque?'🔒 BLOQUE':'✅')+'<br><button onclick="bloquerUser(\''+u.gmail+'\')">Bloquer / Débloquer</button> <button onclick="supprimerUtilisateur(\''+u.wa+'\')" style="background:#c00;color:#fff;border:0;border-radius:8px;padding:6px">Supprimer</button></div>'}).join('');var al=document.getElementById('archiveList');if(al)renderArchiveFiltree();var rl=document.getElementById('revList');if(rl)rl.innerHTML=DB.revendeurs.map(function(r){return '<div>'+r.nom+' - '+r.etab+' - Code: '+r.code+'</div>'}).join('');var pr=document.getElementById('prList');if(pr)pr.innerHTML=DB.pronostics.slice(-10).reverse().map(function(p){return '<div>'+p+'</div>'}).join('');var pt=document.getElementById('profilTxt');if(pt&&window._currentUser)pt.innerText='Gmail: '+window._currentUser.gmail+' | Role: '+window._currentUser.role+' | WhatsApp: '+window._currentUser.wa;var cl=document.getElementById('contenuList');if(cl)cl.innerHTML=DB.contenus.map(function(x){return '<div>'+x+'</div>'}).join('');var cur=window._currentUser;if(cur){var s=document.getElementById('chSolde');if(s&&cur.role==='CLIENT')s.innerText=((cur.soldeJeu||0)+(cur.soldeGain||0))+' XOF';}let sj=document.getElementById('soldeJeuTxt'); if(sj&&window._currentUser) sj.innerText=(window._currentUser.soldeJeu||0).toLocaleString();let sg=document.getElementById('soldeGainTxt'); if(sg&&window._currentUser) sg.innerText=(window._currentUser.soldeGain||0).toLocaleString();let st=document.getElementById('soldeTotalTxt'); if(st&&window._currentUser) st.innerText=((window._currentUser.soldeJeu||0)+(window._currentUser.soldeGain||0)).toLocaleString();let sr=document.getElementById('soldeRevendeur'); if(sr && window._currentUser) sr.innerText=(window._currentUser.soldeRev||0).toLocaleString();renderCoupon(); renderResultats(); renderTickets('auj'); renderRetraits(); renderReclamations(); renderTirages();}catch(e){}}
 function renderReclamations(){let cur=window._currentUser; if(!cur) return;let b1=document.getElementById('mesRecList'); let b2=document.getElementById('adminRecList'); if(!b1||!b2) return;let now=Date.now();DB.reclamations=(DB.reclamations||[]).filter(r=>{if(r.statut==='Répondue'&&r.tsReponse&&now-r.tsReponse>86400000) return false;if(r.statut!=='Répondue'&&now-r.ts>7*86400000) return false;return true;});if(cur.role==='ADMIN'){b1.innerHTML='<h3>📥 TOUTES LES RÉCLAMATIONS</h3>';b2.innerHTML=DB.reclamations.length?DB.reclamations.slice().reverse().map(r=>'<div style="background:#fff;border:2px solid #e11d2e;padding:12px;border-radius:12px;margin:8px 0"><b>'+r.type+' - '+r.gmail+'</b><br><small>'+r.wa+' | '+(r.montant||'-')+'</small><br>'+r.texte+'<br><b>'+r.statut+'</b><br>'+(r.reponse?'<div style="background:#eaffea;padding:8px">'+r.reponse+'</div>':'')+(r.statut!=='Répondue'?'<input id="rep'+r.id+'" placeholder="Ta réponse"><button class="btn green" onclick="repondreReclamation('+r.id+')">✅ RÉPONDRE</button>':'<small>Répondue - disparaît après 24h</small>')+'</div>').join(''):'Aucune réclamation.';}else{let m=DB.reclamations.filter(r=>r.gmail===cur.gmail);b1.innerHTML='<h3>📋 MES RÉCLAMATIONS</h3>';b2.innerHTML=m.slice().reverse().map(r=>'<div style="background:#fff;border:1px solid #ddd;padding:10px;border-radius:10px;margin:6px 0"><b>'+r.type+' - '+r.statut+'</b><br>'+r.texte+'<br>'+(r.reponse?'<div style="background:#eaffea;padding:8px"><b>ADMIN:</b> '+r.reponse+'</div>':'<small>En attente...</small>')+'</div>').join('')||'Aucune réclamation.';}}
 function envoyerReclamation(){let cur=window._currentUser; if(!cur) return alert('Connecte-toi');let t=document.getElementById('recTexte').value.trim(); if(!t) return alert('Écris ton problème');if(!DB.reclamations)DB.reclamations=[];DB.reclamations.push({id:Date.now(),gmail:cur.gmail,wa:cur.wa,type:document.getElementById('recType').value,montant:document.getElementById('recMontant').value,texte:t,statut:'En attente',reponse:'',ts:Date.now(),tsReponse:0});arch('Réclamation: '+cur.gmail+' - '+t); document.getElementById('recTexte').value='';save(); renderReclamations(); alert('📢 ENVOYÉ !');}
 function repondreReclamation(id){let r=DB.reclamations.find(x=>x.id===id); if(!r) return;let rep=document.getElementById('rep'+id).value.trim(); if(!rep) return alert('Écris ta réponse');r.reponse=rep; r.statut='Répondue'; r.tsReponse=Date.now(); arch('Réclamation répondue: '+r.gmail);save(); renderReclamations(); alert('✅ RÉPONSE ENVOYÉE');}
- // HISTORIQUE PRIVE : CLIENT / REVENDEUR = SEULEMENT SON HISTO, ADMIN = TOUT
-function renderArchiveFiltree(){var al=document.getElementById('archiveList');if(!al)return;purgeArchives();var cur=window._currentUser;var estAdmin=cur&&cur.role==='ADMIN';let list=DB.archives.slice().reverse();if(!estAdmin&&cur){list=list.filter(function(a){var t=a.txt||'';if(t.indexOf(cur.gmail)<0) return false;var low=t.toLowerCase();if(low.indexOf('admin a ')>=0||low.indexOf('par admin')>=0) return false;if(low.indexOf('admin@netloto')>=0&&low.indexOf('retrait')<0&&low.indexOf('ticket')<0) return false;return true;});}let per=document.getElementById('periode')?document.getElementById('periode').value:'Toute periode';if(per==="Aujourd'hui")list=list.filter(a=>new Date(a.ts).toDateString()===new Date().toDateString());if(per==='Hier')list=list.filter(a=>new Date(a.ts).toDateString()===new Date(Date.now()-86400000).toDateString());if(per==='Une semaine')list=list.filter(a=>Date.now()-a.ts<7*86400000);if(per==='Un mois')list=list.filter(a=>Date.now()-a.ts<30*86400000);let rech=document.getElementById('rechArchive')?document.getElementById('rechArchive').value.trim().toLowerCase():'';if(rech&&!estAdmin){rech='';var inp=document.getElementById('rechArchive'); if(inp) inp.value='';}if(rech)list=list.filter(a=>a.txt.toLowerCase().indexOf(rech)>=0);document.getElementById('archiveDetail').innerHTML='';if(!list.length){al.innerHTML=estAdmin?'Aucune archive.':'Aucun historique pour toi pour le moment.';return;}if(!estAdmin){al.innerHTML='<div style="background:#fff8d6;padding:10px;border-radius:10px;margin-bottom:8px"><b>📁 MON HISTORIQUE - '+cur.gmail+'</b></div>'+list.map(function(a){return '<div style="background:#fff;border:1px solid #eee;padding:8px;border-radius:8px;margin:6px 0">'+a.txt+'<br><small>'+new Date(a.ts).toLocaleString()+'</small></div>';}).join('');return;}let groupes={};list.forEach(a=>{let m=a.txt.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);let cle=m?m[0]:'SYSTEME / ADMIN';if(!groupes[cle])groupes[cle]=[];groupes[cle].push(a);});al.innerHTML=Object.keys(groupes).map(k=>{let g=groupes[k];let u=DB.users.find(x=>x.gmail===k);let wa=u?u.wa:'';let nom=u?k.split('@')[0]:k;return '<div style="background:#fff;border:1px solid #eee;border-radius:12px;padding:10px;margin:8px 0"><b>👤 '+nom+'</b><br><small>'+k+' | WhatsApp: '+(wa||' - ')+' | Solde: '+(u?((u.soldeJeu||0)+(u.soldeGain||0))+' FCFA':' - ')+'</small><br><small>'+g.length+' actions - Dernier : '+new Date(g[0].ts).toLocaleString()+'</small><br><button class="btn orange" onclick="voirDetailArchive(\''+k+'\')">👁️ DÉTAIL</button></div>';}).join('');}
+ function renderArchiveFiltree(){var al=document.getElementById('archiveList');if(!al)return;purgeArchives();var cur=window._currentUser;var estAdmin=cur&&cur.role==='ADMIN';let list=DB.archives.slice().reverse();if(!estAdmin&&cur){list=list.filter(function(a){var t=a.txt||'';if(t.indexOf(cur.gmail)<0) return false;return true;});}let per=document.getElementById('periode')?document.getElementById('periode').value:'Toute periode';if(per==="Aujourd'hui")list=list.filter(a=>new Date(a.ts).toDateString()===new Date().toDateString());if(per==='Hier')list=list.filter(a=>new Date(a.ts).toDateString()===new Date(Date.now()-86400000).toDateString());if(per==='Une semaine')list=list.filter(a=>Date.now()-a.ts<7*86400000);if(per==='Un mois')list=list.filter(a=>Date.now()-a.ts<30*86400000);let rech=document.getElementById('rechArchive')?document.getElementById('rechArchive').value.trim().toLowerCase():'';if(rech&&!estAdmin){rech='';var inp=document.getElementById('rechArchive'); if(inp) inp.value='';}if(rech)list=list.filter(a=>a.txt.toLowerCase().indexOf(rech)>=0);document.getElementById('archiveDetail').innerHTML='';if(!list.length){al.innerHTML=estAdmin?'Aucune archive.':'Aucun historique pour toi pour le moment.';return;}if(!estAdmin){al.innerHTML='<div style="background:#fff8d6;padding:10px;border-radius:10px;margin-bottom:8px"><b>📁 MON HISTORIQUE - '+cur.gmail+'</b></div>'+list.map(function(a){return '<div style="background:#fff;border:1px solid #eee;padding:8px;border-radius:8px;margin:6px 0">'+a.txt+'<br><small>'+new Date(a.ts).toLocaleString()+'</small></div>';}).join('');return;}let groupes={};list.forEach(a=>{let m=a.txt.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);let cle=m?m[0]:'SYSTEME / ADMIN';if(!groupes[cle])groupes[cle]=[];groupes[cle].push(a);});al.innerHTML=Object.keys(groupes).map(k=>{let g=groupes[k];let u=DB.users.find(x=>x.gmail===k);let wa=u?u.wa:'';let nom=u?k.split('@')[0]:k;return '<div style="background:#fff;border:1px solid #eee;border-radius:12px;padding:10px;margin:8px 0"><b>👤 '+nom+'</b><br><small>'+k+' | WhatsApp: '+(wa||' - ')+' | Solde: '+(u?((u.soldeJeu||0)+(u.soldeGain||0))+' FCFA':' - ')+'</small><br><small>'+g.length+' actions - Dernier : '+new Date(g[0].ts).toLocaleString()+'</small><br><button class="btn orange" onclick="voirDetailArchive(\''+k+'\')">👁️ DÉTAIL</button></div>';}).join('');}
 function voirDetailArchive(gmail){var cur=window._currentUser;if(cur&&cur.role!=='ADMIN'&&gmail!==cur.gmail){return alert('Tu ne peux voir que TON historique.');}let list=DB.archives.slice().reverse().filter(a=>a.txt.indexOf(gmail)>=0||(gmail==='SYSTEME / ADMIN'&&!a.txt.match(/@/)));let box=document.getElementById('archiveDetail');box.innerHTML='<div style="background:#111;color:#fff;padding:12px;border-radius:12px;margin-top:10px"><b>📋 DÉTAIL COMPLET - '+gmail+'</b><br><button class="btn" onclick="document.getElementById(\'archiveDetail\').innerHTML=\'\'">❌ FERMER DÉTAIL</button></div>'+list.map(a=>'<div style="background:#fff;border:1px solid #eee;padding:8px;border-radius:8px;margin:6px 0">'+a.txt+'<br><small>'+new Date(a.ts).toLocaleString()+'</small></div>').join('');box.scrollIntoView({behavior:'smooth'});}
 function renderTickets(mode){var box=document.getElementById('ticketsList');if(!box)return;let list=DB.tickets.slice().reverse();let cur=window._currentUser;if(cur&&cur.role==='CLIENT')list=list.filter(t=>t.owner===cur.gmail);let today=new Date().toDateString();let y=new Date(Date.now()-86400000).toDateString();if(mode==='auj')list=list.filter(t=>new Date(t.ts||Date.now()).toDateString()===today);if(mode==='hier')list=list.filter(t=>new Date(t.ts||Date.now()).toDateString()===y);box.innerHTML=list.map(t=>'<div class="ticketBox">🎟️ <b>'+t.texte+'</b><br><small>'+(t.date||'')+' | '+t.owner+'</small><br>Mise: '+t.mise+' | Gain: '+t.gain+'</div>').join('')||'Aucun ticket.';['btnTickAuj','btnTickHier','btnTickTous'].forEach(id=>{let e=document.getElementById(id);if(e)e.classList.remove('on2');});let on=mode==='auj'?'btnTickAuj':mode==='hier'?'btnTickHier':'btnTickTous';let oe=document.getElementById(on);if(oe)oe.classList.add('on2');}
 function renderRetraits(){var box=document.getElementById('retraitsList');if(!box)return;if(!DB.retraits.length){box.innerHTML='Aucun retrait.';return;}box.innerHTML=DB.retraits.slice().reverse().map((r,i)=>{let idx=DB.retraits.length-1-i;return '<div style="background:#fff;border:2px solid #e11d2e;padding:12px;border-radius:12px;margin:8px 0"><b>💸 '+r.montant+' FCFA - '+r.gmail+'</b><br><small>MoMo: '+(r.momo||'-')+' | '+(r.methode||'')+' | '+new Date(r.ts).toLocaleString()+'</small><br><b>Statut: '+r.statut+'</b><br>'+(r.statut==='En attente'?'<button class="btn green" onclick="validerRetraitAdmin('+idx+')">✅ J AI PAYE SUR MoMo - VALIDER</button><button class="btn red" onclick="rejeterRetraitAdmin('+idx+')">❌ REJETER - Rendre argent</button>':'<small>Deja traite</small>')+'</div>'}).join('');}
-// FIX RETRAIT : VALIDER NE REND JAMAIS L ARGENT
-function validerRetraitAdmin(idx){let r=DB.retraits[idx];if(!r)return;if(r.statut!=='En attente')return alert('Deja traite: '+r.statut);if(!confirm('Tu confirmes que tu as DEJA paye '+r.montant+' FCFA a '+r.gmail+' sur MoMo hors de l application ?'))return;r.statut='Valide - Payé';arch('Retrait paye MoMo: '+r.gmail+' -'+r.montant+' FCFA - Gain client NON recredite');save();alert('✅ RETRAIT VALIDE ! Gain client ne remonte pas.');}
-// FIX RETRAIT : REJETER = SEUL CAS QUI REMBOURSE
+function validerRetraitAdmin(idx){let r=DB.retraits[idx];if(!r)return;if(r.statut!=='En attente')return alert('Deja traite: '+r.statut);if(!confirm('Tu confirmes que tu as DEJA paye '+r.montant+' FCFA a '+r.gmail+' sur MoMo hors de l application ?'))return;r.statut='Valide - Payé';arch('Retrait paye MoMo: '+r.gmail+' -'+r.montant+' FCFA');save();alert('✅ RETRAIT VALIDE ! Gain client ne remonte pas.');}
 async function rejeterRetraitAdmin(idx){let r=DB.retraits[idx];if(!r)return;r.statut='Rejete';let u=DB.users.find(x=>x.gmail===r.gmail);if(u){u.soldeGain=(u.soldeGain||0)+r.montant;try{await db.collection('users').doc(u.gmail).set(u);}catch(e){}}arch('Retrait rejete, argent rendu: '+r.gmail+' +'+r.montant);save();alert('Retrait rejeté, argent retourné au client.');}
 async function bloquerUser(gmail){var u=DB.users.find(x=>x.gmail==gmail);if(u){u.bloque=!u.bloque;save();alert(u.bloque?'Bloqué':'Débloqué'); try{await db.collection("users").doc(gmail).set(u);}catch(e){}}}
 function rechargerCaisse(){let m=prompt('Montant a ajouter a la Caisse ADMIN ?');if(m){DB.caisse+=parseInt(m);arch('Caisse rechargee: '+m+' - '+new Date().toLocaleString());save()}}
 async function creerRevendeur(){try{let e=document.getElementById('etab').value.trim(); let n=document.getElementById('rNom').value.trim(); let g=document.getElementById('rGmail').value.trim().toLowerCase(); let w=document.getElementById('rWa').value.trim(); let p=document.getElementById('rPass').value.trim();if(!e||!n||!g||!w||!p) return alert('Remplis TOUT');if(DB.users.find(x=>x.gmail==g)) return alert('Ce Gmail existe deja : '+g);let code='REV-'+Math.floor(10000+Math.random()*90000);DB.revendeurs.push({etab:e,nom:n,gmail:g,wa:w,pass:p,code:code,soldeRev:0});let nu=normUser({gmail:g,pass:p,wa:w,role:'REVENDEUR',soldeJeu:0,soldeGain:0,soldeRev:0,bloque:false});DB.users.push(nu); try{await db.collection('users').doc(g).set(nu);}catch(err){}arch('Revendeur cree: '+n+' '+e+' Code '+code); localStorage.setItem('netloto',JSON.stringify(DB)); save();alert('REVENDEUR CREE ✅\nGmail : '+g+'\nMot de passe : '+p+'\nCode : '+code);}catch(e){alert('Erreur creation revendeur : '+e.message);}}
-function genererCode(type){let wa=document.getElementById('rechWa').value,m=parseInt(document.getElementById('rechMontant').value||0);if(!wa||!m)return alert('Mets WhatsApp + Montant');let cur=window._currentUser;if(cur&&cur.role==='REVENDEUR'){if((cur.soldeRev||0)<m)return alert('SOLDE REVENDEUR INSUFFISANT.');cur.soldeRev-=m;let u2=DB.users.find(x=>x.gmail===cur.gmail);if(u2)u2.soldeRev=cur.soldeRev;}if(cur&&cur.role==='ADMIN'){if(DB.caisse<m)return alert('Caisse ADMIN insuffisante');DB.caisse-=m;}let code='NET-'+Math.floor(10000+Math.random()*90000);DB.codes[code]={wa:wa,montant:m,type:type};arch('Code genere: '+type+' '+wa+' '+m+' Code '+code+' par '+(cur?cur.gmail:''));save();document.getElementById('rechMsg').innerHTML='Code <b>'+code+'</b> pour '+type+' - '+m+' FCFA';window.open('https://wa.me/22897643057?text='+encodeURIComponent('Code NET LOTO pour '+wa+' : '+code+' Montant: '+m+' FCFA.'),'_blank')}
+ function genererCode(type){let wa=document.getElementById('rechWa').value,m=parseInt(document.getElementById('rechMontant').value||0);if(!wa||!m)return alert('Mets WhatsApp + Montant');let cur=window._currentUser;if(cur&&cur.role==='REVENDEUR'){if((cur.soldeRev||0)<m)return alert('SOLDE REVENDEUR INSUFFISANT.');cur.soldeRev-=m;let u2=DB.users.find(x=>x.gmail===cur.gmail);if(u2)u2.soldeRev=cur.soldeRev;}if(cur&&cur.role==='ADMIN'){if(DB.caisse<m)return alert('Caisse ADMIN insuffisante');DB.caisse-=m;}let code='NET-'+Math.floor(10000+Math.random()*90000);DB.codes[code]={wa:wa,montant:m,type:type};arch('Code genere: '+type+' '+wa+' '+m+' Code '+code+' par '+(cur?cur.gmail:''));save();document.getElementById('rechMsg').innerHTML='Code <b>'+code+'</b> pour '+type+' - '+m+' FCFA';window.open('https://wa.me/22897643057?text='+encodeURIComponent('Code NET LOTO pour '+wa+' : '+code+' Montant: '+m+' FCFA.'),'_blank')}
 function validerCode(){let c=document.getElementById('codeClient').value;let info=DB.codes[c];if(!info)return alert('Code faux');let u=DB.users.find(x=>x.wa==info.wa);if(u){if(info.type=='client'){u.soldeJeu+=info.montant}else{u.soldeRev+=info.montant}DB.ventes+=info.montant;arch('Recharge validee: '+info.type+' '+info.wa+' '+info.montant+' Code '+c);delete DB.codes[c];save();alert('SOLDE VALIDE ! '+info.montant+' FCFA ajoute.'); try{db.collection("users").doc(u.gmail).set(u);}catch(e){}}else alert('Utilisateur introuvable')}
 function publierPronostic(){let t=document.getElementById('prType').value,n=document.getElementById('prNums').value;if(!n)return alert('Mets les numeros');DB.pronostics.push(t+': '+n+' - '+new Date().toLocaleDateString());save();alert('Pronostic publie !')}
 function parseNums(str){return (str||'').split(/[-, ]+/).filter(x=>x!=='').map(x=>parseInt(x)||0).slice(0,5);}
 function publierResultat(){let j=document.getElementById('rJeu').value;let d=document.getElementById('rDate').value||new Date().toISOString().slice(0,10);let h=document.getElementById('rHeure')?document.getElementById('rHeure').value:'18:00';let ti=document.getElementById('rTirage').value;let no=document.getElementById('rNormal').value;let doub=document.getElementById('rDouble').value;let ty=document.getElementById('rType').value;if(!j)return alert('Choisis Pays + Jeu');if(!no)return alert('Mets les Numéros WIN');let win=parseNums(no);let mac=parseNums(doub);let totalWin=somme5(win);let totalMac=somme5(mac);DB.resultats.push({jeu:j,date:d,heure:h,tirage:ti,win:win,mac:mac,totalWin:totalWin,totalMac:totalMac,type:ty,ts:Date.now()});arch('Resultat publie: '+j+' WIN '+win.join('-')+' TOTAL '+totalWin);save();alert('Resultat publie ! '+j+' - TOTAL WIN: '+totalWin);}
 function publierResultatsMasse(){let txt=document.getElementById('rMasse').value;if(!txt)return alert('Colle tes lignes');let lignes=txt.split('\n').filter(l=>l.trim());let ok=0;lignes.forEach(l=>{let p=l.split('|').map(s=>s.trim());if(p.length<3)return;let win=parseNums(p[3]||p[2]);let mac=parseNums(p[4]||'');DB.resultats.push({jeu:p[0]+' | '+p[1],date:p[2]||new Date().toISOString().slice(0,10),heure:'18:00',tirage:'',win:win,mac:mac,totalWin:somme5(win),totalMac:somme5(mac),type:'Normale Publiée',ts:Date.now()});ok++;});save();alert(ok+' résultats ajoutés !');}
 function drapeauPour(jeu){if(jeu.includes('Bénin'))return '🇧🇯';if(jeu.includes('Côte'))return '🇨🇮';if(jeu.includes('Togo'))return '🇹🇬';if(jeu.includes('Nigéria'))return '🇳🇬';if(jeu.includes('France'))return '🇫🇷';if(jeu.includes('Ghana'))return '🇬🇭';return '🎰';}
-function renderResultats(){let box=document.getElementById('resultatTxt');if(!box)return;let f=document.getElementById('resFiltre')?document.getElementById('resFiltre').value:'tous';let list=DB.resultats.slice().reverse();if(f==='auj')list=list.filter(r=>new Date(r.ts).toDateString()===new Date().toDateString());if(f==='hier')list=list.filter(r=>new Date(r.ts).toDateString()===new Date(Date.now()-86400000).toDateString());let cnt=document.getElementById('resCount');if(cnt)cnt.innerText=DB.resultats.length+' résultats';let resL=document.getElementById('resList');if(resL)resL.innerHTML='Total publiés : '+DB.resultats.length;box.innerHTML=list.map(r=>{let win=r.win||parseNums(r);let mac=r.mac||[];return '<div class="res-card"><div class="res-head"><span>'+drapeauPour(r.jeu||'')+' '+(r.jeu||'')+'</span><span>à '+(r.heure||'')+'</span></div><small>'+(r.date||'')+' | Tirage '+(r.tirage||'')+'</small><div><b>WIN</b><div class="res-num">'+win.map(n=>'<span>'+n+'</span>').join('')+'<span class="tot">TOTAL '+(r.totalWin!==undefined?r.totalWin:somme5(win))+'</span></div></div><div><b>MAC</b><div class="res-num">'+(mac.length?mac.map(n=>'<span>'+n+'</span>').join(''):'<span>-</span><span>-</span><span>-</span><span>-</span><span>-</span>')+'<span class="tot">TOTAL '+(r.totalMac!==undefined?r.totalMac:somme5(mac))+'</span></div></div><div class="res-line"><span>TOTAL '+(r.totalWin!==undefined?r.totalWin:somme5(win))+'</span><span>BONUS -</span></div></div>'}).join('')||'Aucun résultat';}
+function renderResultats(){let box=document.getElementById('resultatTxt');if(!box)return;let f=document.getElementById('resFiltre')?document.getElementById('resFiltre').value:'tous';let list=DB.resultats.slice().reverse();if(f==='auj')list=list.filter(r=>new Date(r.ts).toDateString()===new Date().toDateString());if(f==='hier')list=list.filter(r=>new Date(r.ts).toDateString()===new Date(Date.now()-86400000).toDateString());let cnt=document.getElementById('resCount');if(cnt)cnt.innerText=DB.resultats.length+' résultats';let resL=document.getElementById('resList');if(resL)resL.innerHTML='Total publiés : '+DB.resultats.length;box.innerHTML=list.map(r=>{let win=r.win||parseNums(r);let mac=r.mac||[];return '<div class="res-card"><div class="res-head"><span>'+drapeauPour(r.jeu||'')+' '+(r.jeu||'')+'</span><span>à '+(r.heure||'')+'</span></div><small>'+(r.date||'')+' | Tirage '+(r.tirage||'')+'</small><div><b>WIN</b><div class="res-num">'+win.map(n=>'<span>'+n+'</span>').join('')+'<span class="tot">TOTAL '+(r.totalWin!==undefined?r.totalWin:somme5(win))+'</span></div></div><div><b>MAC</b><div class="res-num">'+(mac.length?mac.map(n=>'<span>'+n+'</span>').join(''):'<span>-</span><span>-</span><span>-</span><span>-</span><span>-</span>')+'<span class="tot">TOTAL '+(r.totalMac!==undefined?r.totalMac:somme5(mac))+'</span></div></div></div>'}).join('')||'Aucun résultat';}
 function renderCoupon(){let box=document.getElementById('couponList');if(!box)return;let tot=DB.coupon.reduce((a,c)=>a+c.mise,0);let gain=DB.coupon.reduce((a,c)=>a+(parseInt(String(c.gain).replace(/\D/g,''))||0),0);box.innerHTML=DB.coupon.map((c,i)=>'<div class="ticketBox">🎟️ '+c.texte+' | Mise '+c.mise+' | Gain '+c.gain+' <button onclick="retirerCoupon('+i+')">X</button></div>').join('')||'Coupon vide. Ajoute des jeux, puis valide 1 seul ticket.';let t=document.getElementById('couponTotal');if(t)t.innerText=tot.toLocaleString();let gg=document.getElementById('couponGain');if(gg)gg.innerText=gain.toLocaleString();}
 function retirerCoupon(i){DB.coupon.splice(i,1);save();}
 function viderCoupon(){DB.coupon=[];save();}
-function validerCouponComplet(){let cur=window._currentUser;if(!cur)return alert('Connecte-toi');if(!DB.coupon.length)return alert('Coupon vide. Ajoute d\'abord un jeu.');let tot=DB.coupon.reduce((a,c)=>a+c.mise,0);let gainTxt=DB.coupon.map(c=>c.gain).join(' + ');if((cur.soldeJeu||0)<tot)return alert('SOLDE INSUFFISANT. Solde Jeu = '+(cur.soldeJeu||0)+' - Coupon = '+tot+' - Recharge d\'abord.');cur.soldeJeu-=tot;let u2=DB.users.find(x=>x.gmail===cur.gmail);if(u2)u2.soldeJeu=cur.soldeJeu;DB.caisseJeuAuj=(DB.caisseJeuAuj||0)+tot;DB.ventes+=tot;let texteCoupon=DB.coupon.map(c=>c.texte).join(' | ');DB.tickets.push({owner:cur.gmail,texte:'TICKET COMPLET : '+texteCoupon,mise:tot,gain:gainTxt,date:new Date().toLocaleString(),ts:Date.now()});arch('Ticket validé: '+cur.gmail+' Mise '+tot+' - '+texteCoupon);DB.coupon=[];save();if(typeof syncUserToCloud==='function') syncUserToCloud(cur);alert('🎟️ TICKET COMPLET VALIDÉ !\nMise '+tot+' prélevée.\nNouveau Solde Jeu = '+cur.soldeJeu+' FCFA.');show('ticketsCard');}
- function ticketNums(t){let m=(t.texte||'').match(/NUMEROS:\s*([0-9\-\s]+)/);if(!m)return[];return m[1].split(/[- ]+/).filter(x=>x!=='').map(x=>x.padStart(2,'0'));}
-function ticketEstGagnant(t){if(!DB.resultats.length)return false;let nums=ticketNums(t);if(!nums.length)return false;let win=DB.resultats[DB.resultats.length-1].win||[];let winTxt=win.map(n=>String(n).padStart(2,'0'));let bons=nums.filter(n=>winTxt.includes(n));return bons.length>=2;}
-function faireControle(){let box=document.getElementById('controleList');if(!box)return;if(!DB.tickets.length){box.innerHTML='Aucun ticket';return;}let der=DB.resultats.length?DB.resultats[DB.resultats.length-1]:null;box.innerHTML='<b>Dernier resultat : '+(der?der.jeu+' WIN '+(der.win||[]).join('-'):'Aucun resultat publie')+'</b><br><br>'+DB.tickets.map(function(t,i){let g=ticketEstGagnant(t);return '<div style="background:#fff;border:1px solid #eee;padding:10px;border-radius:10px;margin:6px 0"><b>'+(g?'🎉 GAGNANT':'❌ PERDU')+'</b> '+(t.payé?'✅ DEJA PAYE':'')+'<br>'+t.texte+'<br><small>'+t.owner+' | Gain prevu : '+t.gain+'</small></div>'}).join('');}
+function validerCouponComplet(){let cur=window._currentUser;if(!cur)return alert('Connecte-toi');if(!DB.coupon.length)return alert('Coupon vide. Ajoute d\'abord un jeu.');let tot=DB.coupon.reduce((a,c)=>a+c.mise,0);let gainTxt=DB.coupon.map(c=>c.gain).join(' + ');if((cur.soldeJeu||0)<tot)return alert('SOLDE INSUFFISANT. Solde Jeu = '+(cur.soldeJeu||0)+' - Coupon = '+tot+' - Recharge d\'abord.');cur.soldeJeu-=tot;let u2=DB.users.find(x=>x.gmail===cur.gmail);if(u2)u2.soldeJeu=cur.soldeJeu;DB.caisseJeuAuj=(DB.caisseJeuAuj||0)+tot;DB.ventes+=tot;let texteCoupon=DB.coupon.map(c=>c.texte).join(' | ');DB.tickets.push({owner:cur.gmail,texte:'TICKET COMPLET : '+texteCoupon,mise:tot,gain:gainTxt,date:new Date().toLocaleString(),ts:Date.now(),coupon:JSON.parse(JSON.stringify(DB.coupon))});arch('Ticket validé: '+cur.gmail+' Mise '+tot+' - '+texteCoupon);DB.coupon=[];save();if(typeof syncUserToCloud==='function') syncUserToCloud(cur);alert('🎟️ TICKET COMPLET VALIDÉ !\nMise '+tot+' prélevée.\nNouveau Solde Jeu = '+cur.soldeJeu+' FCFA.');show('ticketsCard');}
+function ticketNums(t){let m=(t.texte||'').match(/NUMEROS:\s*([0-9\-\s]+)/);if(!m)return[];return m[1].split(/[- ]+/).filter(x=>x!=='').map(x=>x.padStart(2,'0'));}
+var TABLE_CHANCE_PLUS={2:{2:8000,3:175000},3:{2:4000,3:40000,4:1000000},4:{2:3000,3:12000,4:300000,5:5000000}};
+function gainChancePlus(nbChoisis,nbBons,mise){mise=parseInt(mise||0)||0;var table=TABLE_CHANCE_PLUS[nbChoisis]||TABLE_CHANCE_PLUS[4];var base=table[nbBons]||0;if(!base)return 0;return Math.round(base*mise/100);}
+function gainMaxChancePlus(nbChoisis,mise){var table=TABLE_CHANCE_PLUS[nbChoisis]||TABLE_CHANCE_PLUS[4];var max=0;Object.keys(table).forEach(k=>{if(table[k]>max)max=table[k];});return Math.round(max*parseInt(mise||0)/100);}
+function detailChancePlus(nbChoisis,mise){var table=TABLE_CHANCE_PLUS[nbChoisis]||TABLE_CHANCE_PLUS[4];var h='<div style="background:#fff8d6;padding:8px;border-radius:8px"><b>DETAIL GAINS - Chance + '+nbChoisis+' lignes - Mise '+mise+'</b><br>';Object.keys(table).forEach(function(k){var g=Math.round(table[k]*mise/100);h+=k+' bons = <b>'+g.toLocaleString()+' XOF</b><br>';});h+='</div>';return h;}
+ function gainReelTicket(t){if(!DB.resultats.length)return 0;let der=DB.resultats[DB.resultats.length-1];let win=(der.win||[]).map(n=>String(n).padStart(2,'0'));let nums=ticketNums(t);if(!nums.length)return 0;let bons=nums.filter(n=>win.includes(n)).length;let isChance=(t.texte||'').indexOf('Chance')>=0;if(isChance){let nbC=2;let m=t.texte.match(/Chance \+ : (\d+)/);if(m)nbC=parseInt(m[1]);let mm=t.texte.match(/NUMEROS:.*?Mise (\d+)/);let mise=mm?parseInt(mm[1]):t.mise;return gainChancePlus(nbC,bons,mise);}let g=parseInt(String(t.gain||'').replace(/\D/g,''))||0;return bons>=2?g:0;}
+function ticketEstGagnant(t){return gainReelTicket(t)>0;}
+function faireControle(){let box=document.getElementById('controleList');if(!box)return;if(!DB.tickets.length){box.innerHTML='Aucun ticket';return;}let der=DB.resultats.length?DB.resultats[DB.resultats.length-1]:null;box.innerHTML='<b>Dernier resultat : '+(der?der.jeu+' WIN '+(der.win||[]).join('-'):'Aucun resultat publie')+'</b><br><br>'+DB.tickets.map(function(t,i){let g=ticketEstGagnant(t);return '<div style="background:#fff;border:1px solid #eee;padding:10px;border-radius:10px;margin:6px 0"><b>'+(g?'🎉 GAGNANT - Gain reel '+gainReelTicket(t).toLocaleString()+' FCFA':'❌ PERDU')+'</b> '+(t.payé?'✅ DEJA PAYE':'')+'<br>'+t.texte+'<br><small>'+t.owner+' | Gain prevu : '+t.gain+'</small></div>'}).join('');}
 function validerTickets(){if(!DB.tickets.length)return alert('Aucun ticket');DB.tickets.forEach(t=>{t.valide=true});save();alert('Tickets valides ✅ Maintenant appuie sur PAYER pour verser les gains.');faireControle();}
-async function payerGains(){try{if(!DB.tickets.length)return alert('Aucun ticket');let payes=0,total=0;for(let t of DB.tickets){if(t.payé)continue;if(!ticketEstGagnant(t))continue;let gain=parseInt(String(t.gain||'').replace(/\D/g,''))||0;if(!gain)continue;let u=DB.users.find(x=>x.gmail===t.owner);if(!u)continue;u.soldeGain=(u.soldeGain||0)+gain;DB.caisse=(DB.caisse||0)-gain;if(window._currentUser&&window._currentUser.gmail===u.gmail)window._currentUser.soldeGain=u.soldeGain;try{await db.collection('users').doc(u.gmail).set(u);}catch(e){}t.payé=true;payes++;total+=gain;}if(!payes)return alert('Aucun nouveau gain a payer.');save();faireControle();alert('✅ PAIEMENT GAIN REUSSI !\n'+payes+' gagnant(s)\nTotal verse : '+total+' FCFA\nCaisse ADMIN nouvelle : '+DB.caisse+' FCFA');}catch(e){alert('Erreur paiement : '+e.message);}}
-// --- DEMANDE RETRAIT CORRIGEE : DEDUIT PARTOUT + FIREBASE, NE REVIENT PLUS APRES DECONNEXION ---
-async function demandeRetrait(){try{let m=parseInt(document.getElementById('retMontant').value||0);if(!m)return alert('Mets le montant');if(m<500) return alert('Minimum retrait 500 FCFA');let cur=window._currentUser;if(!cur)return alert('Connecte-toi');let vrai=DB.users.find(x=>x.gmail===cur.gmail);if(!vrai) return alert('User introuvable');if((vrai.soldeGain||0)<m)return alert('Solde Gain insuffisant. Ton Solde Gain = '+(vrai.soldeGain||0));let momo=prompt('Ton Numero MoMo ?');if(!momo)return;vrai.soldeGain=Math.max(0,(vrai.soldeGain||0)-m);cur.soldeGain=vrai.soldeGain;DB.retraits.push({gmail:cur.gmail,montant:m,momo:momo,pays:document.getElementById('retPays')?document.getElementById('retPays').value:'',methode:document.getElementById('retMeth')?document.getElementById('retMeth').value:'',statut:'En attente',ts:Date.now()});arch('Retrait demande: '+cur.gmail+' MoMo '+momo+' Montant '+m+' - Gain deduit, reste '+vrai.soldeGain);localStorage.setItem('netloto',JSON.stringify(DB));try{await db.collection('users').doc(vrai.gmail).set(vrai);}catch(e){console.log('Sync retrait Firebase:',e.message);}render();alert('Demande de retrait envoyée : '+m+' FCFA\nTon Gain est maintenant '+vrai.soldeGain+' FCFA\nMeme si tu te deconnectes, ca reste. Si pas validé en 7 jours, rejet auto.');}catch(e){alert('Erreur retrait: '+e.message);}}
+async function payerGains(){try{if(!DB.tickets.length)return alert('Aucun ticket');let payes=0,total=0;for(let t of DB.tickets){if(t.payé)continue;let gain=gainReelTicket(t);if(!gain)continue;let u=DB.users.find(x=>x.gmail===t.owner);if(!u)continue;u.soldeGain=(u.soldeGain||0)+gain;DB.caisse=(DB.caisse||0)-gain;if(window._currentUser&&window._currentUser.gmail===u.gmail)window._currentUser.soldeGain=u.soldeGain;try{await db.collection('users').doc(u.gmail).set(u);}catch(e){}t.payé=true;t.gainPaye=gain;payes++;total+=gain;}if(!payes)return alert('Aucun nouveau gain a payer.');save();faireControle();alert('✅ PAIEMENT GAIN REUSSI !\n'+payes+' gagnant(s)\nTotal verse : '+total+' FCFA');}catch(e){alert('Erreur paiement : '+e.message);}}
+async function demandeRetrait(){return demandeRetraitFix();}
+async function demandeRetraitFix(){try{var m=parseInt(document.getElementById('retMontant').value||0);var pays=document.getElementById('retPays')?document.getElementById('retPays').value:'';var meth=document.getElementById('retMeth')?document.getElementById('retMeth').value:'MoMo';var momo=document.getElementById('retNumero')?document.getElementById('retNumero').value.trim():'';if(!momo){momo=prompt('Ton Numero MoMo ?');if(!momo)return;}if(!m) return alert('Mets le montant');if(m<500) return alert('Minimum 500 FCFA');var cur=window._currentUser; if(!cur) return alert('Connecte-toi');var vrai=DB.users.find(function(x){return x.gmail===cur.gmail;});if(!vrai) return alert('User introuvable');if((vrai.soldeGain||0)<m) return alert('Gain insuffisant. Tu as '+(vrai.soldeGain||0));vrai.soldeGain=Math.max(0,(vrai.soldeGain||0)-m);cur.soldeGain=vrai.soldeGain;DB.retraits.push({gmail:cur.gmail,montant:m,momo:momo,pays:pays,methode:meth,statut:'En attente',ts:Date.now()});arch('Retrait demande: '+cur.gmail+' MoMo '+momo+' Montant '+m+' - Gain deduit, reste '+vrai.soldeGain);localStorage.setItem('netloto',JSON.stringify(DB));try{await db.collection('users').doc(vrai.gmail).set(vrai);}catch(e){}if(typeof render==='function') render();alert('Demande envoyee : '+m+' FCFA. Ton Gain est maintenant '+vrai.soldeGain+' FCFA.');var z=document.getElementById('pageJeu');if(z)z.style.display='none';}catch(e){ alert('Erreur retrait: '+e.message); }}
+function ouvrirRetraitClient(){var zone=document.getElementById('pageJeu');var home=document.getElementById('clientHome');if(home)home.classList.remove('hide');var dash=document.getElementById('dashboard');if(dash){dash.classList.add('hide');dash.style.display='none';}var bottom=document.getElementById('bottomNav');if(bottom)bottom.classList.remove('hide');if(!zone)return alert('pageJeu introuvable');zone.classList.remove('hide');zone.style.display='block';var cur=window._currentUser;var gain=cur?(cur.soldeGain||0):0;zone.innerHTML='<h3>💸 RETRAIT</h3>'+'<div style="background:#fff8d6;padding:10px;border-radius:10px">Ton Solde Gain : <b>'+gain+' FCFA</b><br><small>Il sera deduit tout de suite.</small></div>'+'<label>Montant a retirer</label><input id="retMontant" type="number" placeholder="Ex: 5000">'+'<label>Pays</label><input id="retPays" placeholder="Ex: Togo">'+'<label>Methode</label><input id="retMeth" placeholder="Ex: MoMo">'+'<label>Numero MoMo</label><input id="retNumero" placeholder="Ex: 90 12 34 56">'+'<button class="btn red" onclick="demandeRetraitFix()">DEMANDER RETRAIT</button>'+'<button class="btn" onclick="document.getElementById(\'pageJeu\').style.display=\'none\'">⬅ RETOUR ACCUEIL</button>';zone.scrollIntoView({behavior:'smooth'});}
 function enregistrerPaiement(){let n=document.getElementById('payNom').value,m=document.getElementById('payMontant').value;if(!n||!m)return alert('Mets Nom + Montant');arch('Paiement MoMo: '+n+' '+m+' - '+new Date().toLocaleString());save();alert('Paiement enregistre !')}
 function ajoutContenu(){let t=document.getElementById('contenuTxt').value;if(!t)return;DB.contenus.push(t);save()}
 function modifContenu(){alert('Contenu modifie')}
 function suppContenu(){DB.contenus=[];save()}
-var NB_C=3,NB_P=3,NB_B=3,MODE_A="Simple",PN_MODE="DIRECT",TWO_PARI="DIRECT";
+ var NB_C=3,NB_P=3,NB_B=3,MODE_A="Simple",PN_MODE="DIRECT",TWO_PARI="DIRECT";
 var C37=["01-10","02-20","03-30","04-40","05-50","06-60","07-70","08-80","09-90","12-21","13-31","14-41","15-51","16-61","17-71","18-81","23-32","24-42","25-52","26-62","27-72","28-82","34-43","35-53","36-63","37-73","38-83","45-54","46-64","47-74","48-84","56-65","57-75","58-85","67-76","68-86","78-87"];
 var C53=C37.concat(["01-11","10-11","02-22","20-22","03-33","30-33","04-44","40-44","05-55","50-55","06-66","60-66","07-77","70-77","08-88","80-88"]);
 var C45=[];for(var cc=1;cc<=45;cc++){var a=("0"+cc).slice(-2);C45.push(a+"-"+(cc+45));}
-function getAnag(){if(MODE_A==="Complet")return C53;if(MODE_A==="Canta")return C45;return C37;}function chgNB(t,d){if(t==='C'){NB_C+=d;if(NB_C<2)NB_C=2;if(NB_C>5)NB_C=5;}if(t==='P'){NB_P+=d;if(NB_P<2)NB_P=2;if(NB_P>15)NB_P=15;}if(t==='B'){NB_B+=d;if(NB_B<1)NB_B=1;if(NB_B>45)NB_B=45;}renderJeu();}
+function getAnag(){if(MODE_A==="Complet")return C53;if(MODE_A==="Canta")return C45;return C37;}
+function chgNB(t,d){if(t==='C'){NB_C+=d;if(NB_C<2)NB_C=2;if(NB_C>4)NB_C=4;}if(t==='P'){NB_P+=d;if(NB_P<2)NB_P=2;if(NB_P>15)NB_P=15;}if(t==='B'){NB_B+=d;if(NB_B<1)NB_B=1;if(NB_B>45)NB_B=45;}renderJeu();}
 function chgAnag(m){MODE_A=m;renderJeu();}
-function estFerme(j){
-var now=new Date();var nowMin=now.getHours()*60+now.getMinutes();
-var cloture=j.heure*60-15; if(cloture<0)cloture+=1440;
-if(nowMin>=cloture) return true;
-return false;
-}
-function tempsReprise(j){
-var now=new Date();var nowMin=now.getHours()*60+now.getMinutes();
-var tirage=j.heure*60; if(j.heure===24) tirage=1440;
-var rest=0;
-if(nowMin>=tirage){ rest=(1440-nowMin)+15; }
-else{ rest=tirage-nowMin; }
-var h=Math.floor(rest/60); var m=rest%60;
-if(h===0) return m+' min';
-return h+'h '+(m<10?'0':'')+m;
-}
-function texteRestant(j){
-var now=new Date();var nowMin=now.getHours()*60+now.getMinutes();
-var cl=j.heure*60-15; if(cl<0)cl+=1440;
-var rest=cl-nowMin; if(rest<0)rest+=1440;
-var h=Math.floor(rest/60); var m=rest%60;
-if(h===0) return m+' min';
-return h+'h'+(m<10?'0':'')+m;
-}
-function renderTirages(){
-var box=document.getElementById('tiragesList');if(!box)return;
-if(typeof JEUX_HORAIRE==='undefined'||!JEUX_HORAIRE.length){box.innerHTML='Aucun jeu';return;}
-box.innerHTML=JEUX_HORAIRE.map(function(j){
-var ferme=estFerme(j);
-var dem=heureCloture(j.heure).replace('H',':');
-var foot=ferme?'<span class="ferme">🔒 CLÔTURÉ - Reprend dans '+tempsReprise(j)+'</span>':'<span class="rest">'+texteRestant(j)+'</span>';
-return '<div class="tirageCard" onclick="openJeuPays(\''+j.pays+'\',\''+j.nom+'\')"><b>'+drapeauPays(j.pays)+' '+j.nom+'</b><br><small>Tirage '+j.heure+'H</small><div class="tirageFoot"><span class="dem">Dem. '+dem+'</span>'+foot+'</div><small style="color:#e11d2e">👆 Appuie pour jouer</small></div>';
-}).join('');
-}
+function estFerme(j){var now=new Date();var nowMin=now.getHours()*60+now.getMinutes();var cloture=j.heure*60-15; if(cloture<0)cloture+=1440;if(nowMin>=cloture) return true;return false;}
+function tempsReprise(j){var now=new Date();var nowMin=now.getHours()*60+now.getMinutes();var tirage=j.heure*60; if(j.heure===24) tirage=1440;var rest=0;if(nowMin>=tirage){ rest=(1440-nowMin)+15; }else{ rest=tirage-nowMin; }var h=Math.floor(rest/60); var m=rest%60;if(h===0) return m+' min';return h+'h '+(m<10?'0':'')+m;}
+function texteRestant(j){var now=new Date();var nowMin=now.getHours()*60+now.getMinutes();var cl=j.heure*60-15; if(cl<0)cl+=1440;var rest=cl-nowMin; if(rest<0)rest+=1440;var h=Math.floor(rest/60); var m=rest%60;if(h===0) return m+' min';return h+'h'+(m<10?'0':'')+m;}
+function renderTirages(){var box=document.getElementById('tiragesList');if(!box)return;if(typeof JEUX_HORAIRE==='undefined'||!JEUX_HORAIRE.length){box.innerHTML='Aucun jeu';return;}box.innerHTML=JEUX_HORAIRE.map(function(j){var ferme=estFerme(j);var dem=heureCloture(j.heure).replace('H',':');var foot=ferme?'<span class="ferme">🔒 CLÔTURÉ - Reprend dans '+tempsReprise(j)+'</span>':'<span class="rest">'+texteRestant(j)+'</span>';return '<div class="tirageCard" onclick="openJeuPays(\''+j.pays+'\',\''+j.nom+'\')"><b>'+drapeauPays(j.pays)+' '+j.nom+'</b><br><small>Tirage '+j.heure+'H</small><div class="tirageFoot"><span class="dem">Dem. '+dem+'</span>'+foot+'</div><small style="color:#e11d2e">👆 Appuie pour jouer</small></div>';}).join('');}
+function ouvrirTiragesClient(){var zone=document.getElementById('pageJeu');var home=document.getElementById('clientHome');if(home)home.classList.remove('hide');var dash=document.getElementById('dashboard');if(dash){dash.classList.add('hide');dash.style.display='none';}var bottom=document.getElementById('bottomNav');if(bottom)bottom.classList.remove('hide');if(!zone)return alert('pageJeu introuvable');zone.classList.remove('hide');zone.style.display='block';zone.innerHTML='<h3>🎲 TIRAGES - 26 JEUX</h3><div id="listeTirages"></div><button class="btn" onclick="document.getElementById(\'pageJeu\').style.display=\'none\'">⬅ RETOUR ACCUEIL</button>';var liste=document.getElementById('listeTirages');var jeux=JEUX_HORAIRE||[];if(!jeux.length){liste.innerHTML='<p>Jeux en chargement, re-essaie...</p>';return;}var html='';jeux.forEach(function(j){html+='<button class="btn" style="text-align:left;margin:4px 0" onclick="openJeuPays(\''+j.pays+'\',\''+j.nom+'\')">🎲 '+j.pays+' - '+j.nom+' '+j.heure+'H<br><small>APPUYE POUR JOUER</small></button>';});liste.innerHTML=html;zone.scrollIntoView({behavior:'smooth'});}
 function openPays(pays){
-var jeu=document.getElementById('pageJeu');jeu.classList.remove('hide');jeu.style.display='block';
+if(window.event)window.event.stopPropagation();
+var home=document.getElementById('clientHome');if(home)home.classList.remove('hide');
+var dash=document.getElementById('dashboard');if(window._currentUser&&window._currentUser.role==='CLIENT'){if(dash){dash.classList.add('hide');dash.style.display='none';}var bottom=document.getElementById('bottomNav');if(bottom)bottom.classList.remove('hide');}
+var jeu=document.getElementById('pageJeu');if(!jeu)return alert('pageJeu introuvable');jeu.classList.remove('hide');jeu.style.display='block';
 var jeuxParPays={'BENIN':['Bénin 08H','Bénin 11H','Bénin 14H','Bénin 18H','Bénin 20H','Bénin 00H'],'COTE DIVOIRE':['DIGITAL 6H','DIGITAL 7H','DIGITAL 8H','PREMIERE HEURE 10H','EMMERGENCE 13H','SIKA 16H','AFTERWORK 17H','DIGITAL 21H','DIGITAL 22H','DIGITAL 23H'],'FRANCE':['NICE 12H','TOULOUSE 22H'],'GHANA':['NOOM RUSH 13H','LUCKY TUESDAY'],'NIGERIA':['REDEMPTION 15H','NEWDAWN 17H','DESTINY 21H'],'TOGO':['ESPOIR 9H','AGA 13H','AGA 18H']};
 var liste=jeuxParPays[pays]||['Loto '+pays+' 10h'];
 var html="<h3>"+pays+" - "+liste.length+" jeux ouverts</h3><small>Choisis un jeu, boss.</small>";
-liste.forEach(function(nomJeu){
-var jObj=JEUX_HORAIRE.find(x=>x.nom===nomJeu&&x.pays===pays);
-var ferme=jObj?estFerme(jObj):false;
-if(ferme){html+="<div style='background:#eee;border:1px solid #ddd;padding:14px;border-radius:12px;margin:8px 0;opacity:0.6'><b>"+nomJeu+" 🔒 CLÔTURÉ</b><br><small>Reprend dans "+tempsReprise(jObj)+" - Tu ne peux plus jouer</small></div>";
-}else{
-html+="<div onclick=\"openJeuPays('"+pays+"','"+nomJeu+"')\" style='background:#fff;border:1px solid #ddd;padding:14px;border-radius:12px;margin:8px 0;cursor:pointer'><b>"+nomJeu+"</b><br><small>Appuie pour jouer ></small></div>";
-}
-});
+liste.forEach(function(nomJeu){var jObj=JEUX_HORAIRE.find(x=>x.nom===nomJeu&&x.pays===pays);var ferme=jObj?estFerme(jObj):false;if(ferme){html+="<div style='background:#eee;border:1px solid #ddd;padding:14px;border-radius:12px;margin:8px 0;opacity:0.6'><b>"+nomJeu+" 🔒 CLÔTURÉ</b><br><small>Reprend dans "+tempsReprise(jObj)+" - Tu ne peux plus jouer</small></div>";}else{html+="<div onclick=\"openJeuPays('"+pays+"','"+nomJeu+"')\" style='background:#fff;border:1px solid #ddd;padding:14px;border-radius:12px;margin:8px 0;cursor:pointer'><b>"+nomJeu+"</b><br><small>Appuie pour jouer ></small></div>";}});
 html+="<button class='btn' onclick=\"document.getElementById('pageJeu').style.display='none'\">⬅ RETOUR PAYS</button>";jeu.innerHTML=html;jeu.scrollIntoView({behavior:'smooth'});}
-function openJeuPays(pays,nomJeu){
-var jObj=JEUX_HORAIRE.find(x=>x.nom===nomJeu&&x.pays===pays);
-if(jObj&&estFerme(jObj)){ return alert('🔒 CLÔTURÉ BOSS !\n'+nomJeu+' a fermé à '+heureCloture(jObj.heure)+'\nReprend dans '+tempsReprise(jObj));}
-var jeu=document.getElementById('pageJeu');jeu.innerHTML="<h3>"+pays+" - "+nomJeu+"</h3><label>Formule</label><select id='selFormule' onchange='renderJeu()'><option>Chance +</option><option>Permutation</option><option>Against</option><option>Total Résultat</option><option>Anagramme</option><option>PN (1N) - NAP 1</option><option>Two sure</option><option>NAP Direct - NAP 3</option><option>NAP Direct - NAP 4</option><option>NAP Direct - NAP 5</option></select><div id='zoneNumeros' style='margin-top:10px'></div><label>Mise</label><input id='inputMise' type='number' value='100' oninput='calcJeu()'><div style='display:flex;gap:6px'><button class='btn' onclick=\"document.getElementById('inputMise').value=100;calcJeu()\">100</button><button class='btn' onclick=\"document.getElementById('inputMise').value=200;calcJeu()\">200</button><button class='btn' onclick=\"document.getElementById('inputMise').value=500;calcJeu()\">500</button></div><div style='background:#111;color:#fff;padding:12px;border-radius:8px;margin-top:10px'><div style='display:flex;justify-content:space-between'><span>GAIN</span><b id='txtGainJeu' style='color:#ffd700'>0 XOF</b></div><div>Mise totale : <b id='txtTotJeu'>0 XOF</b></div><div id='txtDetJeu' style='font-size:12px;color:#ccc'></div></div><button class='btn red' onclick='ajouterCouponJeu()'>⚡ Ajouter au coupon</button><button class='btn' onclick=\"openPays('"+pays+"')\">⬅ RETOUR AUX JEUX</button>";renderJeu();jeu.scrollIntoView({behavior:'smooth'});}
-function verifNum(el){let v=parseInt(el.value||0);if(el.value==='' )return;if(v<1||v>90){alert('NON BOSS ! Le jeu c est de 1 a 90. '+v+' est refuse.');el.value='';el.style.border='2px solid red';return;}let tous=document.querySelectorAll('#zoneNumeros input');let cpt=0;tous.forEach(function(i){if(parseInt(i.value||0)===v)cpt++;});if(cpt>1){alert('DOUBLON REFUSE ! Tu as deja mis '+v+' dans un autre cadre.');el.value='';el.style.border='2px solid red';return;}el.style.border='1px dashed #e11d2e';calcJeu();}
+function openJeuPays(pays,nomJeu){if(window.event)window.event.stopPropagation();var home=document.getElementById('clientHome');if(home)home.classList.remove('hide');if(window._currentUser&&window._currentUser.role==='CLIENT'){var dash=document.getElementById('dashboard');if(dash){dash.classList.add('hide');dash.style.display='none';}}var jObj=JEUX_HORAIRE.find(x=>x.nom===nomJeu&&x.pays===pays);if(jObj&&estFerme(jObj)){ return alert('🔒 CLÔTURÉ BOSS !\n'+nomJeu+' a fermé à '+heureCloture(jObj.heure)+'\nReprend dans '+tempsReprise(jObj));}var jeu=document.getElementById('pageJeu');jeu.classList.remove('hide');jeu.style.display='block';jeu.innerHTML="<h3>"+pays+" - "+nomJeu+"</h3><label>Formule</label><select id='selFormule' onchange='renderJeu()'><option>Chance +</option><option>Permutation</option><option>Against</option><option>Total Résultat</option><option>Anagramme</option><option>PN (1N) - NAP 1</option><option>Two sure</option><option>NAP Direct - NAP 3</option><option>NAP Direct - NAP 4</option><option>NAP Direct - NAP 5</option></select><div id='zoneNumeros' style='margin-top:10px'></div><label>Mise</label><input id='inputMise' type='number' value='100' oninput='calcJeu()'><div style='display:flex;gap:6px'><button class='btn' onclick=\"document.getElementById('inputMise').value=100;calcJeu()\">100</button><button class='btn' onclick=\"document.getElementById('inputMise').value=200;calcJeu()\">200</button><button class='btn' onclick=\"document.getElementById('inputMise').value=500;calcJeu()\">500</button></div><div style='background:#111;color:#fff;padding:12px;border-radius:8px;margin-top:10px'><div style='display:flex;justify-content:space-between'><span>GAIN POSSIBLE MAX</span><b id='txtGainJeu' style='color:#ffd700'>0 XOF</b></div><div>Mise totale : <b id='txtTotJeu'>0 XOF</b></div><div id='txtDetJeu' style='font-size:12px;color:#ccc'></div></div><button class='btn red' onclick='ajouterCouponJeu()'>⚡ Ajouter au coupon</button><button class='btn' onclick=\"openPays('"+pays+"')\">⬅ RETOUR AUX JEUX</button>";renderJeu();jeu.scrollIntoView({behavior:'smooth'});}
+ function verifNum(el){let v=parseInt(el.value||0);if(el.value==='' )return;if(v<1||v>90){alert('NON BOSS ! Le jeu c est de 1 a 90. '+v+' est refuse.');el.value='';el.style.border='2px solid red';return;}let tous=document.querySelectorAll('#zoneNumeros input');let cpt=0;tous.forEach(function(i){if(parseInt(i.value||0)===v)cpt++;});if(cpt>1){alert('DOUBLON REFUSE ! Tu as deja mis '+v+' dans un autre cadre.');el.value='';el.style.border='2px solid red';return;}el.style.border='1px dashed #e11d2e';calcJeu();}
 function cadre(n){return "<div style='text-align:center'><small>N"+n+"</small><br><input maxlength='2' inputmode='numeric' oninput='if(this.value.length>=2)this.value=this.value.slice(0,2);verifNum(this)' placeholder='00' style='width:52px;padding:9px 2px;border:1px dashed #e11d2e;border-radius:8px;text-align:center;color:#e11d2e;font-weight:bold'></div>";}
 function boutonsPM(t){return "<div style='display:flex;gap:8px;margin-top:8px'><button onclick=\"chgNB('"+t+"',-1)\" style='width:46px;height:46px;border-radius:10px;background:#fff;border:2px solid #e11d2e;font-size:22px'>-</button><button onclick=\"chgNB('"+t+"',1)\" style='width:46px;height:46px;border-radius:10px;background:#e11d2e;color:#fff;border:none;font-size:22px'>+</button></div>";}
 function setPN(m){PN_MODE=m;document.querySelectorAll('.pnBtn').forEach(function(b){b.classList.remove('on');});var btn=document.getElementById('pn'+m);if(btn)btn.classList.add('on');calcJeu();}
 function setTwo(p){TWO_PARI=p;document.querySelectorAll('.twoBtn').forEach(function(b){b.classList.remove('on');});var btn=document.getElementById('two'+p);if(btn)btn.classList.add('on');calcJeu();}
- function renderJeu(){var f=document.getElementById('selFormule');if(!f)return;var form=f.value;var z=document.getElementById('zoneNumeros');if(!z)return;var h="<b>Numéros</b><div style='display:flex;gap:5px;flex-wrap:wrap;margin-top:6px'>";if(form==="Chance +"){for(var i=1;i<=NB_C;i++)h+=cadre(i);h+="</div>"+boutonsPM('C')+"<div><b>Chance + : "+NB_C+" numéros</b></div>";}else if(form==="Permutation"){for(var j=1;j<=NB_P;j++)h+=cadre(j);h+="</div>"+boutonsPM('P')+"<div><b>Permutation "+NB_P+"</b></div>";}else if(form==="Against"){h="<div><small>Banka</small><br>"+cadre('B')+"</div><div style='display:flex;gap:5px;flex-wrap:wrap'>";for(var k=1;k<=NB_B;k++)h+=cadre(k);h+="</div>"+boutonsPM('B')+"<div><b>Banka + "+NB_B+"</b></div>";}else if(form==="Total Résultat"){h="<div style='width:120px'><small>TOTAL (1-90)</small><input type='number' min='1' max='90' placeholder='00' style='width:100%;padding:11px;border:1px dashed #e11d2e;border-radius:10px;text-align:center;color:#e11d2e;font-weight:bold'></div>";}else if(form==="Anagramme"){var lst=getAnag();h="<div style='display:flex;gap:6px'><button onclick=\"chgAnag('Simple')\">Simple</button><button onclick=\"chgAnag('Complet')\">Complet</button><button onclick=\"chgAnag('Canta')\">Canta</button></div><div><small>"+MODE_A+" : "+lst.length+" couples</small><br><b style='font-size:11px'>"+lst.join(" , ")+"</b></div>";}else if(form.indexOf('PN')>=0){h="<div style='display:flex;gap:8px'><button id='pnDIRECT' class='pnBtn' onclick=\"setPN('DIRECT')\">DIRECT<br><small>100 = 1 300</small></button><button id='pnPOSITION' class='pnBtn' onclick=\"setPN('POSITION')\">1ere POSITION<br><small>100 = 6 000</small></button></div><div>"+cadre(1)+"</div>";}else if(form==="Two sure"){h="<div style='display:flex;gap:6px'><button id='twoDIRECT' class='twoBtn' onclick=\"setTwo('DIRECT')\">DIRECT</button><button id='twoTURBO2' class='twoBtn' onclick=\"setTwo('TURBO2')\">TURBO2</button><button id='twoTURBO3' class='twoBtn' onclick=\"setTwo('TURBO3')\">TURBO3</button><button id='twoTURBO4' class='twoBtn' onclick=\"setTwo('TURBO4')\">TURBO4</button></div><div style='display:flex;gap:5px'>";for(var s=1;s<=2;s++)h+=cadre('T'+s);h+="</div>";}else if(form.indexOf('NAP Direct')>=0){var nb=form.indexOf('NAP 3')>=0?3:(form.indexOf('NAP 4')>=0?4:5);h="<b>NAP "+nb+"</b><div style='display:flex;gap:5px'>";for(var q=1;q<=nb;q++)h+=cadre(q);h+="</div>";}z.innerHTML=h;calcJeu();}
-function calcJeu(){var f=document.getElementById('selFormule');if(!f)return;var form=f.value;var mise=parseInt(document.getElementById('inputMise').value||0)||0;var gain=0,tot=mise,det="";if(form==="Chance +"){tot=mise;gain=mise*30;det="Chance+ "+NB_C;}else if(form==="Permutation"){var c=3;if(NB_P===4)c=6;if(NB_P===5)c=10;if(NB_P>=6)c=NB_P*(NB_P-1)/2;tot=mise*c;gain=mise*300;det="Permutation "+NB_P+" | "+c+" couples";}else if(form==="Against"){tot=mise*NB_B;gain=mise*300;det="Banka + 1";}else if(form==="Total Résultat"){tot=mise;gain=mise*13;det="Total exact";}else if(form==="Anagramme"){var nb=getAnag().length;tot=mise*nb;gain=mise*300;det=MODE_A+" : "+nb+" couples";}else if(form.indexOf('PN')>=0){if(PN_MODE==='POSITION'){gain=mise*60;det='PN POSITION';}else{gain=mise*13;det='PN DIRECT';}tot=mise;}else if(form==="Two sure"){if(TWO_PARI==='DIRECT')gain=mise*300;if(TWO_PARI==='TURBO2')gain=mise*3000;if(TWO_PARI==='TURBO3')gain=mise*800;if(TWO_PARI==='TURBO4')gain=mise*500;tot=mise;}else if(form.indexOf('NAP Direct')>=0){var nb2=form.indexOf('NAP 3')>=0?3:(form.indexOf('NAP 4')>=0?4:5);if(nb2===3)gain=mise*3000;if(nb2===4)gain=mise*3500;if(nb2===5)gain=mise*7000;tot=mise;}var g=document.getElementById('txtGainJeu');if(g)g.innerText=gain.toLocaleString()+" XOF";var t=document.getElementById('txtTotJeu');if(t)t.innerText=tot.toLocaleString()+" XOF";var d=document.getElementById('txtDetJeu');if(d)d.innerText=det;}
-function ajouterCouponJeu(){var f=document.getElementById('selFormule');var mise=parseInt(document.getElementById('inputMise').value||0)||0;var gain=document.getElementById('txtGainJeu').innerText;var cur=window._currentUser;if(!cur)return alert('Connecte-toi');var tot=mise;if(f&&f.value==='Permutation'){var c2=3;if(NB_P===4)c2=6;if(NB_P===5)c2=10;if(NB_P>=6)c2=NB_P*(NB_P-1)/2;tot=mise*c2;}if(f&&f.value==='Anagramme'){tot=mise*getAnag().length;}if(f&&f.value==='Against'){tot=mise*NB_B;}var pariTxt=(f?f.value:'')+(f&&f.value==='Two sure'?' - '+TWO_PARI:'')+(f&&f.value.indexOf('PN')>=0?' - '+PN_MODE:'');let nums=[];document.querySelectorAll('#zoneNumeros input').forEach(function(inp){if(inp.value)nums.push(inp.value.padStart(2,'0'));});if(!nums.length)return alert('Mets d abord tes numeros 1 a 90');let numsTxt=nums.join(' - ');DB.coupon.push({texte:pariTxt+' | NUMEROS: '+numsTxt+' - Mise '+tot,mise:tot,gain:gain});save();alert('AJOUTÉ AU COUPON ! '+pariTxt+' - Mise '+tot+' FCFA.');show('couponCard');}
+function renderJeu(){var f=document.getElementById('selFormule');if(!f)return;var form=f.value;var z=document.getElementById('zoneNumeros');if(!z)return;var h="<b>Numéros</b><div style='display:flex;gap:5px;flex-wrap:wrap;margin-top:6px'>";if(form==="Chance +"){for(var i=1;i<=NB_C;i++)h+=cadre(i);h+="</div>"+boutonsPM('C')+"<div><b>Chance + : "+NB_C+" numéros</b></div>";}else if(form==="Permutation"){for(var j=1;j<=NB_P;j++)h+=cadre(j);h+="</div>"+boutonsPM('P')+"<div><b>Permutation "+NB_P+"</b></div>";}else if(form==="Against"){h="<div><small>Banka</small><br>"+cadre('B')+"</div><div style='display:flex;gap:5px;flex-wrap:wrap'>";for(var k=1;k<=NB_B;k++)h+=cadre(k);h+="</div>"+boutonsPM('B')+"<div><b>Banka + "+NB_B+"</b></div>";}else if(form==="Total Résultat"){h="<div style='width:120px'><small>TOTAL (1-90)</small><input type='number' min='1' max='90' placeholder='00' style='width:100%;padding:11px;border:1px dashed #e11d2e;border-radius:10px;text-align:center;color:#e11d2e;font-weight:bold'></div>";}else if(form==="Anagramme"){var lst=getAnag();h="<div style='display:flex;gap:6px'><button onclick=\"chgAnag('Simple')\">Simple</button><button onclick=\"chgAnag('Complet')\">Complet</button><button onclick=\"chgAnag('Canta')\">Canta</button></div><div><small>"+MODE_A+" : "+lst.length+" couples</small><br><b style='font-size:11px'>"+lst.join(" , ")+"</b></div>";}else if(form.indexOf('PN')>=0){h="<div style='display:flex;gap:8px'><button id='pnDIRECT' class='pnBtn' onclick=\"setPN('DIRECT')\">DIRECT<br><small>100 = 1 300</small></button><button id='pnPOSITION' class='pnBtn' onclick=\"setPN('POSITION')\">1ere POSITION<br><small>100 = 6 000</small></button></div><div>"+cadre(1)+"</div>";}else if(form==="Two sure"){h="<div style='display:flex;gap:6px'><button id='twoDIRECT' class='twoBtn' onclick=\"setTwo('DIRECT')\">DIRECT</button><button id='twoTURBO2' class='twoBtn' onclick=\"setTwo('TURBO2')\">TURBO2</button><button id='twoTURBO3' class='twoBtn' onclick=\"setTwo('TURBO3')\">TURBO3</button><button id='twoTURBO4' class='twoBtn' onclick=\"setTwo('TURBO4')\">TURBO4</button></div><div style='display:flex;gap:5px'>";for(var s=1;s<=2;s++)h+=cadre('T'+s);h+="</div>";}else if(form.indexOf('NAP Direct')>=0){var nb=form.indexOf('NAP 3')>=0?3:(form.indexOf('NAP 4')>=0?4:5);h="<b>NAP "+nb+"</b><div style='display:flex;gap:5px'>";for(var q=1;q<=nb;q++)h+=cadre(q);h+="</div>";}z.innerHTML=h;calcJeu();}
+function calcJeu(){var f=document.getElementById('selFormule');if(!f)return;var form=f.value;var mise=parseInt(document.getElementById('inputMise').value||0)||0;var gain=0,tot=mise,det="";if(form==="Chance +"){tot=mise;gain=gainMaxChancePlus(NB_C,mise);det="Chance+ "+NB_C+" lignes - Max possible. Gain reel selon bons numeros au tirage.<br>"+detailChancePlus(NB_C,mise);}else if(form==="Permutation"){var c=3;if(NB_P===4)c=6;if(NB_P===5)c=10;if(NB_P>=6)c=NB_P*(NB_P-1)/2;tot=mise*c;gain=mise*300;det="Permutation "+NB_P+" | "+c+" couples";}else if(form==="Against"){tot=mise*NB_B;gain=mise*300;det="Banka + 1";}else if(form==="Total Résultat"){tot=mise;gain=mise*13;det="Total exact";}else if(form==="Anagramme"){var nb=getAnag().length;tot=mise*nb;gain=mise*300;det=MODE_A+" : "+nb+" couples";}else if(form.indexOf('PN')>=0){if(PN_MODE==='POSITION'){gain=mise*60;det='PN POSITION';}else{gain=mise*13;det='PN DIRECT';}tot=mise;}else if(form==="Two sure"){if(TWO_PARI==='DIRECT')gain=mise*300;if(TWO_PARI==='TURBO2')gain=mise*3000;if(TWO_PARI==='TURBO3')gain=mise*800;if(TWO_PARI==='TURBO4')gain=mise*500;tot=mise;}else if(form.indexOf('NAP Direct')>=0){var nb2=form.indexOf('NAP 3')>=0?3:(form.indexOf('NAP 4')>=0?4:5);if(nb2===3)gain=mise*3000;if(nb2===4)gain=mise*3500;if(nb2===5)gain=mise*7000;tot=mise;}var g=document.getElementById('txtGainJeu');if(g)g.innerText=gain.toLocaleString()+" XOF";var t=document.getElementById('txtTotJeu');if(t)t.innerText=tot.toLocaleString()+" XOF";var d=document.getElementById('txtDetJeu');if(d)d.innerHTML=det;}
+function ajouterCouponJeu(){var f=document.getElementById('selFormule');var mise=parseInt(document.getElementById('inputMise').value||0)||0;var gain=document.getElementById('txtGainJeu').innerText;var cur=window._currentUser;if(!cur)return alert('Connecte-toi');var tot=mise;if(f&&f.value==='Permutation'){var c2=3;if(NB_P===4)c2=6;if(NB_P===5)c2=10;if(NB_P>=6)c2=NB_P*(NB_P-1)/2;tot=mise*c2;}if(f&&f.value==='Anagramme'){tot=mise*getAnag().length;}if(f&&f.value==='Against'){tot=mise*NB_B;}var pariTxt=(f?f.value:'')+(f&&f.value==='Two sure'?' - '+TWO_PARI:'')+(f&&f.value.indexOf('PN')>=0?' - '+PN_MODE:'')+(f&&f.value==='Chance +'?' - Chance + : '+NB_C:'');let nums=[];document.querySelectorAll('#zoneNumeros input').forEach(function(inp){if(inp.value)nums.push(inp.value.padStart(2,'0'));});if(!nums.length)return alert('Mets d abord tes numeros 1 a 90');let numsTxt=nums.join(' - ');DB.coupon.push({texte:pariTxt+' | NUMEROS: '+numsTxt+' - Mise '+tot,mise:tot,gain:gain});save();alert('AJOUTÉ AU COUPON ! '+pariTxt+' - Mise '+tot+' FCFA.');show('couponCard');}
 function ouvrirDepotClient(){document.getElementById('dashboard').classList.add('hide'); document.getElementById('dashboard').style.display='none';document.getElementById('clientHome').classList.remove('hide'); document.getElementById('bottomNav').classList.remove('hide');var zone=document.getElementById('pageJeu'); zone.classList.remove('hide'); zone.style.display='block';var revs=DB.revendeurs||[];var html="<h3>➕ DÉPÔT - Choisis un Revendeur AD</h3>";html+="<div onclick=\"voirAdminAD()\" style='border:2px solid #0a7a2f;padding:10px;border-radius:10px;margin:6px 0;background:#eaffea'><b>👑 ADMIN - NET LOTO</b><br><small>WhatsApp: +228 97643057 - Clique pour recharger</small></div>";if(!revs.length) html+="<div>Aucun Revendeur. Contacte Admin.</div>";revs.forEach(function(r,i){ html+="<div onclick=\"voirRevendeurAD("+i+")\" style='border:1px solid #ddd;padding:10px;border-radius:10px;margin:6px 0'><b>REVENDEUR AD - "+r.nom+"</b><br><small>"+r.etab+"</small></div>"; });html+="<hr><h3>🎟️ J'AI REÇU MON CODE</h3><input id='codeDepotClient' placeholder='Ton Code ex: NET-12345'><input id='montantDepotClient' type='number' placeholder='Montant reçu'><button class='btn green' onclick='validerDepotClient()'>✅ VALIDER MON CODE</button><button class='btn' onclick=\"document.getElementById('pageJeu').style.display='none'\">RETOUR</button>";zone.innerHTML=html; zone.scrollIntoView({behavior:'smooth'});}
 function voirAdminAD(){ var zone=document.getElementById('pageJeu'); zone.innerHTML="<h3>👑 ADMIN - NET LOTO</h3><div style='background:#fff8b0;padding:12px;border-radius:10px'><b>WhatsApp ADMIN :</b> +228 97643057</div><button class='btn green' onclick=\"window.open('https://wa.me/22897643057?text='+encodeURIComponent('Bonjour ADMIN, je veux recharger NET LOTO'))\">💬 OUVRIR WHATSAPP ADMIN</button><button class='btn' onclick='ouvrirDepotClient()'>⬅ RETOUR LISTE</button>"; }
 function voirRevendeurAD(i){var r=DB.revendeurs[i];var zone=document.getElementById('pageJeu');zone.innerHTML="<h3>REVENDEUR AD - "+r.nom+"</h3><div style='background:#fff8b0;padding:12px;border-radius:10px'><b>Établissement :</b> "+r.etab+"<br><b>WhatsApp :</b> "+r.wa+"</div><button class='btn green' onclick=\"window.open('https://wa.me/"+r.wa.replace(/\D/g,'')+"?text='+encodeURIComponent('Bonjour, je veux recharger NET LOTO'))\">💬 OUVRIR WHATSAPP</button><button class='btn' onclick='ouvrirDepotClient()'>⬅ RETOUR LISTE</button>";}
@@ -332,11 +296,7 @@ function heureCloture(h){if(h===24) return '23H45';return (h-1)+'H45';}
 function renderFermeBientot(){
 var box=document.getElementById('fermeBientot');if(!box)return;
 var now=new Date();var nowMin=now.getHours()*60+now.getMinutes();
-var liste=JEUX_HORAIRE.filter(function(j){
-var cl=j.heure*60-15; if(cl<0)cl+=1440;
-var rest=cl-nowMin; if(rest<0)rest+=1440;
-return rest<=120 && !estFerme(j);
-});
+var liste=JEUX_HORAIRE.filter(function(j){var cl=j.heure*60-15; if(cl<0)cl+=1440;var rest=cl-nowMin; if(rest<0)rest+=1440;return rest<=120 && !estFerme(j);});
 if(!liste.length){box.innerHTML='<div class="ch-jeu">Aucun jeu ne ferme bientôt</div>';}
 else{box.innerHTML=liste.map(function(j){return '<div class="ch-jeu" onclick="openJeuPays(\''+j.pays+'\',\''+j.nom+'\')"><b>'+drapeauPays(j.pays)+' '+j.nom+'</b><br><small>Tirage '+j.heure+'H</small><br><span class="rouge">Ferme dans '+texteRestant(j)+'</span><br><small>👆 Appuie pour jouer</small></div>';}).join('');}
 var cnt=document.getElementById('fermeCount');if(cnt)cnt.innerText=liste.length+' jeux';
@@ -345,255 +305,4 @@ var box2=document.getElementById('jeuxClotures');if(box2){var clot=JEUX_HORAIRE.
 setInterval(function(){try{renderFermeBientot();renderTirages();}catch(e){}},30000);
 renderFermeBientot(); renderTirages(); render();
 (function(){var s=localStorage.getItem('session');if(s){var u=DB.users.find(x=>x.gmail===s);if(u)showDash(u);}})();
- // --- PATCH RETRAIT CLIENT BOSS : AFFICHE MONTANT / PAYS / NUMERO ---
-(function(){
-  try{
-    var oldShow = window.show;
-    window.show = function(id){
-      if(id==='cardRetrait'){
-        var cur=window._currentUser;
-        // CLIENT : on ouvre le dashboard comme pour les autres cartes
-        document.getElementById('clientHome').classList.add('hide');
-        var d=document.getElementById('dashboard'); d.classList.remove('hide'); d.style.display='block';
-        document.getElementById('bottomNav').classList.add('hide');
-        var t=['cardTableau','cardLoto','couponCard','ticketsCard','cardReclamation','cardSoldeClient','cardPronostic','cardPublierResultat','creerRevBox','cardRecharger','controle','cardRetrait','cardUsers','cardContenu','archive','profil','resultat','aide'];
-        t.forEach(function(x){var el=document.getElementById(x); if(el) el.style.display='none';});
-        var bloc=document.getElementById('blocResultatsRev'); if(bloc) bloc.style.display='none';
-        var vr=document.getElementById('cardVoirResultats'); if(vr) vr.style.display='none';
-        // On reconstruit la carte RETRAIT proprement si elle est cassee
-        var card=document.getElementById('cardRetrait');
-        if(card){
-          card.style.display='block';
-          card.innerHTML='<h3>💸 RETRAIT</h3>'
-          +'<p class="small">Ton Gain est deduit tout de suite. Meme si tu te deconnectes, ca reste deduit.</p>'
-          +'<label>Montant a retirer</label><input id="retMontant" type="number" placeholder="Ex: 5000">'
-          +'<label>Pays</label><input id="retPays" placeholder="Ex: Togo">'
-          +'<label>Methode - Ex: MoMo</label><input id="retMeth" placeholder="Ex: MoMo">'
-          +'<label>Numero MoMo</label><input id="retNumero" placeholder="Ex: 90 12 34 56">'
-          +'<button class="btn red" onclick="demandeRetrait()">DEMANDER RETRAIT</button>'
-          +'<button class="btn" onclick="showClientHome()">⬅ RETOUR ACCUEIL</button>';
-        }
-        if(card) card.scrollIntoView({behavior:'smooth'});
-        return;
-      }
-      return oldShow(id);
-    };
-    // demandeRetrait utilise aussi le champ Numero si present, sinon prompt
-    var oldDemande = window.demandeRetrait;
-    window.demandeRetrait = function(){
-      var numEl=document.getElementById('retNumero');
-      if(numEl && numEl.value.trim()){
-        // On met le numero dans prompt en le simulant : on appelle l ancienne mais on intercepte prompt
-        var _prompt=window.prompt;
-        window.prompt=function(){ return numEl.value.trim(); };
-        try{ return oldDemande(); }finally{ window.prompt=_prompt; }
-      }
-      return oldDemande();
-    };
-  }catch(e){ console.log('Patch retrait client erreur', e); }
-})();
- // --- PATCH RETRAIT V2 BOSS : OUVRE DANS pageJeu, TOUJOURS VISIBLE POUR CLIENT ---
-function ouvrirRetraitClient(){
-  var zone=document.getElementById('pageJeu');
-  // Si on est CLIENT, pageJeu est dans clientHome, on l'affiche
-  var home=document.getElementById('clientHome');
-  if(home) home.classList.remove('hide');
-  var dash=document.getElementById('dashboard');
-  if(dash){ dash.classList.add('hide'); dash.style.display='none'; }
-  var bottom=document.getElementById('bottomNav');
-  if(bottom) bottom.classList.remove('hide');
-  if(!zone) return alert('pageJeu introuvable');
-  zone.classList.remove('hide');
-  zone.style.display='block';
-  var cur=window._currentUser;
-  var gain=cur?(cur.soldeGain||0):0;
-  zone.innerHTML='<h3>💸 RETRAIT</h3>'
-  +'<div style="background:#fff8d6;padding:10px;border-radius:10px">Ton Solde Gain : <b>'+gain+' FCFA</b><br><small>Il sera deduit tout de suite.</small></div>'
-  +'<label>Montant a retirer</label><input id="retMontant" type="number" placeholder="Ex: 5000">'
-  +'<label>Pays</label><input id="retPays" placeholder="Ex: Togo">'
-  +'<label>Methode</label><input id="retMeth" placeholder="Ex: MoMo">'
-  +'<label>Numero MoMo</label><input id="retNumero" placeholder="Ex: 90 12 34 56">'
-  +'<button class="btn red" onclick="demandeRetraitFix()">DEMANDER RETRAIT</button>'
-  +'<button class="btn" onclick="document.getElementById(\'pageJeu\').style.display=\'none\'">⬅ RETOUR ACCUEIL</button>';
-  zone.scrollIntoView({behavior:'smooth'});
-}
-async function demandeRetraitFix(){
-  try{
-    var m=parseInt(document.getElementById('retMontant').value||0);
-    var pays=document.getElementById('retPays')?document.getElementById('retPays').value:'';
-    var meth=document.getElementById('retMeth')?document.getElementById('retMeth').value:'MoMo';
-    var momo=document.getElementById('retNumero')?document.getElementById('retNumero').value.trim():'';
-    if(!m) return alert('Mets le montant');
-    if(m<500) return alert('Minimum 500 FCFA');
-    if(!momo) return alert('Mets ton Numero MoMo');
-    var cur=window._currentUser; if(!cur) return alert('Connecte-toi');
-    var vrai=DB.users.find(function(x){return x.gmail===cur.gmail;});
-    if(!vrai) return alert('User introuvable');
-    if((vrai.soldeGain||0)<m) return alert('Gain insuffisant. Tu as '+(vrai.soldeGain||0));
-    vrai.soldeGain=Math.max(0,(vrai.soldeGain||0)-m);
-    cur.soldeGain=vrai.soldeGain;
-    DB.retraits.push({gmail:cur.gmail,montant:m,momo:momo,pays:pays,methode:meth,statut:'En attente',ts:Date.now()});
-    arch('Retrait demande: '+cur.gmail+' MoMo '+momo+' Montant '+m+' - Gain deduit, reste '+vrai.soldeGain);
-    localStorage.setItem('netloto',JSON.stringify(DB));
-    try{await db.collection('users').doc(vrai.gmail).set(vrai);}catch(e){}
-    if(typeof render==='function') render();
-    alert('Demande envoyee : '+m+' FCFA. Ton Gain est maintenant '+vrai.soldeGain+' FCFA.');
-    document.getElementById('pageJeu').style.display='none';
-  }catch(e){ alert('Erreur retrait: '+e.message); }
-}
-// Si tu appuies sur n importe quel bouton RETRAIT, on ouvre le nouveau
-document.addEventListener('click', function(e){
-  var b=e.target.closest('button');
-  if(!b) return;
-  var txt=(b.innerText||'').toUpperCase();
-  if(txt.indexOf('RETRAIT')>=0 && txt.indexOf('VALIDER')<0 && txt.indexOf('DEMANDER')<0){
-    e.preventDefault(); e.stopPropagation();
-    ouvrirRetraitClient();
-  }
-}, true);
- // --- PATCH BOSS : CACHER pageJeu QUAND ON CHANGE DE PAGE ---
-(function(){
-  try{
-    function cacherPageJeu(){
-      var z=document.getElementById('pageJeu');
-      if(z){ z.style.display='none'; z.classList.add('hide'); }
-    }
-    // 1. Quand on retourne a l'accueil, on cache pageJeu
-    var oldHome=window.showClientHome;
-    window.showClientHome=function(){ cacherPageJeu(); return oldHome(); };
-
-    // 2. Quand on ouvre un JEU, on force pageJeu a s'afficher avec le jeu
-    var oldJeu=window.openJeuPays;
-    window.openJeuPays=function(pays,nom){
-      var z=document.getElementById('pageJeu');
-      if(z){ z.classList.remove('hide'); z.style.display='block'; }
-      return oldJeu(pays,nom);
-    };
-    var oldPays=window.openPays;
-    window.openPays=function(pays){
-      var z=document.getElementById('pageJeu');
-      if(z){ z.classList.remove('hide'); z.style.display='block'; }
-      return oldPays(pays);
-    };
-
-    // 3. Quand tu cliques sur les boutons du bas / menu, on cache pageJeu sauf RETRAIT
-    document.addEventListener('click', function(e){
-      var b=e.target.closest('div,button');
-      if(!b) return;
-      var txt=(b.innerText||'').toUpperCase();
-      // Ne cache pas si c'est RETRAIT ou un JEU
-      if(txt.indexOf('RETRAIT')>=0) return;
-      if(txt.indexOf('APPUYE POUR JOUER')>=0) return;
-      if(txt.indexOf('ACCUEIL')>=0 || txt.indexOf('TIRAGES')>=0 || txt.indexOf('COUPON')>=0 || txt.indexOf('TICKETS')>=0 || txt.indexOf('SOLDE')>=0 || txt.indexOf('PRONOSTIC')>=0 || txt.indexOf('AIDE')>=0 || txt.indexOf('HISTORIQUE')>=0 || txt.indexOf('MES TICKETS')>=0){
-        // Petit delai pour laisser show() finir
-        setTimeout(cacherPageJeu, 100);
-      }
-    }, true);
-
-    // 4. Quand on ouvre RETRAIT, on vide d'abord pageJeu
-    var oldRet=window.ouvrirRetraitClient;
-    window.ouvrirRetraitClient=function(){
-      var z=document.getElementById('pageJeu');
-      if(z){ z.innerHTML=''; z.classList.remove('hide'); z.style.display='block'; }
-      return oldRet();
-    };
-  }catch(e){ console.log('Patch cacher pageJeu', e); }
-})();
- // --- PATCH TIRAGES BOSS : 26 JEUX DANS pageJeu ---
-function ouvrirTiragesClient(){
-  var zone=document.getElementById('pageJeu');
-  var home=document.getElementById('clientHome');
-  if(home) home.classList.remove('hide');
-  var dash=document.getElementById('dashboard');
-  if(dash){ dash.classList.add('hide'); dash.style.display='none'; }
-  if(!zone) return alert('pageJeu introuvable');
-  zone.classList.remove('hide'); zone.style.display='block';
-  zone.innerHTML='<h3>🎲 TIRAGES - 26 JEUX</h3><div id="listeTirages"></div><button class="btn" onclick="document.getElementById(\'pageJeu\').style.display=\'none\'">⬅ RETOUR ACCUEIL</button>';
-  var liste=document.getElementById('listeTirages');
-  // On prend JEUX_HORAIRE si il existe, sinon on reconstruit
-  var jeux=window.JEUX_HORAIRE||window.JEUX||[];
-  if(jeux.length===0 && typeof JEUX_HORAIRE!=='undefined') jeux=JEUX_HORAIRE;
-  if(jeux.length===0){
-    liste.innerHTML='<p>Jeux en chargement, re-essaie...</p>';
-    return;
-  }
-  var html='';
-  jeux.forEach(function(j){
-    var pays=j.pays||j.p||'';
-    var nom=j.nom||j.name||j.jeu||'';
-    var heure=j.heure||j.h||'';
-    html+='<button class="btn" style="text-align:left;margin:4px 0" onclick="openJeuPays(\''+pays+'\',\''+nom+'\')">🎲 '+pays+' - '+nom+' '+heure+'<br><small>APPUYE POUR JOUER</small></button>';
-  });
-  liste.innerHTML=html;
-  zone.scrollIntoView({behavior:'smooth'});
-}
-// Quand tu appuies sur TIRAGES en bas, on ouvre le nouveau
-document.addEventListener('click', function(e){
-  var b=e.target.closest('div,button');
-  if(!b) return;
-  var txt=(b.innerText||'').toUpperCase().trim();
-  if(txt==='TIRAGES' || txt.indexOf('🎲 TIRAGES')>=0){
-    e.preventDefault(); e.stopPropagation();
-    ouvrirTiragesClient();
-  }
-}, true);
- // --- PATCH CHANCE+ BOSS : TABLEAU ELOTO PHOTOS ---
-// 2 lignes, 3 lignes, 4 lignes = nombre de numeros choisis NB_C
-var TABLE_CHANCE_PLUS={
-  2:{2:8000, 3:175000},
-  3:{2:4000, 3:40000, 4:1000000},
-  4:{2:3000, 3:12000, 4:300000, 5:5000000}
-};
-function gainChancePlus(nbChoisis, nbBons, mise){
-  mise=parseInt(mise||0);
-  var table=TABLE_CHANCE_PLUS[nbChoisis]||TABLE_CHANCE_PLUS[4];
-  var base=table[nbBons]||0;
-  if(!base) return 0;
-  // Tableau pour mise 100, on proportionne
-  return Math.round(base * mise / 100);
-}
-function detailChancePlus(nbChoisis, mise){
-  var table=TABLE_CHANCE_PLUS[nbChoisis]||TABLE_CHANCE_PLUS[4];
-  var h='<div style="background:#fff8d6;padding:8px;border-radius:8px"><b>DETAIL DES GAINS - Chance + '+nbChoisis+' lignes - Mise '+mise+'</b><br>';
-  Object.keys(table).forEach(function(k){
-    var g=Math.round(table[k]*mise/100);
-    h+=k+' bons = <b>'+g.toLocaleString()+' XOF</b><br>';
-  });
-  h+='</div>';
-  return h;
-}
-// On remplace l'ancien calcul mise x 30
-var _oldCalculerGain=window.calculerGain;
-window.calculerGain=function(ticket){
-  try{
-    if(ticket && (ticket.type==='Chance+' || ticket.jeu==='Chance+')){
-      var nbChoisis=(ticket.numeros?ticket.numeros.length:0) || ticket.nbC || 2;
-      // nbBons = combien de numeros du ticket sont dans le tirage
-      var bons=0;
-      if(ticket.numeros && ticket.tirage){
-        ticket.numeros.forEach(function(n){ if(ticket.tirage.indexOf(n)>=0) bons++; });
-      } else if(typeof ticket.bons!=='undefined'){ bons=ticket.bons; }
-      var g=gainChancePlus(nbChoisis, bons, ticket.mise);
-      ticket.gain=g; ticket.bons=bons;
-      return g;
-    }
-  }catch(e){}
-  if(typeof _oldCalculerGain==='function') return _oldCalculerGain(ticket);
-  return 0;
-};
-// Si ton code utilise validerJeu avec mise*30, ce patch force le bon gain au moment du tirage
-var _oldValider=window.validerJeu;
-if(typeof _oldValider==='function'){
-  window.validerJeu=function(){
-    var r=_oldValider.apply(this, arguments);
-    try{
-      // Apres validation, on corrige l'affichage du detail Chance+
-      var el=document.getElementById('pageJeu');
-      if(el && el.innerHTML.indexOf('Chance')>=0){
-        // On ne touche pas au jeu, juste on ajoute le detail
-      }
-    }catch(e){}
-    return r;
-  };
-}
 </script></body></html>
