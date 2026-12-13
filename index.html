@@ -696,4 +696,59 @@ window.corrigerDoubleRetrait = function(gmailClient, montantEnTrop){
     alert('Corrige. Nouveau Gain = '+cli.soldeGain+' FCFA');
   }catch(e){ alert('Erreur correction: '+e.message); }
 };
+ // --- PATCH 6 BOSS : RETRAIT QUI RESTE MEME APRES DECONNEXION ---
+(function(){
+  try{
+    window.demanderRetrait = function(){
+      try{
+        var cur = window._currentUser;
+        if(!cur) return alert('Connecte-toi');
+        var m = parseFloat(document.getElementById('retMontant').value);
+        var pays = document.getElementById('retPays') ? document.getElementById('retPays').value : '';
+        var meth = document.getElementById('retMethode') ? document.getElementById('retMethode').value : '';
+        var num = document.getElementById('retNumero') ? document.getElementById('retNumero').value.trim() : '';
+        if(!m || m<=0) return alert('Montant invalide');
+        if(m<500) return alert('Minimum retrait 500 FCFA');
+        if(!num) return alert('Mets ton numero');
+        // 1. Trouver le VRAI user dans DB.users, pas seulement _currentUser
+        var vrai = null;
+        for(var i=0;i<DB.users.length;i++){ if(DB.users[i].gmail===cur.gmail){ vrai=DB.users[i]; break; } }
+        if(!vrai) return alert('User introuvable');
+        if(m > (vrai.soldeGain||0)) return alert('Solde Gain insuffisant. Tu as '+(vrai.soldeGain||0)+' FCFA');
+        // 2. DEDUIRE DANS DB.users + DANS _currentUser
+        vrai.soldeGain = Math.max(0, (vrai.soldeGain||0) - m);
+        cur.soldeGain = vrai.soldeGain;
+        // 3. Creer la demande
+        DB.reclamations.push({id:Date.now(), type:'RETRAIT', gmail:cur.gmail, montant:m, pays:pays, methode:meth, numero:num, date:new Date().toLocaleString(), statut:'EN ATTENTE', dejaDeduit:true});
+        DB.archives.push({ts:Date.now(), txt:cur.gmail+' - RETRAIT demande '+m+' FCFA via '+meth+' '+num+' - Gain deduit, reste '+vrai.soldeGain});
+        // 4. SAUVEGARDER VRAIMENT
+        localStorage.setItem('netloto', JSON.stringify(DB));
+        if(typeof updateUI==='function') updateUI();
+        if(typeof renderReclamations==='function') renderReclamations();
+        alert('RETRAIT demande '+m+' FCFA. Ton Gain est maintenant '+vrai.soldeGain+' FCFA. Meme si tu te deconnectes, ca reste.');
+        var inp=document.getElementById('retMontant'); if(inp) inp.value='';
+      }catch(e){ alert('Erreur retrait: '+e.message); }
+    };
+
+    // Valider : ne touche JAMAIS au Gain du client
+    window.validerRetrait = function(id){
+      try{
+        var r=null;
+        for(var i=0;i<DB.reclamations.length;i++){ if(DB.reclamations[i].id==id){ r=DB.reclamations[i]; break; } }
+        if(!r) return alert('Retrait introuvable');
+        if(r.statut==='VALIDÉ' || r.statut==='VALIDE') return alert('Deja valide.');
+        var adm=null;
+        for(var j=0;j<DB.users.length;j++){ if(DB.users[j].role==='ADMIN'){ adm=DB.users[j]; break; } }
+        if(adm) adm.soldeRev=(adm.soldeRev||0)+r.montant;
+        r.statut='VALIDÉ';
+        DB.archives.push({ts:Date.now(), txt:'ADMIN a VALIDE Retrait '+r.montant+' FCFA pour '+r.gmail});
+        localStorage.setItem('netloto', JSON.stringify(DB));
+        if(typeof updateUI==='function') updateUI();
+        if(typeof renderReclamations==='function') renderReclamations();
+        alert('VALIDE '+r.montant+' FCFA. Gain client ne remonte pas.');
+      }catch(e){ alert('Erreur validation: '+e.message); }
+    };
+    window.payerGain = window.validerRetrait;
+  }catch(e){ console.log('Patch6 erreur', e); }
+})();
 </script></body></html>
