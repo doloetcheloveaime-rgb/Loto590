@@ -344,4 +344,51 @@ var box2=document.getElementById('jeuxClotures');if(box2){var clot=JEUX_HORAIRE.
 setInterval(function(){try{renderFermeBientot();renderTirages();}catch(e){}},30000);
 renderFermeBientot(); renderTirages(); render();
 (function(){var s=localStorage.getItem('session');if(s){var u=DB.users.find(x=>x.gmail===s);if(u)showDash(u);}})();
+ // --- PATCH RETRAIT CLIENT BOSS : AFFICHE MONTANT / PAYS / NUMERO ---
+(function(){
+  try{
+    var oldShow = window.show;
+    window.show = function(id){
+      if(id==='cardRetrait'){
+        var cur=window._currentUser;
+        // CLIENT : on ouvre le dashboard comme pour les autres cartes
+        document.getElementById('clientHome').classList.add('hide');
+        var d=document.getElementById('dashboard'); d.classList.remove('hide'); d.style.display='block';
+        document.getElementById('bottomNav').classList.add('hide');
+        var t=['cardTableau','cardLoto','couponCard','ticketsCard','cardReclamation','cardSoldeClient','cardPronostic','cardPublierResultat','creerRevBox','cardRecharger','controle','cardRetrait','cardUsers','cardContenu','archive','profil','resultat','aide'];
+        t.forEach(function(x){var el=document.getElementById(x); if(el) el.style.display='none';});
+        var bloc=document.getElementById('blocResultatsRev'); if(bloc) bloc.style.display='none';
+        var vr=document.getElementById('cardVoirResultats'); if(vr) vr.style.display='none';
+        // On reconstruit la carte RETRAIT proprement si elle est cassee
+        var card=document.getElementById('cardRetrait');
+        if(card){
+          card.style.display='block';
+          card.innerHTML='<h3>💸 RETRAIT</h3>'
+          +'<p class="small">Ton Gain est deduit tout de suite. Meme si tu te deconnectes, ca reste deduit.</p>'
+          +'<label>Montant a retirer</label><input id="retMontant" type="number" placeholder="Ex: 5000">'
+          +'<label>Pays</label><input id="retPays" placeholder="Ex: Togo">'
+          +'<label>Methode - Ex: MoMo</label><input id="retMeth" placeholder="Ex: MoMo">'
+          +'<label>Numero MoMo</label><input id="retNumero" placeholder="Ex: 90 12 34 56">'
+          +'<button class="btn red" onclick="demandeRetrait()">DEMANDER RETRAIT</button>'
+          +'<button class="btn" onclick="showClientHome()">⬅ RETOUR ACCUEIL</button>';
+        }
+        if(card) card.scrollIntoView({behavior:'smooth'});
+        return;
+      }
+      return oldShow(id);
+    };
+    // demandeRetrait utilise aussi le champ Numero si present, sinon prompt
+    var oldDemande = window.demandeRetrait;
+    window.demandeRetrait = function(){
+      var numEl=document.getElementById('retNumero');
+      if(numEl && numEl.value.trim()){
+        // On met le numero dans prompt en le simulant : on appelle l ancienne mais on intercepte prompt
+        var _prompt=window.prompt;
+        window.prompt=function(){ return numEl.value.trim(); };
+        try{ return oldDemande(); }finally{ window.prompt=_prompt; }
+      }
+      return oldDemande();
+    };
+  }catch(e){ console.log('Patch retrait client erreur', e); }
+})();
 </script></body></html>
