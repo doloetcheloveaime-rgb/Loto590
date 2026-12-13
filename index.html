@@ -154,7 +154,7 @@
 </div>
 <!-- TIRAGES + RETRAIT DEHORS DU BLOC ROUGE, ILS S'AFFICHENT -->
 <div class="card hide" id="cardLoto"><h3>🎮 TIRAGES - 26 JEUX</h3><p class="small">Tous nos tirages. Appuie sur une carte pour jouer. Clôturé = attend résultat, reprend après 00H.</p><div id="tiragesList" class="tirageGrid"></div></div>
-<div class="card hide" id="cardRetrait"><h3>💸 RETRAIT</h3><input id="retMontant" type="number" placeholder="Montant à retirer"><input id="retPays" placeholder="Pays"><input id="retMeth" placeholder="Méthode - Ex: MoMo"><button class="btn red" onclick="demandeRetrait()">DEMANDER RETRAIT</button></div>
+<div class="card hide" id="cardRetrait"><h3>💸 RETRAIT</h3><p class="small">Ton Gain est déduit tout de suite. Même si tu te déconnectes, ça reste déduit. ADMIN valide après t'avoir payé sur MoMo.</p><input id="retMontant" type="number" placeholder="Montant à retirer"><input id="retPays" placeholder="Pays"><input id="retMeth" placeholder="Méthode - Ex: MoMo"><button class="btn red" onclick="demandeRetrait()">DEMANDER RETRAIT</button></div>
 <button class="btn" onclick="showClientHome()" style="margin:12px">RETOUR ACCUEIL</button>
 </div>
 <script>const firebaseConfig={apiKey:"AIzaSyCVwcUgZe7_lrlQhzHoN2r1-_36jBIUYuo",authDomain:"netloto590.firebaseapp.com",projectId:"netloto590",storageBucket:"netloto590.firebasestorage.app",messagingSenderId:"52820714865",appId:"1:52820714865:web:b34483690d148d796402d0"};
@@ -200,18 +200,21 @@ if(bloc)bloc.style.display=dansBloc.indexOf(id)>=0?'block':'none';
 var el=document.getElementById(id);if(el){el.style.display='block';el.scrollIntoView({behavior:'smooth'});}
 if(id==='aide')renderAideBoss();if(id==='resultat')renderResultats();if(id==='ticketsCard')renderTickets('auj');if(id==='cardReclamation')renderReclamations();if(id==='cardLoto')renderTirages();
 }catch(e){alert('Erreur show : '+e.message);}
-}
+}              
  function somme5(arr){return arr.reduce(function(a,b){return a+(parseInt(b)||0)},0);}
 function render(){cacherBlocAdmin();try{var nbU=document.getElementById('nbUsers');if(nbU)nbU.innerText=DB.users.length;var nbC=document.getElementById('nbClients');if(nbC)nbC.innerText=DB.users.filter(x=>x.role==='CLIENT').length;var nbR=document.getElementById('nbRev');if(nbR)nbR.innerText=DB.users.filter(x=>x.role==='REVENDEUR').length;var v=document.getElementById('ventes');if(v)v.innerText=DB.ventes;var g=document.getElementById('gains');if(g)g.innerText=DB.gains;var c=document.getElementById('caisse');if(c)c.innerText=DB.caisse;var cj=document.getElementById('caisseJeu');if(cj)cj.innerText=(DB.caisseJeuAuj||0).toLocaleString();let today=new Date().toDateString(); let y=new Date(Date.now()-86400000).toDateString();let rAuj=DB.retraits.filter(r=>new Date(r.ts).toDateString()===today).reduce((a,r)=>a+r.montant,0);let rHier=DB.retraits.filter(r=>new Date(r.ts).toDateString()===y).reduce((a,r)=>a+r.montant,0);let r7=DB.retraits.filter(r=>Date.now()-r.ts<7*86400000).reduce((a,r)=>a+r.montant,0);let e1=document.getElementById('caisseRetAuj');if(e1)e1.innerText=rAuj.toLocaleString();let e2=document.getElementById('caisseRetHier');if(e2)e2.innerText=rHier.toLocaleString();let e3=document.getElementById('caisseRet7');if(e3)e3.innerText=r7.toLocaleString();var ul=document.getElementById('usersList');if(ul)ul.innerHTML=DB.users.map(function(u){return '<div style="border-bottom:1px solid #eee;padding:8px">'+u.gmail+' - '+u.role+' - Solde: '+((u.soldeJeu||0)+(u.soldeGain||0))+' - Rev: '+(u.soldeRev||0)+' '+(u.bloque?'🔒 BLOQUE':'✅')+'<br><button onclick="bloquerUser(\''+u.gmail+'\')">Bloquer / Débloquer</button> <button onclick="supprimerUtilisateur(\''+u.wa+'\')" style="background:#c00;color:#fff;border:0;border-radius:8px;padding:6px">Supprimer</button></div>'}).join('');var al=document.getElementById('archiveList');if(al)renderArchiveFiltree();var rl=document.getElementById('revList');if(rl)rl.innerHTML=DB.revendeurs.map(function(r){return '<div>'+r.nom+' - '+r.etab+' - Code: '+r.code+'</div>'}).join('');var pr=document.getElementById('prList');if(pr)pr.innerHTML=DB.pronostics.slice(-10).reverse().map(function(p){return '<div>'+p+'</div>'}).join('');var pt=document.getElementById('profilTxt');if(pt&&window._currentUser)pt.innerText='Gmail: '+window._currentUser.gmail+' | Role: '+window._currentUser.role+' | WhatsApp: '+window._currentUser.wa;var cl=document.getElementById('contenuList');if(cl)cl.innerHTML=DB.contenus.map(function(x){return '<div>'+x+'</div>'}).join('');var cur=window._currentUser;if(cur){var s=document.getElementById('chSolde');if(s&&cur.role==='CLIENT')s.innerText=((cur.soldeJeu||0)+(cur.soldeGain||0))+' XOF';}let sj=document.getElementById('soldeJeuTxt'); if(sj&&window._currentUser) sj.innerText=(window._currentUser.soldeJeu||0).toLocaleString();let sg=document.getElementById('soldeGainTxt'); if(sg&&window._currentUser) sg.innerText=(window._currentUser.soldeGain||0).toLocaleString();let st=document.getElementById('soldeTotalTxt'); if(st&&window._currentUser) st.innerText=((window._currentUser.soldeJeu||0)+(window._currentUser.soldeGain||0)).toLocaleString();let sr=document.getElementById('soldeRevendeur'); if(sr && window._currentUser) sr.innerText=(window._currentUser.soldeRev||0).toLocaleString();renderCoupon(); renderResultats(); renderTickets('auj'); renderRetraits(); renderReclamations(); renderTirages();}catch(e){}}
 function renderReclamations(){let cur=window._currentUser; if(!cur) return;let b1=document.getElementById('mesRecList'); let b2=document.getElementById('adminRecList'); if(!b1||!b2) return;let now=Date.now();DB.reclamations=(DB.reclamations||[]).filter(r=>{if(r.statut==='Répondue'&&r.tsReponse&&now-r.tsReponse>86400000) return false;if(r.statut!=='Répondue'&&now-r.ts>7*86400000) return false;return true;});if(cur.role==='ADMIN'){b1.innerHTML='<h3>📥 TOUTES LES RÉCLAMATIONS</h3>';b2.innerHTML=DB.reclamations.length?DB.reclamations.slice().reverse().map(r=>'<div style="background:#fff;border:2px solid #e11d2e;padding:12px;border-radius:12px;margin:8px 0"><b>'+r.type+' - '+r.gmail+'</b><br><small>'+r.wa+' | '+(r.montant||'-')+'</small><br>'+r.texte+'<br><b>'+r.statut+'</b><br>'+(r.reponse?'<div style="background:#eaffea;padding:8px">'+r.reponse+'</div>':'')+(r.statut!=='Répondue'?'<input id="rep'+r.id+'" placeholder="Ta réponse"><button class="btn green" onclick="repondreReclamation('+r.id+')">✅ RÉPONDRE</button>':'<small>Répondue - disparaît après 24h</small>')+'</div>').join(''):'Aucune réclamation.';}else{let m=DB.reclamations.filter(r=>r.gmail===cur.gmail);b1.innerHTML='<h3>📋 MES RÉCLAMATIONS</h3>';b2.innerHTML=m.slice().reverse().map(r=>'<div style="background:#fff;border:1px solid #ddd;padding:10px;border-radius:10px;margin:6px 0"><b>'+r.type+' - '+r.statut+'</b><br>'+r.texte+'<br>'+(r.reponse?'<div style="background:#eaffea;padding:8px"><b>ADMIN:</b> '+r.reponse+'</div>':'<small>En attente...</small>')+'</div>').join('')||'Aucune réclamation.';}}
 function envoyerReclamation(){let cur=window._currentUser; if(!cur) return alert('Connecte-toi');let t=document.getElementById('recTexte').value.trim(); if(!t) return alert('Écris ton problème');if(!DB.reclamations)DB.reclamations=[];DB.reclamations.push({id:Date.now(),gmail:cur.gmail,wa:cur.wa,type:document.getElementById('recType').value,montant:document.getElementById('recMontant').value,texte:t,statut:'En attente',reponse:'',ts:Date.now(),tsReponse:0});arch('Réclamation: '+cur.gmail+' - '+t); document.getElementById('recTexte').value='';save(); renderReclamations(); alert('📢 ENVOYÉ !');}
 function repondreReclamation(id){let r=DB.reclamations.find(x=>x.id===id); if(!r) return;let rep=document.getElementById('rep'+id).value.trim(); if(!rep) return alert('Écris ta réponse');r.reponse=rep; r.statut='Répondue'; r.tsReponse=Date.now(); arch('Réclamation répondue: '+r.gmail);save(); renderReclamations(); alert('✅ RÉPONSE ENVOYÉE');}
-function renderArchiveFiltree(){var al=document.getElementById('archiveList');if(!al)return;purgeArchives();let list=DB.archives.slice().reverse();let per=document.getElementById('periode')?document.getElementById('periode').value:'Toute periode';if(per==='Aujourd\'hui')list=list.filter(a=>new Date(a.ts).toDateString()===new Date().toDateString());if(per==='Hier')list=list.filter(a=>new Date(a.ts).toDateString()===new Date(Date.now()-86400000).toDateString());if(per==='Une semaine')list=list.filter(a=>Date.now()-a.ts<7*86400000);if(per==='Un mois')list=list.filter(a=>Date.now()-a.ts<30*86400000);let rech=document.getElementById('rechArchive')?document.getElementById('rechArchive').value.trim().toLowerCase():'';if(rech)list=list.filter(a=>a.txt.toLowerCase().indexOf(rech)>=0);document.getElementById('archiveDetail').innerHTML='';if(!list.length){al.innerHTML='Aucune archive.';return;}let groupes={};list.forEach(a=>{let m=a.txt.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);let cle=m?m[0]:'SYSTEME / ADMIN';if(!groupes[cle])groupes[cle]=[];groupes[cle].push(a);});al.innerHTML=Object.keys(groupes).map(k=>{let g=groupes[k];let u=DB.users.find(x=>x.gmail===k);let wa=u?u.wa:'';let nom=u?k.split('@')[0]:k;return '<div style="background:#fff;border:1px solid #eee;border-radius:12px;padding:10px;margin:8px 0"><b>👤 '+nom+'</b><br><small>'+k+' | WhatsApp: '+(wa||' - ')+' | Solde: '+(u?((u.soldeJeu||0)+(u.soldeGain||0))+' FCFA':' - ')+'</small><br><small>'+g.length+' actions - Dernier : '+new Date(g[0].ts).toLocaleString()+'</small><br><button class="btn orange" onclick="voirDetailArchive(\''+k+'\')">👁️ DÉTAIL - Voir tout ce qu\'il a fait</button></div>';}).join('');}
-function voirDetailArchive(gmail){let list=DB.archives.slice().reverse().filter(a=>a.txt.indexOf(gmail)>=0||(gmail==='SYSTEME / ADMIN'&&!a.txt.match(/@/)));let box=document.getElementById('archiveDetail');box.innerHTML='<div style="background:#111;color:#fff;padding:12px;border-radius:12px;margin-top:10px"><b>📋 DÉTAIL COMPLET - '+gmail+'</b><br><button class="btn" onclick="document.getElementById(\'archiveDetail\').innerHTML=\'\'">❌ FERMER DÉTAIL</button></div>'+list.map(a=>'<div style="background:#fff;border:1px solid #eee;padding:8px;border-radius:8px;margin:6px 0">'+a.txt+'<br><small>'+new Date(a.ts).toLocaleString()+'</small></div>').join('');box.scrollIntoView({behavior:'smooth'});}
+ // HISTORIQUE PRIVE : CLIENT / REVENDEUR = SEULEMENT SON HISTO, ADMIN = TOUT
+function renderArchiveFiltree(){var al=document.getElementById('archiveList');if(!al)return;purgeArchives();var cur=window._currentUser;var estAdmin=cur&&cur.role==='ADMIN';let list=DB.archives.slice().reverse();if(!estAdmin&&cur){list=list.filter(function(a){var t=a.txt||'';if(t.indexOf(cur.gmail)<0) return false;var low=t.toLowerCase();if(low.indexOf('admin a ')>=0||low.indexOf('par admin')>=0) return false;if(low.indexOf('admin@netloto')>=0&&low.indexOf('retrait')<0&&low.indexOf('ticket')<0) return false;return true;});}let per=document.getElementById('periode')?document.getElementById('periode').value:'Toute periode';if(per==="Aujourd'hui")list=list.filter(a=>new Date(a.ts).toDateString()===new Date().toDateString());if(per==='Hier')list=list.filter(a=>new Date(a.ts).toDateString()===new Date(Date.now()-86400000).toDateString());if(per==='Une semaine')list=list.filter(a=>Date.now()-a.ts<7*86400000);if(per==='Un mois')list=list.filter(a=>Date.now()-a.ts<30*86400000);let rech=document.getElementById('rechArchive')?document.getElementById('rechArchive').value.trim().toLowerCase():'';if(rech&&!estAdmin){rech='';var inp=document.getElementById('rechArchive'); if(inp) inp.value='';}if(rech)list=list.filter(a=>a.txt.toLowerCase().indexOf(rech)>=0);document.getElementById('archiveDetail').innerHTML='';if(!list.length){al.innerHTML=estAdmin?'Aucune archive.':'Aucun historique pour toi pour le moment.';return;}if(!estAdmin){al.innerHTML='<div style="background:#fff8d6;padding:10px;border-radius:10px;margin-bottom:8px"><b>📁 MON HISTORIQUE - '+cur.gmail+'</b></div>'+list.map(function(a){return '<div style="background:#fff;border:1px solid #eee;padding:8px;border-radius:8px;margin:6px 0">'+a.txt+'<br><small>'+new Date(a.ts).toLocaleString()+'</small></div>';}).join('');return;}let groupes={};list.forEach(a=>{let m=a.txt.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);let cle=m?m[0]:'SYSTEME / ADMIN';if(!groupes[cle])groupes[cle]=[];groupes[cle].push(a);});al.innerHTML=Object.keys(groupes).map(k=>{let g=groupes[k];let u=DB.users.find(x=>x.gmail===k);let wa=u?u.wa:'';let nom=u?k.split('@')[0]:k;return '<div style="background:#fff;border:1px solid #eee;border-radius:12px;padding:10px;margin:8px 0"><b>👤 '+nom+'</b><br><small>'+k+' | WhatsApp: '+(wa||' - ')+' | Solde: '+(u?((u.soldeJeu||0)+(u.soldeGain||0))+' FCFA':' - ')+'</small><br><small>'+g.length+' actions - Dernier : '+new Date(g[0].ts).toLocaleString()+'</small><br><button class="btn orange" onclick="voirDetailArchive(\''+k+'\')">👁️ DÉTAIL</button></div>';}).join('');}
+function voirDetailArchive(gmail){var cur=window._currentUser;if(cur&&cur.role!=='ADMIN'&&gmail!==cur.gmail){return alert('Tu ne peux voir que TON historique.');}let list=DB.archives.slice().reverse().filter(a=>a.txt.indexOf(gmail)>=0||(gmail==='SYSTEME / ADMIN'&&!a.txt.match(/@/)));let box=document.getElementById('archiveDetail');box.innerHTML='<div style="background:#111;color:#fff;padding:12px;border-radius:12px;margin-top:10px"><b>📋 DÉTAIL COMPLET - '+gmail+'</b><br><button class="btn" onclick="document.getElementById(\'archiveDetail\').innerHTML=\'\'">❌ FERMER DÉTAIL</button></div>'+list.map(a=>'<div style="background:#fff;border:1px solid #eee;padding:8px;border-radius:8px;margin:6px 0">'+a.txt+'<br><small>'+new Date(a.ts).toLocaleString()+'</small></div>').join('');box.scrollIntoView({behavior:'smooth'});}
 function renderTickets(mode){var box=document.getElementById('ticketsList');if(!box)return;let list=DB.tickets.slice().reverse();let cur=window._currentUser;if(cur&&cur.role==='CLIENT')list=list.filter(t=>t.owner===cur.gmail);let today=new Date().toDateString();let y=new Date(Date.now()-86400000).toDateString();if(mode==='auj')list=list.filter(t=>new Date(t.ts||Date.now()).toDateString()===today);if(mode==='hier')list=list.filter(t=>new Date(t.ts||Date.now()).toDateString()===y);box.innerHTML=list.map(t=>'<div class="ticketBox">🎟️ <b>'+t.texte+'</b><br><small>'+(t.date||'')+' | '+t.owner+'</small><br>Mise: '+t.mise+' | Gain: '+t.gain+'</div>').join('')||'Aucun ticket.';['btnTickAuj','btnTickHier','btnTickTous'].forEach(id=>{let e=document.getElementById(id);if(e)e.classList.remove('on2');});let on=mode==='auj'?'btnTickAuj':mode==='hier'?'btnTickHier':'btnTickTous';let oe=document.getElementById(on);if(oe)oe.classList.add('on2');}
 function renderRetraits(){var box=document.getElementById('retraitsList');if(!box)return;if(!DB.retraits.length){box.innerHTML='Aucun retrait.';return;}box.innerHTML=DB.retraits.slice().reverse().map((r,i)=>{let idx=DB.retraits.length-1-i;return '<div style="background:#fff;border:2px solid #e11d2e;padding:12px;border-radius:12px;margin:8px 0"><b>💸 '+r.montant+' FCFA - '+r.gmail+'</b><br><small>MoMo: '+(r.momo||'-')+' | '+(r.methode||'')+' | '+new Date(r.ts).toLocaleString()+'</small><br><b>Statut: '+r.statut+'</b><br>'+(r.statut==='En attente'?'<button class="btn green" onclick="validerRetraitAdmin('+idx+')">✅ J AI PAYE SUR MoMo - VALIDER</button><button class="btn red" onclick="rejeterRetraitAdmin('+idx+')">❌ REJETER - Rendre argent</button>':'<small>Deja traite</small>')+'</div>'}).join('');}
-function validerRetraitAdmin(idx){let r=DB.retraits[idx];if(!r)return;if(r.statut!=='En attente')return alert('Deja traite: '+r.statut);if(!confirm('Tu confirmes que tu as DEJA paye '+r.montant+' FCFA a '+r.gmail+' sur MoMo hors de l application ?'))return;r.statut='Valide - Payé';arch('Retrait paye MoMo: '+r.gmail+' -'+r.montant+' FCFA - Caisse ADMIN inchangee (deja deduit au gain)');save();alert('✅ RETRAIT VALIDE !');}
-function rejeterRetraitAdmin(idx){let r=DB.retraits[idx];if(!r)return;r.statut='Rejete';let u=DB.users.find(x=>x.gmail===r.gmail);if(u)u.soldeGain=(u.soldeGain||0)+r.montant;save();alert('Retrait rejeté, argent retourné au client.');}
+// FIX RETRAIT : VALIDER NE REND JAMAIS L ARGENT
+function validerRetraitAdmin(idx){let r=DB.retraits[idx];if(!r)return;if(r.statut!=='En attente')return alert('Deja traite: '+r.statut);if(!confirm('Tu confirmes que tu as DEJA paye '+r.montant+' FCFA a '+r.gmail+' sur MoMo hors de l application ?'))return;r.statut='Valide - Payé';arch('Retrait paye MoMo: '+r.gmail+' -'+r.montant+' FCFA - Gain client NON recredite');save();alert('✅ RETRAIT VALIDE ! Gain client ne remonte pas.');}
+// FIX RETRAIT : REJETER = SEUL CAS QUI REMBOURSE
+async function rejeterRetraitAdmin(idx){let r=DB.retraits[idx];if(!r)return;r.statut='Rejete';let u=DB.users.find(x=>x.gmail===r.gmail);if(u){u.soldeGain=(u.soldeGain||0)+r.montant;try{await db.collection('users').doc(u.gmail).set(u);}catch(e){}}arch('Retrait rejete, argent rendu: '+r.gmail+' +'+r.montant);save();alert('Retrait rejeté, argent retourné au client.');}
 async function bloquerUser(gmail){var u=DB.users.find(x=>x.gmail==gmail);if(u){u.bloque=!u.bloque;save();alert(u.bloque?'Bloqué':'Débloqué'); try{await db.collection("users").doc(gmail).set(u);}catch(e){}}}
 function rechargerCaisse(){let m=prompt('Montant a ajouter a la Caisse ADMIN ?');if(m){DB.caisse+=parseInt(m);arch('Caisse rechargee: '+m+' - '+new Date().toLocaleString());save()}}
 async function creerRevendeur(){try{let e=document.getElementById('etab').value.trim(); let n=document.getElementById('rNom').value.trim(); let g=document.getElementById('rGmail').value.trim().toLowerCase(); let w=document.getElementById('rWa').value.trim(); let p=document.getElementById('rPass').value.trim();if(!e||!n||!g||!w||!p) return alert('Remplis TOUT');if(DB.users.find(x=>x.gmail==g)) return alert('Ce Gmail existe deja : '+g);let code='REV-'+Math.floor(10000+Math.random()*90000);DB.revendeurs.push({etab:e,nom:n,gmail:g,wa:w,pass:p,code:code,soldeRev:0});let nu=normUser({gmail:g,pass:p,wa:w,role:'REVENDEUR',soldeJeu:0,soldeGain:0,soldeRev:0,bloque:false});DB.users.push(nu); try{await db.collection('users').doc(g).set(nu);}catch(err){}arch('Revendeur cree: '+n+' '+e+' Code '+code); localStorage.setItem('netloto',JSON.stringify(DB)); save();alert('REVENDEUR CREE ✅\nGmail : '+g+'\nMot de passe : '+p+'\nCode : '+code);}catch(e){alert('Erreur creation revendeur : '+e.message);}}
@@ -232,7 +235,8 @@ function ticketEstGagnant(t){if(!DB.resultats.length)return false;let nums=ticke
 function faireControle(){let box=document.getElementById('controleList');if(!box)return;if(!DB.tickets.length){box.innerHTML='Aucun ticket';return;}let der=DB.resultats.length?DB.resultats[DB.resultats.length-1]:null;box.innerHTML='<b>Dernier resultat : '+(der?der.jeu+' WIN '+(der.win||[]).join('-'):'Aucun resultat publie')+'</b><br><br>'+DB.tickets.map(function(t,i){let g=ticketEstGagnant(t);return '<div style="background:#fff;border:1px solid #eee;padding:10px;border-radius:10px;margin:6px 0"><b>'+(g?'🎉 GAGNANT':'❌ PERDU')+'</b> '+(t.payé?'✅ DEJA PAYE':'')+'<br>'+t.texte+'<br><small>'+t.owner+' | Gain prevu : '+t.gain+'</small></div>'}).join('');}
 function validerTickets(){if(!DB.tickets.length)return alert('Aucun ticket');DB.tickets.forEach(t=>{t.valide=true});save();alert('Tickets valides ✅ Maintenant appuie sur PAYER pour verser les gains.');faireControle();}
 async function payerGains(){try{if(!DB.tickets.length)return alert('Aucun ticket');let payes=0,total=0;for(let t of DB.tickets){if(t.payé)continue;if(!ticketEstGagnant(t))continue;let gain=parseInt(String(t.gain||'').replace(/\D/g,''))||0;if(!gain)continue;let u=DB.users.find(x=>x.gmail===t.owner);if(!u)continue;u.soldeGain=(u.soldeGain||0)+gain;DB.caisse=(DB.caisse||0)-gain;if(window._currentUser&&window._currentUser.gmail===u.gmail)window._currentUser.soldeGain=u.soldeGain;try{await db.collection('users').doc(u.gmail).set(u);}catch(e){}t.payé=true;payes++;total+=gain;}if(!payes)return alert('Aucun nouveau gain a payer.');save();faireControle();alert('✅ PAIEMENT GAIN REUSSI !\n'+payes+' gagnant(s)\nTotal verse : '+total+' FCFA\nCaisse ADMIN nouvelle : '+DB.caisse+' FCFA');}catch(e){alert('Erreur paiement : '+e.message);}}
-function demandeRetrait(){let m=parseInt(document.getElementById('retMontant').value||0);if(!m)return alert('Mets le montant');let cur=window._currentUser;if(!cur)return alert('Connecte-toi');if((cur.soldeGain||0)<m)return alert('Solde Gain insuffisant. Ton Solde Gain = '+(cur.soldeGain||0));let momo=prompt('Ton Numero MoMo ?');if(!momo)return;cur.soldeGain-=m;let u2=DB.users.find(x=>x.gmail===cur.gmail);if(u2)u2.soldeGain=cur.soldeGain;DB.retraits.push({gmail:cur.gmail,montant:m,momo:momo,pays:document.getElementById('retPays')?document.getElementById('retPays').value:'',methode:document.getElementById('retMeth')?document.getElementById('retMeth').value:'',statut:'En attente',ts:Date.now()});arch('Retrait demande: '+cur.gmail+' MoMo '+momo+' Montant '+m);save();alert('Demande de retrait envoyée : '+m+' FCFA - Si pas validé en 7 jours, rejet auto et tu refais.');}
+// --- DEMANDE RETRAIT CORRIGEE : DEDUIT PARTOUT + FIREBASE, NE REVIENT PLUS APRES DECONNEXION ---
+async function demandeRetrait(){try{let m=parseInt(document.getElementById('retMontant').value||0);if(!m)return alert('Mets le montant');if(m<500) return alert('Minimum retrait 500 FCFA');let cur=window._currentUser;if(!cur)return alert('Connecte-toi');let vrai=DB.users.find(x=>x.gmail===cur.gmail);if(!vrai) return alert('User introuvable');if((vrai.soldeGain||0)<m)return alert('Solde Gain insuffisant. Ton Solde Gain = '+(vrai.soldeGain||0));let momo=prompt('Ton Numero MoMo ?');if(!momo)return;vrai.soldeGain=Math.max(0,(vrai.soldeGain||0)-m);cur.soldeGain=vrai.soldeGain;DB.retraits.push({gmail:cur.gmail,montant:m,momo:momo,pays:document.getElementById('retPays')?document.getElementById('retPays').value:'',methode:document.getElementById('retMeth')?document.getElementById('retMeth').value:'',statut:'En attente',ts:Date.now()});arch('Retrait demande: '+cur.gmail+' MoMo '+momo+' Montant '+m+' - Gain deduit, reste '+vrai.soldeGain);localStorage.setItem('netloto',JSON.stringify(DB));try{await db.collection('users').doc(vrai.gmail).set(vrai);}catch(e){console.log('Sync retrait Firebase:',e.message);}render();alert('Demande de retrait envoyée : '+m+' FCFA\nTon Gain est maintenant '+vrai.soldeGain+' FCFA\nMeme si tu te deconnectes, ca reste. Si pas validé en 7 jours, rejet auto.');}catch(e){alert('Erreur retrait: '+e.message);}}
 function enregistrerPaiement(){let n=document.getElementById('payNom').value,m=document.getElementById('payMontant').value;if(!n||!m)return alert('Mets Nom + Montant');arch('Paiement MoMo: '+n+' '+m+' - '+new Date().toLocaleString());save();alert('Paiement enregistre !')}
 function ajoutContenu(){let t=document.getElementById('contenuTxt').value;if(!t)return;DB.contenus.push(t);save()}
 function modifContenu(){alert('Contenu modifie')}
@@ -246,7 +250,6 @@ function chgAnag(m){MODE_A=m;renderJeu();}
 function estFerme(j){
 var now=new Date();var nowMin=now.getHours()*60+now.getMinutes();
 var cloture=j.heure*60-15; if(cloture<0)cloture+=1440;
-// Apres 00H, nowMin repart a 0, donc plus ferme -> tous les jeux redemarrent apres resultat 00H
 if(nowMin>=cloture) return true;
 return false;
 }
@@ -310,445 +313,35 @@ function voirRevendeurAD(i){var r=DB.revendeurs[i];var zone=document.getElementB
 function validerDepotClient(){var c=document.getElementById('codeDepotClient').value;var m=parseInt(document.getElementById('montantDepotClient').value||0);var info=DB.codes[c];if(!info)return alert('Code faux');if(info.montant!==m)return alert('Montant différent. Code pour '+info.montant);var cur=window._currentUser;cur.soldeJeu=(cur.soldeJeu||0)+m;var u2=DB.users.find(function(x){return x.gmail===cur.gmail});if(u2)u2.soldeJeu=cur.soldeJeu;arch('Dépôt Client: '+cur.gmail+' '+m+' Code '+c);delete DB.codes[c];localStorage.setItem('netloto',JSON.stringify(DB));render();alert('DÉPÔT VALIDÉ ! '+m+' FCFA ajouté.');document.getElementById('chSolde').innerText=((cur.soldeJeu||0)+(cur.soldeGain||0))+' XOF';}
 var aideTitres=['Bien demarrer','Comment se lit un tirage','Les modes de jeu','Les types de paris','Les formules','Les paris Ma chance','Le formulaire de pari','E-games','Portefeuille et tickets'];
 function renderAideBoss(){var cont=document.getElementById('aideBtns');if(!cont)return;if(cont.children.length===0){cont.innerHTML=aideTitres.map(function(n){return '<button class="btn" style="background:#fff;color:#111;border:1px solid #eee;text-align:left" onclick="openAideBoss(\''+n+'\')">'+n+' <span>›</span></button>';}).join('');}var sel=document.getElementById('aideSel');if(sel&&sel.options.length===0){sel.innerHTML=aideTitres.map(function(n){return '<option>'+n+'</option>';}).join('');sel.onchange=function(){var inp=document.getElementById('aideInput');if(inp)inp.value=(JSON.parse(localStorage.getItem('aideBoss')||'{}')[sel.value]||'');};}var box=document.getElementById('aideAdminBox');if(box){var cur=window._currentUser;box.classList.toggle('hide',!(cur&&cur.role==='ADMIN'));}}
-function openAideBoss(n){var det=document.getElementById('aideDetail');if(!det)return;det.classList.remove('hide');document.getElementById('aideTitre').innerText=n;var data=JSON.parse(localStorage.getItem('aideBoss')||'{}');document.getElementById('aideTexte').innerText=data[n]||'Boss, texte vide. Remplis-le dans Modifier Aide.';}
-function saveAideBoss(){var sel=document.getElementById('aideSel');var inp=document.getElementById('aideInput');if(!sel||!inp)return;var data=JSON.parse(localStorage.getItem('aideBoss')||'{}');data[sel.value]=inp.value;localStorage.setItem('aideBoss',JSON.stringify(data));alert('Enregistre: '+sel.value);}
-window.addEventListener('load',async function(){var s=localStorage.getItem('session');if(s){let u=DB.users.find(x=>x.gmail==s);if(!u){try{let d=await db.collection('users').doc(s).get();if(d.exists)u=d.data();}catch(e){}}if(u)showDash(u);}render();});
-const JEUX_HORAIRE=[{pays:'BENIN',nom:'Bénin 08H',heure:8},{pays:'BENIN',nom:'Bénin 11H',heure:11},{pays:'BENIN',nom:'Bénin 14H',heure:14},{pays:'BENIN',nom:'Bénin 18H',heure:18},{pays:'BENIN',nom:'Bénin 20H',heure:20},{pays:'BENIN',nom:'Bénin 00H',heure:24},{pays:'COTE DIVOIRE',nom:'DIGITAL 6H',heure:6},{pays:'COTE DIVOIRE',nom:'DIGITAL 7H',heure:7},{pays:'COTE DIVOIRE',nom:'DIGITAL 8H',heure:8},{pays:'COTE DIVOIRE',nom:'PREMIERE HEURE 10H',heure:10},{pays:'COTE DIVOIRE',nom:'EMMERGENCE 13H',heure:13},{pays:'COTE DIVOIRE',nom:'SIKA 16H',heure:16},{pays:'COTE DIVOIRE',nom:'AFTERWORK 17H',heure:17},{pays:'COTE DIVOIRE',nom:'DIGITAL 21H',heure:21},{pays:'COTE DIVOIRE',nom:'DIGITAL 22H',heure:22},{pays:'COTE DIVOIRE',nom:'DIGITAL 23H',heure:23},{pays:'TOGO',nom:'ESPOIR 9H',heure:9},{pays:'TOGO',nom:'AGA 13H',heure:13},{pays:'TOGO',nom:'AGA 18H',heure:18},{pays:'NIGERIA',nom:'REDEMPTION 15H',heure:15},{pays:'NIGERIA',nom:'NEWDAWN 17H',heure:17},{pays:'NIGERIA',nom:'DESTINY 21H',heure:21},{pays:'FRANCE',nom:'NICE 12H',heure:12},{pays:'FRANCE',nom:'TOULOUSE 22H',heure:22},{pays:'GHANA',nom:'NOOM RUSH 13H',heure:13},{pays:'GHANA',nom:'LUCKY TUESDAY',heure:18}];
-function heureCloture(h){var total=h*60-15;if(total<0)total+=1440;var hh=Math.floor(total/60);var mm=total%60;return hh+'H'+(mm<10?'0':'')+mm;}
-function drapeauPays(p){if(p==='BENIN')return '🇧🇯';if(p==='COTE DIVOIRE')return '🇨🇮';if(p==='TOGO')return '🇹🇬';if(p==='NIGERIA')return '🇳🇬';if(p==='FRANCE')return '🇫🇷';if(p==='GHANA')return '🇬🇭';return '🎰';}
-var idxFerme=0;
+function openAideBoss(n){var det=document.getElementById('aideDetail');if(!det)return;det.classList.remove('hide');var t=document.getElementById('aideTitre');if(t)t.innerText=n;var txt=(JSON.parse(localStorage.getItem('aideBoss')||'{}')[n]||'Contenu bientôt disponible pour : '+n);var p=document.getElementById('aideTexte');if(p)p.innerText=txt;det.scrollIntoView({behavior:'smooth'});}
+function saveAideBoss(){var sel=document.getElementById('aideSel');var inp=document.getElementById('aideInput');if(!sel||!inp)return;var data=JSON.parse(localStorage.getItem('aideBoss')||'{}');data[sel.value]=inp.value;localStorage.setItem('aideBoss',JSON.stringify(data));alert('Aide enregistrée : '+sel.value);}
+function actualiserForcee(){localStorage.setItem('netloto',JSON.stringify(DB));location.reload();}
+function supprimerUtilisateur(wa){if(!confirm('Supprimer cet utilisateur ?'))return;DB.users=DB.users.filter(x=>x.wa!==wa);save();alert('Utilisateur supprimé');}
+function ouvrirGestionJetons(){alert('Gestion Jetons - Bientôt : Caisses + Recycler');}
+var JEUX_HORAIRE=[
+{pays:'BENIN',nom:'Bénin 08H',heure:8},{pays:'BENIN',nom:'Bénin 11H',heure:11},{pays:'BENIN',nom:'Bénin 14H',heure:14},{pays:'BENIN',nom:'Bénin 18H',heure:18},{pays:'BENIN',nom:'Bénin 20H',heure:20},{pays:'BENIN',nom:'Bénin 00H',heure:24},
+{pays:'COTE DIVOIRE',nom:'DIGITAL 6H',heure:6},{pays:'COTE DIVOIRE',nom:'DIGITAL 7H',heure:7},{pays:'COTE DIVOIRE',nom:'DIGITAL 8H',heure:8},{pays:'COTE DIVOIRE',nom:'PREMIERE HEURE 10H',heure:10},{pays:'COTE DIVOIRE',nom:'EMMERGENCE 13H',heure:13},{pays:'COTE DIVOIRE',nom:'SIKA 16H',heure:16},{pays:'COTE DIVOIRE',nom:'AFTERWORK 17H',heure:17},{pays:'COTE DIVOIRE',nom:'DIGITAL 21H',heure:21},{pays:'COTE DIVOIRE',nom:'DIGITAL 22H',heure:22},{pays:'COTE DIVOIRE',nom:'DIGITAL 23H',heure:23},
+{pays:'FRANCE',nom:'NICE 12H',heure:12},{pays:'FRANCE',nom:'TOULOUSE 22H',heure:22},
+{pays:'GHANA',nom:'NOOM RUSH 13H',heure:13},{pays:'GHANA',nom:'LUCKY TUESDAY',heure:14},
+{pays:'NIGERIA',nom:'REDEMPTION 15H',heure:15},{pays:'NIGERIA',nom:'NEWDAWN 17H',heure:17},{pays:'NIGERIA',nom:'DESTINY 21H',heure:21},
+{pays:'TOGO',nom:'ESPOIR 9H',heure:9},{pays:'TOGO',nom:'AGA 13H',heure:13},{pays:'TOGO',nom:'AGA 18H',heure:18}
+];
+function drapeauPays(p){if(p==='BENIN')return '🇧🇯';if(p==='COTE DIVOIRE')return '🇨🇮';if(p==='FRANCE')return '🇫🇷';if(p==='GHANA')return '🇬🇭';if(p==='NIGERIA')return '🇳🇬';if(p==='TOGO')return '🇹🇬';return '🎰';}
+function heureCloture(h){if(h===24) return '23H45';return (h-1)+'H45';}
 function renderFermeBientot(){
 var box=document.getElementById('fermeBientot');if(!box)return;
 var now=new Date();var nowMin=now.getHours()*60+now.getMinutes();
-var ferme=JEUX_HORAIRE.filter(j=>{var cl=j.heure*60-15;if(cl<0)cl+=1440;return (cl-nowMin)>=0&&(cl-nowMin)<=150;}).sort((a,b)=>(a.heure*60-15)-(b.heure*60-15));
-var clotures=JEUX_HORAIRE.filter(j=>estFerme(j));
-var box2=document.getElementById('jeuxClotures');
-if(ferme.length){
-if(idxFerme>=ferme.length) idxFerme=0;
-var prochain=ferme[idxFerme];
-var cl=prochain.heure*60-15;if(cl<0)cl+=1440;var rest=cl-nowMin;var rh=Math.floor(rest/60);var rm=rest%60;
-var el=document.getElementById('fermeCount');if(el)el.innerText='Ferme dans '+rh+'h'+(rm<10?'0':'')+rm;
-box.innerHTML='<div class="ch-jeu" onclick="openJeuPays(\''+prochain.pays+'\',\''+prochain.nom+'\')" style="min-width:92%;text-align:center;border:2px solid #e11d2e;cursor:pointer"><b>'+drapeauPays(prochain.pays)+' '+prochain.nom+'</b><br><small>Tirage '+prochain.heure+'H</small><br><span class="rouge">Ferme à '+heureCloture(prochain.heure)+' - Dans '+rh+'h'+(rm<10?'0':'')+rm+'</span><br><small>👆 Appuie pour jouer vite - BOUTON CLIQUABLE</small><br><small>'+(idxFerme+1)+' / '+ferme.length+'</small></div>';
-}else{
-var el2=document.getElementById('fermeCount');if(el2)el2.innerText='Aucun';
-box.innerHTML='<div class="ch-jeu"><b>Aucun jeu qui ferme bientôt</b><br><small>Reviens plus tard</small></div>';
-}if(box2){box2.innerHTML=clotures.length?clotures.map(j=>'<div class="ch-jeu" onclick="openJeuPays(\''+j.pays+'\',\''+j.nom+'\')" style="opacity:0.7;cursor:pointer"><b>'+drapeauPays(j.pays)+' '+j.nom+' 🔒</b><br><small>Tirage '+j.heure+'H</small><br><span class="rouge">Clôturé à '+heureCloture(j.heure)+'</span><br><small>Reprend dans '+tempsReprise(j)+' - Après 00H tout redémarre</small></div>').join(''):'<div class="ch-jeu"><b>Aucun jeu clôturé</b></div>';}
+var liste=JEUX_HORAIRE.filter(function(j){
+var cl=j.heure*60-15; if(cl<0)cl+=1440;
+var rest=cl-nowMin; if(rest<0)rest+=1440;
+return rest<=120 && !estFerme(j);
+});
+if(!liste.length){box.innerHTML='<div class="ch-jeu">Aucun jeu ne ferme bientôt</div>';}
+else{box.innerHTML=liste.map(function(j){return '<div class="ch-jeu" onclick="openJeuPays(\''+j.pays+'\',\''+j.nom+'\')"><b>'+drapeauPays(j.pays)+' '+j.nom+'</b><br><small>Tirage '+j.heure+'H</small><br><span class="rouge">Ferme dans '+texteRestant(j)+'</span><br><small>👆 Appuie pour jouer</small></div>';}).join('');}
+var cnt=document.getElementById('fermeCount');if(cnt)cnt.innerText=liste.length+' jeux';
+var box2=document.getElementById('jeuxClotures');if(box2){var clot=JEUX_HORAIRE.filter(function(j){return estFerme(j);});box2.innerHTML=clot.length?clot.map(function(j){return '<div class="ch-jeu" style="opacity:0.6"><b>'+drapeauPays(j.pays)+' '+j.nom+' 🔒</b><br><small>Reprend dans '+tempsReprise(j)+'</small></div>';}).join(''):'<div class="ch-jeu">Aucun jeu clôturé</div>';}
 }
-setInterval(function(){idxFerme++; renderFermeBientot();},3000);
-setInterval(renderFermeBientot,30000);setTimeout(renderFermeBientot,500);
-function supprimerUtilisateur(wa){var u=DB.users.find(function(x){return x.wa==wa});if(!u)return;if(!confirm('Supprimer '+u.gmail+' ?'))return;DB.users=DB.users.filter(function(x){return x.wa!=wa});save();try{db.collection('users').doc(u.gmail).delete();}catch(e){}alert('Supprimé. Ses tickets restent dans Archives.');}
-function ouvrirGestionJetons(){var vieux=document.getElementById('jetonsOverlay');if(vieux)vieux.remove();var caisseAdmin=DB.caisse||0;var caisseJeu=DB.caisseJeu||0;var caisseRetrait=DB.caisseRetrait||0;var totalClients=0,totalGain=0;DB.users.forEach(function(u){if(u.role==='CLIENT'){totalClients+=(u.soldeJeu||0);totalGain+=(u.soldeGain||0);}});var totalRev=0;(DB.revendeurs||[]).forEach(function(r){totalRev+=(r.soldeRev||0);});var div=document.createElement('div');div.id='jetonsOverlay';div.style.cssText='position:fixed;top:0;left:0;right:0;bottom:0;background:#f5f5f5;z-index:99999;overflow-y:auto;padding:14px;';div.innerHTML="<h3>🪙 GESTION JETONS</h3><div style='background:#111;color:#fff;padding:14px;border-radius:12px'><b>CAISSE ADMIN : "+caisseAdmin.toLocaleString()+" JETONS</b></div><div style='background:#fff;padding:12px;border-radius:12px;margin-top:8px'>👤 Clients Jeu : <b>"+totalClients.toLocaleString()+"</b><br>🏆 Clients Gain : <b>"+totalGain.toLocaleString()+"</b><br>🏪 Revendeurs : <b>"+totalRev.toLocaleString()+"</b><br>🎲 Caisse Jeu : <b>"+caisseJeu.toLocaleString()+"</b><br>📤 Caisse Retrait : <b>"+caisseRetrait.toLocaleString()+"</b></div><button class='btn green' style='width:100%;margin-top:12px' onclick='recyclerJetonsJeu2()'>🔄 RECYCLER CAISSE JEU -> ADMIN ("+caisseJeu.toLocaleString()+")</button><button class='btn' style='width:100%;margin-top:8px' onclick=\"document.getElementById('jetonsOverlay').remove()\">❌ FERMER</button>";document.body.appendChild(div);}
-function recyclerJetonsJeu2(){var m=DB.caisseJeu||0;if(!m)return alert('Caisse Jeu vide');if(!confirm('Recycler '+m+' vers Caisse Admin ?'))return;DB.caisse=(DB.caisse||0)+m;DB.caisseJeu=0;save();alert('RECYCLE ! '+m+' ajoutes');ouvrirGestionJetons();}
-setInterval(()=>{let u=window._currentUser;let el=document.getElementById('soldeRevendeur');if(u&&el){el.textContent=(u.soldeRev||0).toLocaleString();}},1000);
-function actualiserForcee(){try{syncClientsFirebase();if(window.render){render();}alert('✅ SITE ACTUALISÉ');setTimeout(function(){window.location.href=window.location.href.split('?')[0]+'?v='+Date.now();},800);}catch(e){window.location.reload(true);}}
-function logArchive(msg){try{DB.archives=DB.archives||[];DB.archives.push({txt:msg,ts:Date.now()});save();}catch(e){}}
-setTimeout(syncClientsFirebase, 800);
- // --- PATCH BOSS : TIRAGES + RETRAIT + FERME BIENTOT ---
-(function(){
-  // 1. Sortir TIRAGES et RETRAIT du bloc rouge s'ils sont dedans
-  var bloc=document.getElementById('blocResultatsRev');
-  var dash=document.getElementById('dashboard');
-  ['cardLoto','cardRetrait'].forEach(function(id){
-    var el=document.getElementById(id);
-    if(el && bloc && bloc.contains(el)){
-      dash.insertBefore(el, bloc.nextSibling);
-    }
-    if(el){ el.classList.remove('hide'); }
-  });
-  // Si cardLoto n'a pas la liste, on la crée
-  var loto=document.getElementById('cardLoto');
-  if(loto && !document.getElementById('tiragesList')){
-    loto.innerHTML='<h3>🎮 TIRAGES - 26 JEUX</h3><p class="small">Tous nos tirages. Appuie sur une carte pour jouer.</p><div id="tiragesList" class="tirageGrid"></div>';
-  }
-})();
-
-function renderTirages(){
-  var box=document.getElementById('tiragesList'); if(!box) return;
-  if(typeof JEUX_HORAIRE==='undefined'){ box.innerHTML='Recharge la page'; return; }
-  box.innerHTML=JEUX_HORAIRE.map(function(j){
-    var ferme=estFerme(j);
-    var dem=heureCloture(j.heure).replace('H',':');
-    var foot=ferme?'<span style="color:#e11d2e;font-weight:bold">🔒 CLÔTURÉ - Reprend dans '+tempsReprise(j)+'</span>':'<span style="color:#e11d2e;font-weight:bold">'+texteRestant(j)+'</span>';
-    return '<div class="tirageCard" onclick="openJeuPays(\''+j.pays+'\',\''+j.nom+'\')" style="background:#fff;border:1px solid #eee;border-radius:14px;padding:12px;cursor:pointer"><b>'+drapeauPays(j.pays)+' '+j.nom+'</b><br><small>Tirage '+j.heure+'H</small><div style="display:flex;justify-content:space-between;margin-top:8px;font-size:12px"><span style="color:#888">Dem. '+dem+'</span>'+foot+'</div><small style="color:#e11d2e">👆 Appuie pour jouer</small></div>';
-  }).join('');
-}
-function texteRestant(j){
-  var now=new Date(); var nowMin=now.getHours()*60+now.getMinutes();
-  var cl=j.heure*60-15; if(cl<0)cl+=1440; var rest=cl-nowMin; if(rest<0)rest+=1440;
-  var h=Math.floor(rest/60); var m=rest%60; if(h===0) return m+' min'; return h+'h'+(m<10?'0':'')+m;
-}
-// 2. FERME BIENTOT : afficher TOUS les jeux qui vont fermer, en boutons cliquables
-function renderFermeBientot(){
-  var box=document.getElementById('fermeBientot'); if(!box) return;
-  var now=new Date(); var nowMin=now.getHours()*60+now.getMinutes();
-  var ferme=JEUX_HORAIRE.filter(function(j){ var cl=j.heure*60-15; if(cl<0)cl+=1440; return (cl-nowMin)>=0 && (cl-nowMin)<=150; }).sort(function(a,b){ return (a.heure*60-15)-(b.heure*60-15); });
-  var clotures=JEUX_HORAIRE.filter(function(j){ return estFerme(j); });
-  var box2=document.getElementById('jeuxClotures');
-  if(ferme.length){
-    var el=document.getElementById('fermeCount'); if(el) el.innerText=ferme.length+' jeu(x)';
-    box.innerHTML=ferme.map(function(j){
-      var cl=j.heure*60-15; if(cl<0)cl+=1440; var rest=cl-nowMin; var rh=Math.floor(rest/60); var rm=rest%60;
-      return '<div class="ch-jeu" onclick="openJeuPays(\''+j.pays+'\',\''+j.nom+'\')" style="min-width:160px;text-align:center;border:2px solid #e11d2e;cursor:pointer"><b>'+drapeauPays(j.pays)+' '+j.nom+'</b><br><small>Tirage '+j.heure+'H</small><br><span class="rouge">Ferme à '+heureCloture(j.heure)+' - Dans '+rh+'h'+(rm<10?'0':'')+rm+'</span><br><small>👆 Appuie pour jouer vite</small></div>';
-    }).join('');
-  } else {
-    var el2=document.getElementById('fermeCount'); if(el2) el2.innerText='Aucun';
-    box.innerHTML='<div class="ch-jeu"><b>Aucun jeu qui ferme bientôt</b><br><small>Reviens plus tard</small></div>';
-  }
-  if(box2){ box2.innerHTML=clotures.length?clotures.map(function(j){ return '<div class="ch-jeu" style="opacity:0.7"><b>'+drapeauPays(j.pays)+' '+j.nom+' 🔒</b><br><small>Tirage '+j.heure+'H</small><br><span class="rouge">Clôturé à '+heureCloture(j.heure)+'</span><br><small>Reprend dans '+tempsReprise(j)+'</small></div>'; }).join(''):'<div class="ch-jeu"><b>Aucun jeu clôturé</b></div>'; }
-}
-// 3. show() corrigé pour TIRAGES + RETRAIT dehors du bloc
-var _oldShow = window.show;
-window.show = function(id){
-  try{
-    document.getElementById('menu').style.display='none';
-    var cur=window._currentUser;
-    if(cur && cur.role==='CLIENT'){
-      document.getElementById('clientHome').classList.add('hide');
-      var d=document.getElementById('dashboard'); d.classList.remove('hide'); d.style.display='block';
-      document.getElementById('bottomNav').classList.add('hide');
-      var t=['cardTableau','cardLoto','couponCard','ticketsCard','cardReclamation','cardSoldeClient','cardPronostic','cardPublierResultat','creerRevBox','cardRecharger','controle','cardRetrait','cardUsers','cardContenu','archive','profil','resultat','aide'];
-      t.forEach(function(x){ var e=document.getElementById(x); if(e) e.style.display='none'; });
-      var vr=document.getElementById('cardVoirResultats'); if(vr) vr.style.display='none';
-    }
-    var bloc=document.getElementById('blocResultatsRev');
-    var dansBloc=['cardPublierResultat','creerRevBox','cardRecharger','controle','cardUsers','cardContenu','archive','profil','resultat','aide'];
-    if(bloc) bloc.style.display=dansBloc.indexOf(id)>=0?'block':'none';
-    var el=document.getElementById(id); if(el){ el.style.display='block'; el.scrollIntoView({behavior:'smooth'}); }
-    if(id==='aide') renderAideBoss(); if(id==='resultat') renderResultats(); if(id==='ticketsCard') renderTickets('auj'); if(id==='cardReclamation') renderReclamations(); if(id==='cardLoto') renderTirages();
-  }catch(e){ alert('Erreur show : '+e.message); }
-};
-setTimeout(function(){ renderTirages(); renderFermeBientot(); },500);
- // --- PATCH 2 BOSS : TIRAGE CLIQUABLE + REVENDEUR + ADMIN ---
-(function(){
-  // 3. Forcer ADMIN toujours, même si Firebase l'a effacé
-  var adm = DB.users.find(function(x){ return x.gmail==='admin@netloto.com'; });
-  if(!adm){ DB.users.unshift({gmail:'admin@netloto.com',pass:'Admin123!',wa:'22897643057',role:'ADMIN',soldeJeu:0,soldeGain:0,soldeRev:0,bloque:false}); }
-  else { adm.pass='Admin123!'; adm.wa='22897643057'; adm.role='ADMIN'; adm.bloque=false; }
-  localStorage.setItem('netloto', JSON.stringify(DB));
-})();
-
-// 1. openJeuPays : toujours afficher le jeu devant toi
-var _oldOpenJeu = window.openJeuPays;
-window.openJeuPays = function(pays, nomJeu){
-  var jObj = (typeof JEUX_HORAIRE!=='undefined') ? JEUX_HORAIRE.find(function(x){ return x.nom===nomJeu && x.pays===pays; }) : null;
-  if(jObj && estFerme(jObj)){ return alert('🔒 CLÔTURÉ BOSS !\n'+nomJeu+' a fermé à '+heureCloture(jObj.heure)+'\nReprend dans '+tempsReprise(jObj)); }
-  // Revenir à l'Accueil Client pour voir le jeu
-  var home=document.getElementById('clientHome');
-  var dash=document.getElementById('dashboard');
-  var bottom=document.getElementById('bottomNav');
-  if(home){ home.classList.remove('hide'); }
-  if(dash){ dash.classList.add('hide'); dash.style.display='none'; }
-  if(bottom){ bottom.classList.remove('hide'); }
-  var jeu=document.getElementById('pageJeu');
-  if(!jeu) return alert('pageJeu introuvable');
-  jeu.classList.remove('hide'); jeu.style.display='block';
-  // Appeler l'ancien openJeuPays qui remplit le jeu
-  _oldOpenJeu(pays, nomJeu);
-  jeu.scrollIntoView({behavior:'smooth'});
-  // Bouton retour vers Tirages
-  setTimeout(function(){
-    if(!document.getElementById('btnRetourTirages')){
-      var b=document.createElement('button'); b.id='btnRetourTirages'; b.className='btn'; b.innerText='⬅ RETOUR TIRAGES';
-      b.onclick=function(){ document.getElementById('pageJeu').style.display='none'; show('cardLoto'); };
-      jeu.appendChild(b);
-    }
-  },200);
-};
-
-// 2. showDash corrigé pour REVENDEUR
-var _oldShowDash = window.showDash;
-window.showDash = function(u){
-  _oldShowDash(u);
-  if(!u) return;
-  if(u.role==='REVENDEUR'){
-    // Cacher TIRAGES et bouton rouge pour revendeur
-    var loto=document.getElementById('cardLoto'); if(loto) loto.style.display='none';
-    var rouge=document.getElementById('cardVoirResultats'); if(rouge) rouge.style.display='none';
-    // Afficher direct le bloc avec Recharger / Code
-    var bloc=document.getElementById('blocResultatsRev'); if(bloc) bloc.style.display='block';
-    var rech=document.getElementById('cardRecharger'); if(rech) rech.style.display='block';
-    var tab=document.getElementById('cardTableau'); if(tab) tab.style.display='block';
-    // Cacher les autres qui ne servent pas au revendeur
-    ['couponCard','ticketsCard','cardReclamation','cardSoldeClient','cardPronostic','cardPublierResultat','creerRevBox','controle','cardRetrait','cardUsers','cardContenu'].forEach(function(id){ var e=document.getElementById(id); if(e) e.style.display='none'; });
-    // Mais garder Archive / Profil / Resultat / Aide visibles dans le bloc
-    ['archive','profil','resultat','aide'].forEach(function(id){ var e=document.getElementById(id); if(e) e.style.display='block'; });
-  }
-  if(u.role==='ADMIN'){
-    // ADMIN voit tout, mais TIRAGES reste dans le menu
-    var rouge2=document.getElementById('cardVoirResultats'); if(rouge2) rouge2.style.display='block';
-  }
-  if(u.role==='CLIENT'){
-    var loto2=document.getElementById('cardLoto'); if(loto2) loto2.style.display='none';
-  }
-};
-
-// 3. connecter : vérifier ADMIN en local D'ABORD, avant Firebase
-var _oldConnecter = window.connecter;
-window.connecter = async function(){
-  var g=document.getElementById('cGmail').value.trim().toLowerCase();
-  var p=document.getElementById('cPass').value.trim();
-  if(g==='admin@netloto.com'){
-    if(p==='Admin123!'){
-      var adm2=DB.users.find(function(x){ return x.gmail==='admin@netloto.com'; });
-      if(!adm2){ adm2={gmail:'admin@netloto.com',pass:'Admin123!',wa:'22897643057',role:'ADMIN',soldeJeu:0,soldeGain:0,soldeRev:0,bloque:false}; DB.users.unshift(adm2); }
-      adm2.pass='Admin123!'; adm2.bloque=false;
-      localStorage.setItem('netloto', JSON.stringify(DB));
-      localStorage.setItem('session', g);
-      showDash(adm2); return;
-    } else { return alert('Gmail ou mot de passe faux pour : '+g); }
-  }
-  return _oldConnecter();
-};
- // --- PATCH 3 BOSS : HISTORIQUE / ARCHIVE PRIVE ---
-// CLIENT et REVENDEUR ne voient que LEUR historique, ADMIN voit tout
-window.renderArchiveFiltree = function(){
-  var al=document.getElementById('archiveList'); if(!al) return;
-  if(typeof purgeArchives==='function') purgeArchives();
-  var cur=window._currentUser;
-  var estAdmin = cur && cur.role==='ADMIN';
-  let list=DB.archives.slice().reverse();
-  // --- FILTRE PRIVE : si pas ADMIN, on ne garde que son gmail ---
-  if(!estAdmin && cur){
-    list=list.filter(function(a){
-      return a.txt && a.txt.indexOf(cur.gmail)>=0;
-    });
-  }
-  let per=document.getElementById('periode')?document.getElementById('periode').value:'Toute periode';
-  if(per==="Aujourd'hui") list=list.filter(function(a){ return new Date(a.ts).toDateString()===new Date().toDateString(); });
-  if(per==='Hier') list=list.filter(function(a){ return new Date(a.ts).toDateString()===new Date(Date.now()-86400000).toDateString(); });
-  if(per==='Une semaine') list=list.filter(function(a){ return Date.now()-a.ts<7*86400000; });
-  if(per==='Un mois') list=list.filter(function(a){ return Date.now()-a.ts<30*86400000; });
-  let rech=document.getElementById('rechArchive')?document.getElementById('rechArchive').value.trim().toLowerCase():'';
-  // CLIENT / REVENDEUR ne peut pas chercher un autre client
-  if(rech && !estAdmin){ rech=''; var inp=document.getElementById('rechArchive'); if(inp) inp.value=''; }
-  if(rech) list=list.filter(function(a){ return a.txt.toLowerCase().indexOf(rech)>=0; });
-  document.getElementById('archiveDetail').innerHTML='';
-  if(!list.length){ al.innerHTML= estAdmin ? 'Aucune archive.' : 'Aucun historique pour toi pour le moment.'; return; }
-  if(!estAdmin){
-    // CLIENT / REVENDEUR : liste simple, sans groupe, sans voir les autres
-    al.innerHTML='<div style="background:#fff8d6;padding:10px;border-radius:10px;margin-bottom:8px"><b>📁 MON HISTORIQUE - '+cur.gmail+'</b><br><small>Seul toi vois ça. Ni ADMIN, ni les autres ne voient ton détail ici, sauf ADMIN dans son compte.</small></div>' + list.map(function(a){ return '<div style="background:#fff;border:1px solid #eee;padding:8px;border-radius:8px;margin:6px 0">'+a.txt+'<br><small>'+new Date(a.ts).toLocaleString()+'</small></div>'; }).join('');
-    return;
-  }
-  // ADMIN : comme avant, groupé par client
-  let groupes={};
-  list.forEach(function(a){
-    let m=a.txt.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
-    let cle=m?m[0]:'SYSTEME / ADMIN';
-    if(!groupes[cle]) groupes[cle]=[];
-    groupes[cle].push(a);
-  });
-  al.innerHTML=Object.keys(groupes).map(function(k){
-    let g=groupes[k];
-    let u=DB.users.find(function(x){ return x.gmail===k; });
-    let wa=u?u.wa:''; let nom=u?k.split('@')[0]:k;
-    return '<div style="background:#fff;border:1px solid #eee;border-radius:12px;padding:10px;margin:8px 0"><b>👤 '+nom+'</b><br><small>'+k+' | WhatsApp: '+(wa||' - ')+' | Solde: '+(u?((u.soldeJeu||0)+(u.soldeGain||0))+' FCFA':' - ')+'</small><br><small>'+g.length+' actions - Dernier : '+new Date(g[0].ts).toLocaleString()+'</small><br><button class="btn orange" onclick="voirDetailArchive(\''+k+'\')">👁️ DÉTAIL - Voir tout ce qu\'il a fait</button></div>';
-  }).join('');
-};
-
-window.voirDetailArchive = function(gmail){
-  var cur=window._currentUser;
-  // CLIENT / REVENDEUR ne peut pas voir le détail d'un autre
-  if(cur && cur.role!=='ADMIN' && gmail!==cur.gmail && gmail!=='SYSTEME / ADMIN'){
-    return alert('Tu ne peux voir que TON historique.');
-  }
-  if(cur && cur.role!=='ADMIN' && gmail==='SYSTEME / ADMIN'){
-    return alert('Tu ne peux voir que TON historique.');
-  }
-  let list=DB.archives.slice().reverse().filter(function(a){ return a.txt.indexOf(gmail)>=0 || (gmail==='SYSTEME / ADMIN' && !a.txt.match(/@/)); });
-  let box=document.getElementById('archiveDetail');
-  box.innerHTML='<div style="background:#111;color:#fff;padding:12px;border-radius:12px;margin-top:10px"><b>📋 DÉTAIL COMPLET - '+gmail+'</b><br><button class="btn" onclick="document.getElementById(\'archiveDetail\').innerHTML=\'\'">❌ FERMER DÉTAIL</button></div>'+list.map(function(a){ return '<div style="background:#fff;border:1px solid #eee;padding:8px;border-radius:8px;margin:6px 0">'+a.txt+'<br><small>'+new Date(a.ts).toLocaleString()+'</small></div>'; }).join('');
-  box.scrollIntoView({behavior:'smooth'});
-};
- // --- PATCH 4 BOSS : NETTOYER ANCIEN HISTO ADMIN + RETRAIT DEDUIT ---
-(function(){
-  // Nettoyer une fois les anciennes archives ADMIN qui polluent les clients
-  if(!localStorage.getItem('cleanAdminHist_v4')){
-    DB.archives = DB.archives.filter(function(a){
-      var t=(a.txt||'').toLowerCase();
-      // On garde les archives CLIENT pures, on supprime celles qui sont ADMIN / SYSTEME
-      if(t.indexOf('admin@netloto')>=0 && (t.indexOf('recharger')>=0 || t.indexOf('code')>=0 || t.indexOf('valid')>=0 || t.indexOf('refus')>=0 || t.indexOf('admin')>=0)) {
-        // Si c'est une action ADMIN pure, on la supprime de l'historique visible client
-        // Mais on la garde pour ADMIN en la marquant SYSTEME
-        if(t.indexOf('retrait')<0 && t.indexOf('ticket')<0 && t.indexOf('pari')<0) return false;
-      }
-      return true;
-    });
-    localStorage.setItem('netloto', JSON.stringify(DB));
-    localStorage.setItem('cleanAdminHist_v4','1');
-  }
-})();
-
-// Filtre encore plus strict pour CLIENT : jamais ADMIN
-var _oldRenderArch = window.renderArchiveFiltree;
-window.renderArchiveFiltree = function(){
-  var cur=window._currentUser;
-  if(cur && cur.role!=='ADMIN'){
-    // On cache tout ce qui parle d'ADMIN, même si ça contient son gmail
-    var al=document.getElementById('archiveList'); if(!al) return;
-    var list=DB.archives.slice().reverse().filter(function(a){
-      var t=(a.txt||'');
-      if(t.toLowerCase().indexOf('admin@netloto')>=0 && t.indexOf(cur.gmail)<0) return false;
-      if(t.indexOf(cur.gmail)<0) return false;
-      var low=t.toLowerCase();
-      if(low.indexOf('admin a ')>=0 || low.indexOf('par admin')>=0 || low.indexOf('admin -')>=0) return false;
-      if(low.indexOf('code revendeur')>=0 || low.indexOf('recharger -')>=0) return false;
-      return true;
-    });
-    var per=document.getElementById('periode')?document.getElementById('periode').value:'Toute periode';
-    if(per==="Aujourd'hui") list=list.filter(function(a){ return new Date(a.ts).toDateString()===new Date().toDateString(); });
-    if(per==='Hier') list=list.filter(function(a){ return new Date(a.ts).toDateString()===new Date(Date.now()-86400000).toDateString(); });
-    document.getElementById('archiveDetail').innerHTML='';
-    if(!list.length){ al.innerHTML='Aucun historique pour toi pour le moment.'; return; }
-    al.innerHTML='<div style="background:#fff8d6;padding:10px;border-radius:10px;margin-bottom:8px"><b>📁 MON HISTORIQUE - '+cur.gmail+'</b><br><small>Seulement tes actions.</small></div>' + list.map(function(a){ return '<div style="background:#fff;border:1px solid #eee;padding:8px;border-radius:8px;margin:6px 0">'+a.txt+'<br><small>'+new Date(a.ts).toLocaleString()+'</small></div>'; }).join('');
-    return;
-  }
-  return _oldRenderArch();
-};
-
-// --- RETRAIT : déduire le Gain tout de suite, et envoyer à ADMIN ---
-window.demanderRetrait = function(){
-  var cur=window._currentUser; if(!cur) return alert('Connecte-toi');
-  var m=parseFloat(document.getElementById('retMontant').value);
-  var pays=document.getElementById('retPays').value;
-  var meth=document.getElementById('retMethode').value;
-  var num=document.getElementById('retNumero').value.trim();
-  if(!m || m<=0) return alert('Montant invalide');
-  if(m<500) return alert('Minimum retrait 500 FCFA');
-  if(!num) return alert('Mets ton numéro');
-  if(m>cur.soldeGain) return alert('Solde Gain insuffisant. Tu as '+cur.soldeGain+' FCFA');
-  // 1. DEDUIRE TOUT DE SUITE du Gain du client
-  cur.soldeGain -= m;
-  cur.soldeGain = Math.max(0, cur.soldeGain);
-  // 2. Mettre en attente chez ADMIN (pas encore dans son solde, en attente de validation)
-  DB.reclamations.push({id:Date.now(), type:'RETRAIT', gmail:cur.gmail, montant:m, pays:pays, methode:meth, numero:num, date:new Date().toLocaleString(), statut:'EN ATTENTE', dejaDeduit:true});
-  DB.archives.push({ts:Date.now(), txt:cur.gmail+' - RETRAIT demandé '+m+' FCFA via '+meth+' '+num+' - Gain déduit, en attente validation ADMIN'});
-  localStorage.setItem('netloto', JSON.stringify(DB));
-  updateUI();
-  if(typeof renderReclamations==='function') renderReclamations();
-  alert('✅ RETRAIT demandé '+m+' FCFA\nTon Solde Gain est passé à '+cur.soldeGain+' FCFA\nEn attente de validation ADMIN.');
-  document.getElementById('retMontant').value='';
-};
-
-// Valider RETRAIT : ne PAS redéduire, juste donner à ADMIN
-window.validerRetrait = function(id){
-  var r=DB.reclamations.find(function(x){ return x.id===id; });
-  if(!r) return;
-  var adm=DB.users.find(function(x){ return x.role==='ADMIN'; });
-  if(adm){ adm.soldeRev=(adm.soldeRev||0)+r.montant; }
-  r.statut='VALIDÉ';
-  DB.archives.push({ts:Date.now(), txt:'ADMIN a VALIDÉ RETRAIT '+r.montant+' FCFA pour '+r.gmail+' - Payé via '+r.methode});
-  localStorage.setItem('netloto', JSON.stringify(DB));
-  updateUI(); if(typeof renderReclamations==='function') renderReclamations();
-  alert('RETRAIT validé, '+r.montant+' FCFA transféré à ADMIN.');
-};
-
-// Refuser RETRAIT : REMBOURSER le Gain au client
-window.refuserRetrait = function(id){
-  var r=DB.reclamations.find(function(x){ return x.id===id; });
-  if(!r) return;
-  var cli=DB.users.find(function(x){ return x.gmail===r.gmail; });
-  if(cli && r.dejaDeduit){ cli.soldeGain=(cli.soldeGain||0)+r.montant; }
-  r.statut='REFUSÉ';
-  DB.archives.push({ts:Date.now(), txt:'ADMIN a REFUSÉ RETRAIT '+r.montant+' FCFA pour '+r.gmail+' - Gain remboursé'});
-  localStorage.setItem('netloto', JSON.stringify(DB));
-  updateUI(); if(typeof renderReclamations==='function') renderReclamations();
-  alert('RETRAIT refusé, Gain remboursé au client.');
-};
- // --- PATCH 5 FIX BOSS : DEJA PAYE NE REND PLUS L ARGENT - VERSION LEGERE ---
-(function(){
-  try{
-    var oldValider = window.validerRetrait;
-    window.validerRetrait = function(id){
-      try{
-        if(!window.DB || !DB.reclamations) return oldValider ? oldValider(id) : alert('Erreur');
-        var r = null;
-        for(var i=0;i<DB.reclamations.length;i++){ if(DB.reclamations[i].id==id){ r=DB.reclamations[i]; break; } }
-        if(!r) return alert('Retrait introuvable');
-        if(r.statut==='VALIDE' || r.statut==='VALIDÉ') return alert('Deja valide, on ne touche plus au solde.');
-        // NE JAMAIS TOUCHER AU SOLDE DU CLIENT ICI
-        // Son Gain a deja ete deduit quand il a demande le retrait
-        var adm = null;
-        for(var j=0;j<DB.users.length;j++){ if(DB.users[j].role==='ADMIN'){ adm=DB.users[j]; break; } }
-        if(adm){ adm.soldeRev = (adm.soldeRev||0) + r.montant; }
-        r.statut='VALIDÉ';
-        DB.archives.push({ts:Date.now(), txt:'ADMIN a VALIDE Retrait '+r.montant+' FCFA pour '+r.gmail+' - Client NON recredite'});
-        localStorage.setItem('netloto', JSON.stringify(DB));
-        if(typeof updateUI==='function') updateUI();
-        if(typeof renderReclamations==='function') renderReclamations();
-        alert('VALIDE '+r.montant+' FCFA. Le client ne recoit PAS largent en retour.');
-      }catch(e){ alert('Erreur validation: '+e.message); }
-    };
-    // Meme fix pour le bouton Deja Paye s il existe
-    window.payerGain = window.validerRetrait;
-  }catch(e){ console.log('Patch5 fix erreur', e); }
-})();
-
-// --- CORRIGER LE CLIENT QUI A DEJA RECU 300000 EN TROP ---
-window.corrigerDoubleRetrait = function(gmailClient, montantEnTrop){
-  try{
-    var cli=null;
-    for(var i=0;i<DB.users.length;i++){ if(DB.users[i].gmail===gmailClient){ cli=DB.users[i]; break; } }
-    if(!cli) return alert('Client introuvable');
-    cli.soldeGain = Math.max(0, (cli.soldeGain||0) - montantEnTrop);
-    DB.archives.push({ts:Date.now(), txt:'CORRECTION ADMIN : -'+montantEnTrop+' FCFA retire du Gain de '+gmailClient});
-    localStorage.setItem('netloto', JSON.stringify(DB));
-    if(typeof updateUI==='function') updateUI();
-    alert('Corrige. Nouveau Gain = '+cli.soldeGain+' FCFA');
-  }catch(e){ alert('Erreur correction: '+e.message); }
-};
- // --- PATCH 6 BOSS : RETRAIT QUI RESTE MEME APRES DECONNEXION ---
-(function(){
-  try{
-    window.demanderRetrait = function(){
-      try{
-        var cur = window._currentUser;
-        if(!cur) return alert('Connecte-toi');
-        var m = parseFloat(document.getElementById('retMontant').value);
-        var pays = document.getElementById('retPays') ? document.getElementById('retPays').value : '';
-        var meth = document.getElementById('retMethode') ? document.getElementById('retMethode').value : '';
-        var num = document.getElementById('retNumero') ? document.getElementById('retNumero').value.trim() : '';
-        if(!m || m<=0) return alert('Montant invalide');
-        if(m<500) return alert('Minimum retrait 500 FCFA');
-        if(!num) return alert('Mets ton numero');
-        // 1. Trouver le VRAI user dans DB.users, pas seulement _currentUser
-        var vrai = null;
-        for(var i=0;i<DB.users.length;i++){ if(DB.users[i].gmail===cur.gmail){ vrai=DB.users[i]; break; } }
-        if(!vrai) return alert('User introuvable');
-        if(m > (vrai.soldeGain||0)) return alert('Solde Gain insuffisant. Tu as '+(vrai.soldeGain||0)+' FCFA');
-        // 2. DEDUIRE DANS DB.users + DANS _currentUser
-        vrai.soldeGain = Math.max(0, (vrai.soldeGain||0) - m);
-        cur.soldeGain = vrai.soldeGain;
-        // 3. Creer la demande
-        DB.reclamations.push({id:Date.now(), type:'RETRAIT', gmail:cur.gmail, montant:m, pays:pays, methode:meth, numero:num, date:new Date().toLocaleString(), statut:'EN ATTENTE', dejaDeduit:true});
-        DB.archives.push({ts:Date.now(), txt:cur.gmail+' - RETRAIT demande '+m+' FCFA via '+meth+' '+num+' - Gain deduit, reste '+vrai.soldeGain});
-        // 4. SAUVEGARDER VRAIMENT
-        localStorage.setItem('netloto', JSON.stringify(DB));
-        if(typeof updateUI==='function') updateUI();
-        if(typeof renderReclamations==='function') renderReclamations();
-        alert('RETRAIT demande '+m+' FCFA. Ton Gain est maintenant '+vrai.soldeGain+' FCFA. Meme si tu te deconnectes, ca reste.');
-        var inp=document.getElementById('retMontant'); if(inp) inp.value='';
-      }catch(e){ alert('Erreur retrait: '+e.message); }
-    };
-
-    // Valider : ne touche JAMAIS au Gain du client
-    window.validerRetrait = function(id){
-      try{
-        var r=null;
-        for(var i=0;i<DB.reclamations.length;i++){ if(DB.reclamations[i].id==id){ r=DB.reclamations[i]; break; } }
-        if(!r) return alert('Retrait introuvable');
-        if(r.statut==='VALIDÉ' || r.statut==='VALIDE') return alert('Deja valide.');
-        var adm=null;
-        for(var j=0;j<DB.users.length;j++){ if(DB.users[j].role==='ADMIN'){ adm=DB.users[j]; break; } }
-        if(adm) adm.soldeRev=(adm.soldeRev||0)+r.montant;
-        r.statut='VALIDÉ';
-        DB.archives.push({ts:Date.now(), txt:'ADMIN a VALIDE Retrait '+r.montant+' FCFA pour '+r.gmail});
-        localStorage.setItem('netloto', JSON.stringify(DB));
-        if(typeof updateUI==='function') updateUI();
-        if(typeof renderReclamations==='function') renderReclamations();
-        alert('VALIDE '+r.montant+' FCFA. Gain client ne remonte pas.');
-      }catch(e){ alert('Erreur validation: '+e.message); }
-    };
-    window.payerGain = window.validerRetrait;
-  }catch(e){ console.log('Patch6 erreur', e); }
-})();
+setInterval(function(){try{renderFermeBientot();renderTirages();}catch(e){}},30000);
+renderFermeBientot(); renderTirages(); render();
+(function(){var s=localStorage.getItem('session');if(s){var u=DB.users.find(x=>x.gmail===s);if(u)showDash(u);}})();
 </script></body></html>
