@@ -121,7 +121,8 @@
 <button class="btn red" onclick="envoyerReclamation()">📤 ENVOYER RÉCLAMATION</button>
 <div id="mesRecList"></div>
 <div id="adminRecList"></div>
-</div><div class="card" id="cardSoldeClient"><h3>💰 MON SOLDE</h3><div style="background:#fff8d6;padding:14px;border-radius:12px"><b>🎮 Solde Jeu : <span id="soldeJeuTxt">0</span> FCFA</b><br><b>🏆 Solde Gain : <span id="soldeGainTxt">0</span> FCFA</b><br><b>💰 TOTAL : <span id="soldeTotalTxt">0</span> FCFA</b></div><button class="btn green" onclick="ouvrirDepotClient()">➕ DÉPÔT - Recharger mon Solde Jeu</button><button class="btn" onclick="show('cardRetrait')">💸 RETRAIT - Retirer mon Gain</button></div>
+</div><div class="card" id="cardSoldeClient"><h3>💰 MON SOLDE</h3><div style="background:#fff8d6;padding:14px;border-radius:12px"><b>🎮 Solde Jeu : <span id="soldeJeuTxt">0</span> FCFA</b><br><b>🏆 Solde Gain : <span id="soldeGainTxt">0</span> FCFA</b><br><b>💰 TOTAL : <span id="soldeTotalTxt">0</span> FCFA</b></div><button class="btn green" onclick="ouvrirDepotClient()">➕ DÉPÔT - Recharger mon Solde Jeu</button></div>
+<button class="btn" onclick="show('cardRetrait')">💸 RETRAIT - Retirer mon Gain</button></div>
 <div class="card" id="cardPronostic"><h3>🔮 Pronostic du Jour</h3><select id="prType"><option>NAP 1</option><option>NAP 2 - TWO SÛR</option><option>Permutation</option></select><input id="prNums" placeholder="Ex: 12 - 45 - 07"><button class="btn orange" onclick="publierPronostic()">PUBLIER PRONOSTIC</button><div id="prList"></div></div>
 <div class="card" id="cardVoirResultats"><button class="btn red" style="width:100%" onclick="document.getElementById('blocResultatsRev').style.display = document.getElementById('blocResultatsRev').style.display=='none' ? 'block' : 'none'">🏆 VOIR LES RÉSULTATS ET AUTRES</button></div>
 <div id="blocResultatsRev" style="display:none">
@@ -391,4 +392,63 @@ renderFermeBientot(); renderTirages(); render();
     };
   }catch(e){ console.log('Patch retrait client erreur', e); }
 })();
+ // --- PATCH RETRAIT V2 BOSS : OUVRE DANS pageJeu, TOUJOURS VISIBLE POUR CLIENT ---
+function ouvrirRetraitClient(){
+  var zone=document.getElementById('pageJeu');
+  // Si on est CLIENT, pageJeu est dans clientHome, on l'affiche
+  var home=document.getElementById('clientHome');
+  if(home) home.classList.remove('hide');
+  var dash=document.getElementById('dashboard');
+  if(dash){ dash.classList.add('hide'); dash.style.display='none'; }
+  var bottom=document.getElementById('bottomNav');
+  if(bottom) bottom.classList.remove('hide');
+  if(!zone) return alert('pageJeu introuvable');
+  zone.classList.remove('hide');
+  zone.style.display='block';
+  var cur=window._currentUser;
+  var gain=cur?(cur.soldeGain||0):0;
+  zone.innerHTML='<h3>💸 RETRAIT</h3>'
+  +'<div style="background:#fff8d6;padding:10px;border-radius:10px">Ton Solde Gain : <b>'+gain+' FCFA</b><br><small>Il sera deduit tout de suite.</small></div>'
+  +'<label>Montant a retirer</label><input id="retMontant" type="number" placeholder="Ex: 5000">'
+  +'<label>Pays</label><input id="retPays" placeholder="Ex: Togo">'
+  +'<label>Methode</label><input id="retMeth" placeholder="Ex: MoMo">'
+  +'<label>Numero MoMo</label><input id="retNumero" placeholder="Ex: 90 12 34 56">'
+  +'<button class="btn red" onclick="demandeRetraitFix()">DEMANDER RETRAIT</button>'
+  +'<button class="btn" onclick="document.getElementById(\'pageJeu\').style.display=\'none\'">⬅ RETOUR ACCUEIL</button>';
+  zone.scrollIntoView({behavior:'smooth'});
+}
+async function demandeRetraitFix(){
+  try{
+    var m=parseInt(document.getElementById('retMontant').value||0);
+    var pays=document.getElementById('retPays')?document.getElementById('retPays').value:'';
+    var meth=document.getElementById('retMeth')?document.getElementById('retMeth').value:'MoMo';
+    var momo=document.getElementById('retNumero')?document.getElementById('retNumero').value.trim():'';
+    if(!m) return alert('Mets le montant');
+    if(m<500) return alert('Minimum 500 FCFA');
+    if(!momo) return alert('Mets ton Numero MoMo');
+    var cur=window._currentUser; if(!cur) return alert('Connecte-toi');
+    var vrai=DB.users.find(function(x){return x.gmail===cur.gmail;});
+    if(!vrai) return alert('User introuvable');
+    if((vrai.soldeGain||0)<m) return alert('Gain insuffisant. Tu as '+(vrai.soldeGain||0));
+    vrai.soldeGain=Math.max(0,(vrai.soldeGain||0)-m);
+    cur.soldeGain=vrai.soldeGain;
+    DB.retraits.push({gmail:cur.gmail,montant:m,momo:momo,pays:pays,methode:meth,statut:'En attente',ts:Date.now()});
+    arch('Retrait demande: '+cur.gmail+' MoMo '+momo+' Montant '+m+' - Gain deduit, reste '+vrai.soldeGain);
+    localStorage.setItem('netloto',JSON.stringify(DB));
+    try{await db.collection('users').doc(vrai.gmail).set(vrai);}catch(e){}
+    if(typeof render==='function') render();
+    alert('Demande envoyee : '+m+' FCFA. Ton Gain est maintenant '+vrai.soldeGain+' FCFA.');
+    document.getElementById('pageJeu').style.display='none';
+  }catch(e){ alert('Erreur retrait: '+e.message); }
+}
+// Si tu appuies sur n importe quel bouton RETRAIT, on ouvre le nouveau
+document.addEventListener('click', function(e){
+  var b=e.target.closest('button');
+  if(!b) return;
+  var txt=(b.innerText||'').toUpperCase();
+  if(txt.indexOf('RETRAIT')>=0 && txt.indexOf('VALIDER')<0 && txt.indexOf('DEMANDER')<0){
+    e.preventDefault(); e.stopPropagation();
+    ouvrirRetraitClient();
+  }
+}, true);
 </script></body></html>
