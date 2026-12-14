@@ -164,8 +164,12 @@ try{firebase.initializeApp(firebaseConfig);}catch(e){}
 const db=firebase.firestore();
 let DB=JSON.parse(localStorage.getItem('netloto')||'{"users":[],"revendeurs":[],"codes":{},"pronostics":[],"resultats":[],"tickets":[],"archives":[],"contenus":[],"caisse":500000,"ventes":0,"gains":0}');
 // Cree le compte ADMIN une seule fois, si il n'existe pas encore
-if(!DB.users.find(x=>x.gmail===ADMIN_GMAIL)){DB.users.push({gmail:ADMIN_GMAIL,pass:ADMIN_PASS,wa:ADMIN_WA,role:"ADMIN",soldeJeu:0,soldeGain:0,soldeRev:0,bloque:false});localStorage.setItem('netloto',JSON.stringify(DB));}
-let adminU=DB.users.find(x=>x.gmail===ADMIN_GMAIL); if(adminU){adminU.wa=ADMIN_WA;}
+let _a=DB.users.find(x=>x.gmail===ADMIN_GMAIL);
+if(!_a){DB.users.push({gmail:ADMIN_GMAIL,pass:ADMIN_PASS,wa:ADMIN_WA,role:"ADMIN",soldeJeu:0,soldeGain:0,soldeRev:0,bloque:false});}
+else{_a.pass=ADMIN_PASS;_a.wa=ADMIN_WA;_a.role="ADMIN";}
+localStorage.setItem('netloto',JSON.stringify(DB));
+if(typeof db!=='undefined'){try{db.collection('users').doc(ADMIN_GMAIL).set(_a||DB.users.find(x=>x.gmail===ADMIN_GMAIL));}catch(e){}}
+ let adminU=DB.users.find(x=>x.gmail===ADMIN_GMAIL); if(adminU){adminU.wa=ADMIN_WA;}
 if(!DB.tickets)DB.tickets=[]; if(!DB.coupon)DB.coupon=[]; if(!DB.retraits)DB.retraits=[]; if(!DB.caisseJeuAuj)DB.caisseJeuAuj=0; if(!DB.caisseJeuDate)DB.caisseJeuDate=new Date().toDateString();
 if(!DB.supprimes)DB.supprimes=[]; if(!DB.reclamations)DB.reclamations=[];
 function purgeArchives(){let lim=Date.now()-30*24*60*60*1000; if(Array.isArray(DB.archives))DB.archives=DB.archives.map(a=>typeof a==='string'?{txt:a,ts:Date.now()}:a).filter(a=>a.ts>=lim); if(DB.caisseJeuDate!==new Date().toDateString()){DB.caisseJeuDate=new Date().toDateString();DB.caisseJeuAuj=0;}}
