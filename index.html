@@ -95,7 +95,7 @@
 </div><div id="pageJeu" class="card hide"></div>
 </div><div id="bottomNav" class="ch-bottom hide">
 <div class="act" onclick="showClientHome()">🏠<br>Accueil</div>
-<button onclick="show('cardLoto');renderTirages()">TIRAGE</button>
+<button onclick="show('cardLoto');try{renderTirages();}catch(e){}">🏠 TIRAGE</button>
 <div onclick="show('couponCard')"><div class="ch-coupon">🎟️</div>Coupon</div>
 <div onclick="show('ticketsCard')">🎫<br>Tickets</div>
 <div onclick="show('cardSoldeClient')">💰<br>Solde</div>
@@ -210,7 +210,7 @@ var vr=document.getElementById('cardVoirResultats'); if(vr) vr.style.display='no
 var dansBloc=['cardPublierResultat','creerRevBox','cardRecharger','controle','cardUsers','cardContenu','archive','profil','resultat','aide'];
 if(bloc)bloc.style.display=dansBloc.indexOf(id)>=0?'block':'none';
 if(id==='cardLoto'){try{renderTirages();}catch(e){}}
-var el=document.getElementById(id);if(el){el.style.display='block';el.scrollIntoView({behavior:'smooth'});}
+var el=document.getElementById(id);if(el){el.classList.remove('hide');el.style.display='block';el.scrollIntoView({behavior:'smooth'});}
 if(id==='aide')renderAideBoss();if(id==='resultat')renderResultats();if(id==='ticketsCard')renderTickets('auj');if(id==='cardReclamation')renderReclamations();if(id==='cardLoto')renderTirages();
 }catch(e){alert('Erreur show : '+e.message);}
 }
