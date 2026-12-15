@@ -83,10 +83,10 @@
 <div class="ch-sec"><b>🌍 Choisir un pays</b><span> ouverts &nbsp; Voir tous ></span></div>
 <div class="ch-pays">
 <div onclick="openPays('BENIN');event.stopPropagation()"><span>🇧🇯</span> <b>BENIN</b><br><small>6 tirages ouverts ></small></div>
-<div onclick="openPays('COTE DIVOIRE');event.stopPropagation()"><span>🇨🇮</span> <b>COTE DIVOIRE</b><br><small>10 tirages ouverts ></small></div>
+<div onclick="openPays('COTE DIVOIRE');event.stopPropagation()"><span>🇨🇮</span> <b>COTE DIVOIRE</b><br><small>9 tirages ouverts ></small></div>
 <div onclick="openPays('FRANCE');event.stopPropagation()"><span>🇫🇷</span> <b>FRANCE</b><br><small>2 tirages ouverts ></small></div>
 <div onclick="openPays('GHANA');event.stopPropagation()"><span>🇬🇭</span> <b>GHANA</b><br><small>2 tirages ouverts ></small></div>
-<div onclick="openPays('NIGERIA');event.stopPropagation()"><span>🇳🇬</span> <b>NIGERIA</b><br><small>3 tirages ouverts ></small></div>
+<div onclick="openPays('NIGERIA');event.stopPropagation()"><span>🇳🇬</span> <b>NIGERIA</b><br><small>4 tirages ouverts ></small></div>
 <div onclick="openPays('TOGO');event.stopPropagation()"><span>🇹🇬</span> <b>TOGO</b><br><small>3 tirages ouverts ></small></div>
 </div><div class="ch-menu4"><div onclick="show('archive')">🎟️<br>Mes tickets</div>
 <div onclick="show('resultat')">📊<br>Résultats</div>
@@ -95,7 +95,7 @@
 </div><div id="pageJeu" class="card hide"></div>
 </div><div id="bottomNav" class="ch-bottom hide">
 <div class="act" onclick="showClientHome()">🏠<br>Accueil</div>
-<div onclick="ouvrirTiragesClient()">🎮<br>Tirages</div>
+<button onclick="show('cardLoto');renderTirages()">TIRAGE</button>
 <div onclick="show('couponCard')"><div class="ch-coupon">🎟️</div>Coupon</div>
 <div onclick="show('ticketsCard')">🎫<br>Tickets</div>
 <div onclick="show('cardSoldeClient')">💰<br>Solde</div>
@@ -209,6 +209,7 @@ var vr=document.getElementById('cardVoirResultats'); if(vr) vr.style.display='no
 }var bloc=document.getElementById('blocResultatsRev');
 var dansBloc=['cardPublierResultat','creerRevBox','cardRecharger','controle','cardUsers','cardContenu','archive','profil','resultat','aide'];
 if(bloc)bloc.style.display=dansBloc.indexOf(id)>=0?'block':'none';
+if(id==='cardLoto'){try{renderTirages();}catch(e){}}
 var el=document.getElementById(id);if(el){el.style.display='block';el.scrollIntoView({behavior:'smooth'});}
 if(id==='aide')renderAideBoss();if(id==='resultat')renderResultats();if(id==='ticketsCard')renderTickets('auj');if(id==='cardReclamation')renderReclamations();if(id==='cardLoto')renderTirages();
 }catch(e){alert('Erreur show : '+e.message);}
