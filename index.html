@@ -166,7 +166,6 @@ const firebaseConfig = {
 };
 
 // Initialize Firebase
-const app = initializeApp(firebaseConfig);",authDomain:"netloto590.firebaseapp.com",projectId:"netloto590",storageBucket:"netloto590.firebasestorage.app",messagingSenderId:"52820714865",appId:"1:52820714865:web:b34483690d148d796402d0"};
 try{firebase.initializeApp(firebaseConfig);}catch(e){}
 const db=firebase.firestore();
 let DB=JSON.parse(localStorage.getItem('netloto')||'{"users":[],"revendeurs":[],"codes":{},"pronostics":[],"resultats":[],"tickets":[],"archives":[],"contenus":[],"caisse":500000,"ventes":0,"gains":0}');
