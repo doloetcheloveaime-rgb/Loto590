@@ -287,4 +287,43 @@ try{
   var n=document.getElementById('payNom');
   if(n) n.placeholder='Email client';
 }catch(e){}
+</script><script>
+// === PATCH 3 - CODE DANS LE CLOUD ===
+async function genererCode(type){
+  var champ=document.getElementById('rechWa');
+  var gmail=champ?champ.value.trim().toLowerCase():'';
+  var m=parseInt(document.getElementById('rechMontant').value||0);
+  if(!gmail||!m) return alert('Mets EMAIL du client + Montant');
+  if(gmail.indexOf('@')<0) return alert('Mets le vrai EMAIL, pas WhatsApp');
+  var cur=window._currentUser;
+  if(cur&&cur.role==='REVENDEUR'){ if((cur.soldeRev||0)<m) return alert('SOLDE REVENDEUR INSUFFISANT.'); cur.soldeRev-=m; var u2=DB.users.find(x=>x.gmail===cur.gmail); if(u2) u2.soldeRev=cur.soldeRev; }
+  if(cur&&cur.role==='ADMIN'){ if(DB.caisse<m) return alert('Caisse ADMIN insuffisante'); DB.caisse-=m; }
+  var code='NET-'+Math.floor(10000+Math.random()*90000);
+  var info={gmail:gmail,montant:m,type:type,wa:gmail};
+  if(!DB.codes) DB.codes={}; DB.codes[code]=info;
+  arch('Code genere: '+type+' EMAIL '+gmail+' '+m+' Code '+code); save();
+  try{ await db.collection('codes').doc(code).set(info); }catch(e){ alert('Attention pas de Cloud: '+e.message); }
+  document.getElementById('rechMsg').innerHTML='Code <b>'+code+'</b> pour '+gmail+' - '+m+' FCFA<br><small>Le client peut le valider même sur un autre téléphone.</small>';
+}
+
+async function validerCode(){
+  var c=document.getElementById('codeClient').value.trim().toUpperCase();
+  var cur=window._currentUser; var gmail=cur?cur.gmail.toLowerCase():'';
+  if(!c) return alert('Mets ton Code');
+  var info=DB.codes?DB.codes[c]:null;
+  // Si pas trouvé dans ce téléphone, on cherche dans le Cloud
+  if(!info){
+    try{ var d=await db.collection('codes').doc(c).get(); if(d.exists) info=d.data(); }catch(e){}
+  }
+  if(!info) return alert('Code faux : '+c+' - Demande à ADMIN de re-générer');
+  var codeGmail=(info.gmail||'').toLowerCase();
+  if(codeGmail!==gmail) return alert('Ce code est pour '+codeGmail+', pas pour '+gmail);
+  var u=DB.users.find(x=>x.gmail.toLowerCase()===gmail);
+  if(!u) return alert('Compte introuvable');
+  if(info.type=='client') u.soldeJeu=(u.soldeJeu||0)+info.montant; else u.soldeRev=(u.soldeRev||0)+info.montant;
+  DB.ventes+=info.montant; arch('Recharge validee EMAIL '+gmail+' '+info.montant+' Code '+c);
+  if(DB.codes) delete DB.codes[c]; save();
+  try{ await db.collection('codes').doc(c).delete(); await db.collection("users").doc(u.gmail).set(u); }catch(e){}
+  alert('SOLDE VALIDE ! '+info.montant+' FCFA ajoute.');
+}
 </script></body></html>
