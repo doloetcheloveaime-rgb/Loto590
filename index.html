@@ -282,4 +282,9 @@ renderFermeBientot(); renderTirages(); render();
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('sw.js');
 }
+</script><script>
+try{
+  var n=document.getElementById('payNom');
+  if(n) n.placeholder='Email client';
+}catch(e){}
 </script></body></html>
